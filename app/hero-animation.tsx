@@ -4,16 +4,21 @@ import { useEffect, useRef, useState } from 'react';
 import { assetPath } from './assets';
 import Icon from './site-icon';
 import styles from './page.module.css';
+import { businesses } from './businesses';
 
+const heroBusinesses = businesses.filter((business,index,all) => all.findIndex(item => item.visual.name === business.visual.name) === index);
+const heroPhotos = [
+  { file: 'ilava-chicago-fashion-week-cover-1400.webp', position: '50% 42%', width: 1400, height: 603 },
+  { file: 'ig-tiffany-kitchen-1280.webp', position: '50% 18%', width: 1280, height: 1280 },
+  { file: 'ig-momentum-latte-1280.webp', position: '50% 55%', width: 1280, height: 1701 },
+];
+
+/** Full-viewport hero background and the directory's moving business-name strip. */
 export function HeroAnimation() {
-  const container = useRef<HTMLDivElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
-  // Render the still first, including before hydration and with reduced motion.
   const [reducedMotion, setReducedMotion] = useState(true);
   const [paused, setPaused] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const enabled = !reducedMotion && !failed;
+  const [slide, setSlide] = useState(0);
+  const media = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -24,64 +29,35 @@ export function HeroAnimation() {
   }, []);
 
   useEffect(() => {
-    const player = video.current;
-    const element = container.current;
-    if (!enabled || !player || !element) return;
-    let visible = false;
-    let active = true;
-    const syncPlayback = () => {
-      if (paused || !visible || document.hidden) {
-        player.pause();
-        return;
-      }
-      void player.play().catch((error: unknown) => {
-        // A pause during loading can abort play without indicating a failure.
-        if (active && error instanceof DOMException && error.name === 'NotAllowedError') {
-          setPaused(true);
-        }
+    if (paused || reducedMotion) return;
+    const timer = window.setInterval(() => {
+      // Freeze the selected image as it shrinks into the scroll collage.
+      if (document.hidden || window.scrollY > 80) return;
+      setSlide(current => {
+        const next = (current + 1) % heroPhotos.length;
+        const image = media.current?.querySelectorAll('img')[next];
+        return image?.complete && image.naturalWidth > 0 ? next : current;
       });
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      syncPlayback();
-    }, { threshold: 0 });
-    observer.observe(element);
-    document.addEventListener('visibilitychange', syncPlayback);
-    return () => {
-      active = false;
-      observer.disconnect();
-      document.removeEventListener('visibilitychange', syncPlayback);
-      player.pause();
-    };
-  }, [enabled, paused]);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [paused, reducedMotion]);
 
-  return <div ref={container} className={styles.heroArt} data-video-ready={enabled && ready}>
-    <img
-      className={styles.heroPortrait}
-      src={assetPath('hero-shared-enterprise-960.webp')}
-      srcSet={`${assetPath('hero-shared-enterprise-480.webp')} 480w, ${assetPath('hero-shared-enterprise-640.webp')} 640w, ${assetPath('hero-shared-enterprise-960.webp')} 960w`}
-      sizes="(max-width: 760px) 100vw, (max-width: 1200px) 50vw, 560px"
-      width="960" height="1200" fetchPriority="high" decoding="async"
-      alt="Illustration of three Black women entrepreneurs sharing ideas, a laptop and textile samples around a table"
-    />
-    {enabled && <>
-      <video
-        ref={video}
-        className={`${styles.heroPortrait} ${styles.heroVideo}`}
-        src={assetPath('hero-shared-enterprise-exchange-720.mp4')}
-        poster={assetPath('hero-shared-enterprise-640.webp')}
-        width="960" height="1200" muted playsInline preload="none"
-        aria-hidden="true" tabIndex={-1}
-        onPlaying={() => setReady(true)}
-        onEnded={() => setPaused(true)}
-        onError={() => { setFailed(true); setReady(false); }}
-      />
-      <button
-        type="button" className={styles.heroPlayback}
-        aria-label={paused ? 'Resume hero animation' : 'Pause hero animation'}
-        title={paused ? 'Resume animation' : 'Pause animation'}
-        onClick={() => setPaused(value => !value)}
-      ><Icon kind={paused ? 'play' : 'pause'} size={17}/></button>
-    </>}
+  return <div className={styles.heroStage} data-paused={paused} data-hero-slide={slide}>
+    <div ref={media} className={styles.heroStagePeople} aria-hidden="true">
+      {heroPhotos.map((photo,index)=><img key={photo.file} src={assetPath(photo.file)} width={photo.width} height={photo.height} alt="" fetchPriority={index===0?'high':'low'} decoding="async" data-active={slide===index} style={{objectPosition:photo.position}}/>)}
+    </div>
+    <div className={styles.heroStageVeil} aria-hidden="true"/>
+    <div className={styles.heroBusinessRail} aria-label="Businesses in the WisConnect directory">
+      <div className={styles.heroBusinessTrack}>
+        {[0,1].map(copy=><div key={copy} className={styles.heroBusinessGroup} aria-hidden={copy===1 ? true : undefined}>
+          {heroBusinesses.map(business=><span key={business.id}>{business.visual.name || business.name}</span>)}
+        </div>)}
+      </div>
+    </div>
+    {!reducedMotion && <button
+      type="button" className={styles.heroPlayback}
+      aria-label={paused ? 'Play hero motion' : 'Pause hero motion'}
+      onClick={() => setPaused(value => !value)}
+    ><Icon kind={paused ? 'play' : 'pause'} size={16}/><span>{paused ? 'Play motion' : 'Pause motion'}</span></button>}
   </div>;
 }

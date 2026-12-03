@@ -1,0 +1,40 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { assetPath } from './assets';
+import Icon from './site-icon';
+import type { BusinessPhoto } from './business-profiles';
+import styles from './business-gallery.module.css';
+
+const source=(photo:BusinessPhoto)=>/^https?:\/\//.test(photo.src)?photo.src:assetPath(photo.src);
+export function BusinessGallery({photos,name}:{photos:BusinessPhoto[];name:string}){
+  const [opened,setOpened]=useState<number|null>(null);
+  const rail=useRef<HTMLDivElement>(null);
+  const dialog=useRef<HTMLDialogElement>(null);
+  const trigger=useRef<HTMLElement|null>(null);
+  useEffect(()=>{
+    const sheet=dialog.current;
+    if(opened===null||!sheet)return;
+    const previous=document.documentElement.style.overflow;
+    document.documentElement.style.overflow='hidden';
+    sheet.showModal();
+    const frame=requestAnimationFrame(()=>sheet.querySelector(`[data-photo-index="${opened}"]`)?.scrollIntoView({block:'start',behavior:'instant'}));
+    return()=>{cancelAnimationFrame(frame);sheet.close();document.documentElement.style.overflow=previous;trigger.current?.focus({preventScroll:true});};
+  },[opened]);
+  const open=(index:number,element:HTMLElement)=>{trigger.current=element;setOpened(index);};
+  const move=(direction:number)=>{const track=rail.current;if(track)track.scrollBy({left:direction*(track.firstElementChild?.clientWidth??track.clientWidth),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};
+
+  return <section className={styles.gallery} aria-label={`${name} photo gallery`}>
+    <div ref={rail} className={styles.rail} tabIndex={0} aria-label="Business photographs. Scroll horizontally to explore." onKeyDown={event=>{if(event.target===event.currentTarget&&(event.key==='ArrowLeft'||event.key==='ArrowRight')){event.preventDefault();move(event.key==='ArrowRight'?1:-1);}}}>
+      {photos.map((photo,index)=><button key={photo.src} type="button" className={styles.frame} aria-label={`Enlarge photo ${index+1}: ${photo.alt}`} aria-haspopup="dialog" onClick={event=>open(index,event.currentTarget)}>
+        <img src={source(photo)} alt={photo.alt} loading={index===0?'eager':'lazy'} fetchPriority={index===0?'high':'auto'} style={{objectPosition:photo.position}}/>
+        <span className={styles.caption}>{photo.caption}<Icon kind="external" size={18}/></span>
+      </button>)}
+    </div>
+    <div className={styles.tools}><span>{String(photos.length).padStart(2,'0')} {photos.length===1?'photograph':'photographs'}</span><button type="button" className={styles.explore} onClick={event=>open(0,event.currentTarget)}>Explore the gallery <Icon kind="external" size={16}/></button>{photos.length>1&&<div className={styles.arrows}><button type="button" aria-label="Previous photographs" onClick={()=>move(-1)}><Icon kind="arrowLeft" size={18}/></button><button type="button" aria-label="Next photographs" onClick={()=>move(1)}><Icon kind="arrow" size={18}/></button></div>}</div>
+    <dialog ref={dialog} className={styles.dialog} aria-label={`${name} expanded gallery`} onCancel={event=>{event.preventDefault();setOpened(null);}}>
+      <div className={styles.galleryBar}><span>{name} · Gallery</span><button type="button" aria-label="Close photo gallery" onClick={()=>setOpened(null)} autoFocus><Icon kind="close" size={22}/></button></div>
+      {photos.map((photo,index)=><figure key={photo.src} data-photo-index={index} className={styles.fullPhoto}><img src={source(photo)} alt={photo.alt} loading="lazy"/><figcaption><span>{photo.caption}</span><span>{photo.credit}</span></figcaption></figure>)}
+    </dialog>
+  </section>;
+}

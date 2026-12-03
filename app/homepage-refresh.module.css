@@ -1,0 +1,102 @@
+/* Wix-inspired canvas: broad color washes meet at shared, solid edge colors. */
+.home[data-home-system][data-home-edition] { --layout-max: 1280px; --layout-gutter: 48px; --section-space-y: 80px; --type-section: clamp(44px,4.5vw,66px); --section-leading: 1.04; --type-section-copy: 18px; }
+.home[data-home-system][data-home-edition] main { background: #fff; }
+.home[data-home-system][data-home-edition] main > :global(:is(#purpose,#what-we-do,#business-directory,#members,#cooperative-model,#about,#businesses,#community-projects,#impact,#member-stories,#get-involved,#faq,#join)) { background: #fff; width: 100%; max-width: none; margin: 0; border-radius: 0; }
+/* The opening glow fades back to white for the Wix-inspired solutions section. */
+.home[data-home-system][data-home-edition] main > :global(#purpose) {
+  background:
+    linear-gradient(180deg, #fff, transparent 32%, transparent 72%, #fff),
+    radial-gradient(ellipse at 38% 38%, rgb(255 255 255 / 95%), transparent 58%),
+    radial-gradient(ellipse at 92% 65%, rgb(153 215 248 / 68%), transparent 64%),
+    radial-gradient(ellipse at 5% 72%, rgb(210 209 249 / 48%), transparent 58%),
+    #edfaff;
+}
+.home[data-home-system][data-home-edition] main > :global(#what-we-do) {
+  background: #fff;
+}
+/* A quiet violet wash supports the people without tinting the whole page pink. */
+.home[data-home-system][data-home-edition] main > :global(#members) {
+  background:
+    linear-gradient(180deg, #fff, transparent 35%, transparent 65%, #fff),
+    radial-gradient(ellipse at 82% 52%, rgb(208 213 250 / 64%), transparent 60%),
+    radial-gradient(ellipse at 15% 45%, rgb(224 244 255 / 70%), transparent 60%),
+    #fff;
+}
+/* The shared-work chapter moves from white through sage into sky blue. */
+.home[data-home-system][data-home-edition] main > :global(#businesses) {
+  background: linear-gradient(180deg, #fff 20%, #f0f8e8);
+}
+.home[data-home-system][data-home-edition] main > :global(#community-projects) {
+  background: #000;
+}
+.home[data-home-system][data-home-edition] main > :global(#impact) {
+  background:
+    linear-gradient(180deg, #e0f0ff, transparent 25%, transparent 65%, #fff),
+    radial-gradient(ellipse at 48% 48%, #fff 8%, transparent 65%),
+    radial-gradient(ellipse at 5% 52%, rgb(216 242 200 / 64%), transparent 56%),
+    radial-gradient(ellipse at 95% 62%, rgb(181 218 250 / 65%), transparent 58%),
+    #edf7ff;
+}
+/* Soft gold and violet light behind the closing invitation; white at both edges. */
+.home[data-home-system][data-home-edition] main > :global(#join) {
+  background:
+    linear-gradient(180deg, #fff, transparent 25%, transparent 75%, #fff),
+    radial-gradient(ellipse at 8% 42%, rgb(247 229 177 / 42%), transparent 57%),
+    radial-gradient(ellipse at 94% 48%, rgb(217 218 250 / 46%), transparent 58%),
+    #fff;
+}
+.home[data-home-system][data-home-edition] main > :global(#purpose) { padding-block: 100px 36px; }
+.home[data-home-system][data-home-edition] main > :global(#what-we-do) { padding-block: 72px 64px; }
+.home[data-home-system][data-home-edition] main > :global(:is(#business-directory,#members,#impact,#faq)) { padding-block: 64px; }
+.home[data-home-system][data-home-edition] main > :global(#get-involved) { padding-block: 48px; }
+/* Square's industry section: full-width black canvas, inset square photo panels. */
+.home[data-home-system][data-home-edition] main > :global(#community-projects) { padding-block: 72px 80px; }
+.home[data-home-system][data-home-edition] :global(#community-projects > .shell) {
+  width: calc(100% - 40px);
+  max-width: 1560px;
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  --plum: #fff;
+  --purple: #fff;
+  --muted: #b3b3b3;
+  --mauve: #999;
+  --type-section: 40px;
+  --section-leading: 1.125;
+  color: #fff;
+}
+.home[data-home-system][data-home-edition] main > :global(.site-footer) { padding-top: 56px; background: #fff; color: var(--plum); }
+.home[data-home-system][data-home-edition] :global(.footer-brand p),
+.home[data-home-system][data-home-edition] :global(.footer-grid > div:not(:first-child) a),
+.home[data-home-system][data-home-edition] :global(.footer-bottom),
+.home[data-home-system][data-home-edition] :global(.footer-bottom a) { color: #62516d; }
+.home[data-home-system][data-home-edition] :global(.footer-brand p:first-of-type),
+.home[data-home-system][data-home-edition] :global(.footer-grid > div:not(:first-child) strong) { color: var(--purple); }
+.home[data-home-system][data-home-edition] :global(.footer-grid a:hover),
+.home[data-home-system][data-home-edition] :global(.footer-bottom a:hover) { color: var(--plum); }
+.home[data-home-system][data-home-edition] :global(.footer-bottom),
+.home[data-home-system][data-home-edition] :global(.footer-brand) { border-color: rgb(86 53 120 / 18%); }
+.home[data-home-system][data-home-edition] :global(.eyebrow) { font-size: 12px; letter-spacing: .08em; }
+.home[data-home-system][data-home-edition] :global(#members [data-home-reveal]) { display: grid; grid-template-columns: 1.3fr 1fr; gap: 0 60px; align-items: end; max-width: none; text-align: left; margin-bottom: 42px; }
+.home[data-home-system][data-home-edition] :global(#members .eyebrow) { grid-column: 1/-1; }
+.home[data-home-system][data-home-edition] :global(#members h2) { margin: 10px 0 0; text-wrap: initial; }
+.home[data-home-system][data-home-edition] :global(#members [data-section-description]) { margin: 0; max-width: 400px; justify-self: end; }
+.home[data-home-system][data-home-edition] :global(.footer-grid > div:not(:first-child) a) { font-size: 14px; }
+.home[data-home-system][data-home-edition] :global(.footer-grid > div:not(:first-child) strong) { font-size: 12px; }
+@media(max-width:959px) {
+  .home[data-home-system][data-home-edition] { --layout-gutter: 24px; --section-space-y: 72px; --type-section: 46px; }
+}
+@media(max-width:760px) {
+  .home[data-home-system][data-home-edition] { --layout-gutter: 20px; --section-space-y: 60px; --type-section: clamp(36px,10vw,46px); --type-section-copy: 17px; }
+  .home[data-home-system][data-home-edition] main > :global(#purpose) { padding-block: 60px 24px; }
+  .home[data-home-system][data-home-edition] main > :global(#what-we-do) { padding-block: 48px 56px; }
+  .home[data-home-system][data-home-edition] :global(#members [data-home-reveal]) { display: block; margin-bottom: 30px; }
+  .home[data-home-system][data-home-edition] :global(#members [data-section-description]) { margin-top: 20px; }
+}
+
+@media(max-width:959px) {
+  .home[data-home-system][data-home-edition] main > :global(#community-projects) { padding-block: 48px 60px; }
+  .home[data-home-system][data-home-edition] :global(#community-projects > .shell) { --type-section: 32px; }
+}
+
+.home[data-home-system][data-home-edition] :global(.footer-grid > div:not(:first-child)) { border-color: rgb(86 53 120 / 18%); }

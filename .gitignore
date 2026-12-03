@@ -13,3 +13,6 @@ __pycache__
 
 # Local databases, service runtimes and private backups
 .local/
+
+# Local review copies may include images from private member profiles.
+docs/content/instagram-candidates/

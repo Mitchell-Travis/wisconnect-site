@@ -10,15 +10,15 @@ import styles from './cooperative-overview.module.css';
 const wingPath='M50 100 C180 45 280 110 310 200 L370 400 L500 180 L630 400 L690 200 C720 110 820 45 950 100 L800 570 C780 630 700 650 650 590 L500 390 L350 590 C300 650 220 630 200 570 Z';
 const wingMask=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700"><path fill="white" d="${wingPath}"/></svg>`)}")`;
 const scenes=[
-  {label:'01 · The businesses',image:'cooperative-model',height:933,thumbnailHeight:427,title:'Distinct strengths.',paragraphs:[
+  {label:'01 · The businesses',image:'ig-rahel-studio',width:1280,height:1707,thumbnailHeight:853,preview:'ig-exquisite-table',previewHeight:1136,previewWidth:640,position:'65% 5%',mobilePosition:'65% center',wingPosition:'50% 65%',title:'Distinct strengths.',paragraphs:[
     'WisConnect builds multi-sector economic growth for the communities in which we work.',
     'Our members span food, child care, design, agriculture and professional services, bringing knowledge of their work and communities.',
   ]},
-  {label:'02 · The cooperative',image:'cooperative-businesses',height:2100,thumbnailHeight:960,title:'A shared structure.',paragraphs:[
+  {label:'02 · The cooperative',image:'ig-tiffany-kitchen',width:1280,height:1280,thumbnailHeight:640,preview:'ig-rahel-studio',previewHeight:853,previewWidth:1280,position:'65% 30%',mobilePosition:'65% center',wingPosition:'45% 65%',title:'A shared structure.',paragraphs:[
     'Its holding company model brings different enterprises into a shared structure, with professional support and a long-term vision for community-owned assets.',
     'Members pool experience, build relationships and take part in decisions. WisConnect’s current members make collective decisions by consensus.',
   ]},
-  {label:'03 · The community',image:'cooperative-community',height:933,thumbnailHeight:427,title:'Value that stays close.',paragraphs:[
+  {label:'03 · The community',image:'ig-nikki-community',width:960,height:720,thumbnailHeight:480,preview:'ig-nikki-community',previewHeight:480,previewWidth:960,position:'50% 42%',mobilePosition:'57% center',wingPosition:'65% center',title:'Value that stays close.',paragraphs:[
     'The ambition reaches beyond individual enterprise: commercial space, local livelihoods and community ownership that support lasting growth.',
   ]},
 ];
@@ -104,32 +104,32 @@ export function CooperativeOverview(){
   },[]);
 
   return <section ref={section} id="cooperative-model" data-divider="background" className={styles.journey} aria-labelledby="model-title" style={{'--wing-mask':wingMask} as CSSProperties}>
-    <div className={styles.sectionHeading} data-content-rail>
+    <div className={styles.sectionHeading} data-content-rail data-motion-heading>
       <p className={styles.eyebrow}>A cooperative of businesses</p>
       <h2 id="model-title" data-section-headline>Own together.<br/><em>Build for each other.</em></h2>
     </div>
     <div ref={track} className={styles.track}>
     <div ref={stage} className={styles.stage}>
       <div className={styles.visual} aria-hidden="true">
-        {scenes.map((scene,index)=><img key={scene.image} data-scene-image className={styles.sceneImage} src={assetPath(`${scene.image}-1400.webp`)} srcSet={`${assetPath(`${scene.image}-640.webp`)} 640w, ${assetPath(`${scene.image}-1400.webp`)} 1400w`} sizes="100vw" width="1400" height={scene.height} alt="" loading="lazy" style={{opacity:index===0?1:0}}/>)}
+        {scenes.map((scene,index)=><img key={scene.image} data-scene-image className={styles.sceneImage} src={assetPath(`${scene.image}-${scene.width}.webp`)} srcSet={`${assetPath(`${scene.image}-640.webp`)} 640w, ${assetPath(`${scene.image}-${scene.width}.webp`)} ${scene.width}w`} sizes="100vw" width={scene.width} height={scene.height} alt="" loading="lazy" style={{opacity:index===0?1:0,'--scene-position':scene.position,'--mobile-scene-position':scene.mobilePosition} as CSSProperties}/>)}
         <div className={styles.wingCollage}>
-          {scenes.map(scene=><img key={scene.image} src={assetPath(`${scene.image}-640.webp`)} srcSet={`${assetPath(`${scene.image}-640.webp`)} 640w, ${assetPath(`${scene.image}-1400.webp`)} 1400w`} sizes="34vw" width="640" height={scene.thumbnailHeight} alt="" loading="lazy"/>)}
+          {scenes.map(scene=><img key={scene.preview} src={assetPath(`${scene.preview}-640.webp`)} srcSet={`${assetPath(`${scene.preview}-640.webp`)} 640w${scene.previewWidth>640 ? `, ${assetPath(`${scene.preview}-${scene.previewWidth}.webp`)} ${scene.previewWidth}w` : ''}`} sizes="34vw" width="640" height={scene.previewHeight} alt="" loading="lazy" style={{objectPosition:scene.wingPosition}}/>)}
         </div>
       </div>
       <div className={styles.veil} aria-hidden="true"/>
       <div className={styles.opening}>
-        <div className={styles.staticMark} aria-hidden="true">{scenes.map(scene=><img key={scene.image} src={assetPath(`${scene.image}-640.webp`)} width="640" height={scene.thumbnailHeight} alt="" loading="lazy"/>)}</div>
+        <div className={styles.staticMark} aria-hidden="true">{scenes.map(scene=><img key={scene.preview} src={assetPath(`${scene.preview}-640.webp`)} srcSet={`${assetPath(`${scene.preview}-640.webp`)} 640w${scene.previewWidth>640 ? `, ${assetPath(`${scene.preview}-${scene.previewWidth}.webp`)} ${scene.previewWidth}w` : ''}`} sizes="34vw" width="640" height={scene.previewHeight} alt="" loading="lazy" style={{objectPosition:scene.wingPosition}}/>)}</div>
         <p className={styles.scrollHint}>Scroll to see what we build together <span aria-hidden="true"><Icon kind="arrowDown"/></span></p>
       </div>
       <div className={styles.chapters}>
         {scenes.map(scene=><article key={scene.label} data-scene-copy className={styles.chapter}>
-          <img className={styles.fallbackImage} src={assetPath(`${scene.image}-1400.webp`)} width="1400" height={scene.height} alt="" loading="lazy"/>
+          <img className={styles.fallbackImage} style={{'--scene-position':scene.position,'--mobile-scene-position':scene.mobilePosition} as CSSProperties} src={assetPath(`${scene.image}-${scene.width}.webp`)} width={scene.width} height={scene.height} alt="" loading="lazy"/>
           <div className={styles.chapterContent}><p className={styles.chapterLabel}>{scene.label}</p>{scene.title&&<h3 data-section-headline>{scene.title}</h3>}{scene.paragraphs.map(text=><p data-section-description key={text}>{text}</p>)}</div>
         </article>)}
       </div>
       <div className={styles.storyFooter}>
         <div className={styles.markers} aria-hidden="true">{scenes.map(scene=><span data-scene-marker key={scene.label}>{scene.label}</span>)}</div>
-        <p>Illustrative photography</p>
+        <p>Photos: ILAVA · Exquisite Catering · Nikki Bravo</p>
         <a href="#cooperative-story-end">Skip story <Icon kind="arrowDownRight" size={14}/></a>
       </div>
       <div className={styles.progress} aria-hidden="true"/>

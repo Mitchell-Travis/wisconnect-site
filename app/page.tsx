@@ -1,10 +1,11 @@
 "use client";
 
+import { FooterSocials } from './footer-socials';
 import Icon from "./site-icon";
-import { HeroAnimation } from './hero-animation';
-import { ParticipationSteps, WordReveal } from './section-entrance';
+import { ParticipationSteps } from './section-entrance';
+import { useHomepageMotion } from './homepage-motion';
 
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import Link from 'next/link';
 import localFont from 'next/font/local';
 import { animate, motion, MotionConfig, useInView } from 'motion/react';
@@ -13,10 +14,14 @@ import { assetPath } from './assets';
 import styles from './page.module.css';
 import type { BusinessDirectoryHandle } from './business-directory';
 import { businesses, CooperativeOverview, BusinessDirectory, CommunityProjects, MemberStories } from './wisconnect-content';
+import { CooperativeIntroduction } from './cooperative-introduction';
+import refresh from './homepage-refresh.module.css';
 import { WhatWisConnectDoes } from './what-wisconnect-does';
 import { NextStep } from './next-step';
 import { FrequentlyAskedQuestions } from './frequently-asked-questions';
 import { VisionaryCard } from './visionary-card';
+import { HeroAnimation } from './hero-animation';
+import { HeroScrollTransition } from './hero-scroll-transition';
 import { sectors, sectorBusinessIds, type Sector } from './business-sectors';
 
 // Retain unfinished sections and their original content for a later release.
@@ -27,23 +32,23 @@ const allNavigationMenus = [
   {label:'About',groups:[
     {title:'Our purpose',links:[{label:'Mission & vision',description:'Connecting Black women across Africa and the diaspora.',href:'#purpose'}]},
     {title:'Our approach',links:[{label:'The cooperative model',description:'Land, capital and communities, working together.',href:'#about'},{label:'Impact & connections',description:'Our connection vision and evidence to be shared.',href:'#impact'}]}
-  ],feature:{image:'story-community-640.webp',title:'A future we shape together.',description:'Business begins with people. So does our cooperative.'}},
+  ],feature:{image:'ilava-chicago-fashion-week-cover-640.webp',title:'A future we shape together.',description:'Business begins with people. So does our cooperative.'}},
   {label:'Our people',groups:[
-    {title:'Meet the network',links:[{label:'Meet the visionaries',description:'The women and experience behind WisConnect.',href:'#members'}]},
+    {title:'Meet the network',links:[{label:'Meet our members',description:'The women and experience behind WisConnect.',href:'#members'}]},
     {title:'Enterprise',links:[{label:'Chicago business sectors',description:'From coffee and child care to design and food.',href:'#businesses'},{label:'Business directory',description:'A place for approved member-owned business listings.',href:'#business-directory'}]}
-  ],feature:{image:'story-enterprise-640.webp',title:'Experience worth sharing.',description:'Meet the people bringing their knowledge and ambition to the cooperative.'}},
+  ],feature:{image:'ig-rahel-studio-640.webp',title:'Experience worth sharing.',description:'Meet the people bringing their knowledge and ambition to the cooperative.'}},
   {label:'Our work',groups:[
     {title:'Support & learning',links:[{label:'Services & support',description:'The practical role of the cooperative.',href:'#what-we-do'},{label:'Programs & activities',description:'Proposed ways to learn and connect.',href:'#programs'}]},
     {title:'Shared knowledge',links:[{label:'Resources & videos',description:'Guides and learning materials.',href:'#resources'},{label:'Community work',description:'Contributions and local initiatives.',href:'#community-work'}]}
-  ],feature:{image:'story-skills-640.webp',title:'Knowledge, shared.',description:'Explore the ideas behind practical support.'}},
+  ],feature:{image:'bdavis-creative-work-640.webp',title:'Knowledge, shared.',description:'Explore the ideas behind practical support.'}},
   {label:'Updates',groups:[
     {title:'From the network',links:[{label:'Stories',description:'People, ideas and everyday contributions.',href:'#stories'},{label:'News & announcements',description:'Updates from WisConnect.',href:'#news'}]},
     {title:'Gather & explore',links:[{label:'Events calendar',description:'Confirmed gatherings will appear here.',href:'#events'},{label:'Photo gallery',description:'Space for approved community photographs.',href:'#gallery'}]}
-  ],feature:{image:'story-ownership-640.webp',title:'A shared perspective.',description:'Discover the stories behind our vision.'}},
+  ],feature:{image:'bdavis-collaboration-640.webp',title:'A shared perspective.',description:'Discover the stories behind our vision.'}},
   {label:'Get involved',groups:[
     {title:'Membership interest',links:[{label:'How to get involved',description:'Introduce yourself and start a conversation.',href:'#get-involved'},{label:'Your questions, answered',description:'What the introduction means and what comes next.',href:'#faq'}]},
     {title:'Start a conversation',links:[{label:'Membership & partnerships',description:'Find your next step with WisConnect.',href:'#join'},{label:'Contact WisConnect',description:'Bring a question, an idea or a possibility.',href:'/contact'}]}
-  ],feature:{image:'story-ownership-640.webp',title:'Bring what you know.',description:'Your experience, ideas and relationships can help shape what grows.'}}
+  ],feature:{image:'bdavis-collaboration-640.webp',title:'Bring what you know.',description:'Your experience, ideas and relationships can help shape what grows.'}}
 ] as const;
 const navigationMenus = [
   {...allNavigationMenus[0],groups:[
@@ -51,7 +56,7 @@ const navigationMenus = [
     {title:'Our approach',links:[{label:'The cooperative model',description:'How businesses, members and communities connect.',href:'#cooperative-model'},{label:'Land · Capital · Communities',description:'The belief behind the work.',href:'#about'}]}
   ]},
   {...allNavigationMenus[1],groups:[
-    {title:'Meet the network',links:[{label:'Meet the visionaries',description:'The women and experience behind WisConnect.',href:'#members'},{label:'Business directory',description:'Meet the enterprises, their people and their locations.',href:'#business-directory'}]},
+    {title:'Meet the network',links:[{label:'Meet our members',description:'The women and experience behind WisConnect.',href:'#members'},{label:'Business directory',description:'Meet the enterprises, their people and their locations.',href:'#business-directory'}]},
     {title:'Enterprise',links:[{label:'Chicago business sectors',description:'Eight sectors at the heart of the Chicago vision.',href:'#businesses'},{label:'Member stories',description:'Experience behind the businesses.',href:'#member-stories'}]}
   ]},
   {...allNavigationMenus[2],groups:[
@@ -64,7 +69,7 @@ const mobileNavigationMenus = [
   {id:'explore',label:'Explore',links:[
     {label:'Mission & vision',href:'#purpose'},
     {label:'The cooperative model',href:'#cooperative-model'},
-    {label:'Meet the visionaries',href:'#members'},
+    {label:'Meet our members',href:'#members'},
     {label:'Business directory',href:'#business-directory'},
     {label:'Chicago business sectors',href:'#businesses'},
     {label:'Member stories',href:'#member-stories'},
@@ -103,12 +108,12 @@ const beliefPillars = [
   {label:'Communities',title:'Let business growth reach further.',description:'We aim for growth that supports families, serves neighborhoods and builds stronger local economies through local work.'}
 ] as const;
 const cooperativeCards = [
-  {id:'capital',label:'Capital',step:'02',heading:'Give good ideas',accent:'room to grow.',description:beliefPillars[1].description,detail:beliefPillars[1].title,image:'cooperative-shop.jpg',alt:'A Tanzanian shop owner inside her business'},
-  {id:'communities',label:'Communities',step:'03',heading:'Stronger businesses.',accent:'Stronger communities.',description:beliefPillars[2].description,detail:beliefPillars[2].title,image:'cooperative-market.jpg',alt:'A Nairobi market vendor at her place of work'}
+  {id:'capital',label:'Capital',step:'02',heading:'Give good ideas',accent:'room to grow.',description:beliefPillars[1].description,detail:beliefPillars[1].title,image:'ig-rahel-studio-1280.webp',alt:'Rahel Mwitula Williams at the ILAVA studio'},
+  {id:'communities',label:'Communities',step:'03',heading:'Stronger businesses.',accent:'Stronger communities.',description:beliefPillars[2].description,detail:beliefPillars[2].title,image:'momentum-cafe-960.webp',alt:'People gathering at Momentum Coffee'}
 ] as const;
 type MemberProfile = { name: string; summary: string; cardRole: string; role: string; location?: string; portraitPosition?: string; portraitScale?: number; bio: string; expertise: readonly string[]; image: string };
 const memberProfiles: readonly MemberProfile[] = [
-  {name:'Chipo Nyambuya, Esq',summary:'Chipo is WisConnect’s Co-Founder & Chief Operating Officer. Her work spans law, governance and economic development.',cardRole:'Co-Founder & Chief Operating Officer',role:'Co-Founder & Chief Operating Officer',location:'Monrovia, Liberia',bio:`Chipo C. Nyambuya is Co-Founder & Chief Operating Officer of WisConnect and a co-founder and Managing Partner of CZL P.C. Her work brings together corporate law, governance, economic development and corporate social responsibility. She has advised corporations, social enterprises, start-ups, international development agencies and governments.
+  {name:'Chipo Nyambuya, Esq',summary:'Chipo is WisConnect’s Co-Founder & Chief Operating Officer. Her work spans law, governance and economic development.',cardRole:'Co-Founder & Chief Operating Officer',role:'Co-Founder & Chief Operating Officer',location:'Liberia, US, and Vietnam',bio:`Chipo C. Nyambuya is Co-Founder & Chief Operating Officer of WisConnect and a co-founder and Managing Partner of CZL P.C. Her work brings together corporate law, governance, economic development and corporate social responsibility. She has advised corporations, social enterprises, start-ups, international development agencies and governments.
 
 A certified mediator, Chipo has supported healthcare agencies with regulatory audit and compliance requirements. She previously served as Director of Experiential Learning and Professional Development at Loyola University Chicago School of Law and has taught at Loyola and Northwestern University.
 
@@ -131,7 +136,7 @@ Nikki is an alumna of the Goldman Sachs 10,000 Small Businesses program, Founder
 As a small-business advocate, Nikki brings the perspective of an active business owner to conversations about access to capital, responsible lending, workforce development, public policy, and the realities of growing a business. She serves on both the National and Illinois Small Business Councils of Small Business Majority. In 2025, she was recognized as an Enterprising Women of the Year Award recipient.
 
 Nikki is a first-generation American, wife, mother, and two-time marathon finisher.`,expertise:['Entrepreneurship','Workforce development','Economic development','Small-business advocacy'],image:'nikki'},
-  {name:'Tiffany “Chef Mama” Williams',summary:'Tiffany founded Exquisite Catering & Events and Exquisite Kitchen. She supports food entrepreneurs through shared kitchen space, mentorship and practical guidance.',cardRole:'Co-Founder & Owner of Exquisite Catering & Shared Kitchen',role:'Co-Founder & Owner of Exquisite Catering & Shared Kitchen',location:'Chicago, USA',bio:`Chef Tiffany “Chef Mama” Williams is a celebrated Chicago chef, entrepreneur, and community builder whose work bridges culinary excellence with meaningful social impact. Raised in the Woodlawn neighborhood on Chicago’s South Side, she founded Exquisite Catering & Events in 2017 to bring elevated, globally inspired cuisine to a community long overlooked by diverse dining experiences. Her creative, made-from-scratch menus quickly distinguished her as a sought-after chef, leading to production catering for film and TV sets, concert tours, festivals, and major entertainment clients across the country and abroad.
+  {name:'Tiffany “Chef Mama” Williams',summary:'Tiffany founded Exquisite Catering Co. and Exquisite Kitchen. She supports food entrepreneurs through shared kitchen space, mentorship and practical guidance.',cardRole:'Exquisite Catering Co. & Exquisite Kitchen',role:'Exquisite Catering Co. & Exquisite Kitchen',location:'Chicago, USA',bio:`Chef Tiffany “Chef Mama” Williams is a celebrated Chicago chef, entrepreneur, and community builder whose work bridges culinary excellence with meaningful social impact. Raised in the Woodlawn neighborhood on Chicago’s South Side, she founded Exquisite Catering & Events in 2017 to bring elevated, globally inspired cuisine to a community long overlooked by diverse dining experiences. Her creative, made-from-scratch menus quickly distinguished her as a sought-after chef, leading to production catering for film and TV sets, concert tours, festivals, and major entertainment clients across the country and abroad.
 
 Guided by a deep commitment to her hometown, Tiffany expanded her vision with Exquisite Kitchen, a licensed shared commercial kitchen designed to support and scale local food entrepreneurs. Through accessible kitchen space, business mentorship, and operational guidance, she helps emerging chefs and small food businesses navigate licensing, compliance, and growth with confidence. Her partnerships span youth workforce programs, neighborhood organizations, and fellow small businesses, reflecting her dedication to economic mobility and community collaboration.
 
@@ -176,45 +181,45 @@ const impactPlaces: {region:Region;label:string;x:number;y:number;route?:string}
 ];
 
 // Sector list supplied by Elizabeth Carter on September 26, 2026 (Chicago).
-const sectorStories: Record<Sector,{image:string;alt:string;position:string;description:string}> = {
+const sectorStories: Record<Sector,{image:string|null;alt:string;position:string;description:string}> = {
   'Coffee shops': {
-    image:'coffee-shop', position:'50% 50%',
-    alt:'A Black woman behind a café counter',
+    image:'ig-momentum-latte-640.webp', position:'50% 50%',
+    alt:'Latte art at Momentum Coffee',
     description:'Coffee, conversation and hospitality, with a place for people to meet throughout the day.'
   },
   'Day care': {
-    image:'day-care', position:'20% 50%',
-    alt:'Two Black children playing together with colorful building blocks',
+    image:'kailyn-studio-800.webp', position:'20% 50%',
+    alt:'Kailyn Harrington of Bunnyland',
     description:'Child care and early learning, with room for children to play, discover and grow.'
   },
   'Shared kitchens': {
-    image:'shared-kitchen', position:'50% 50%',
-    alt:'Stainless steel preparation counters and cooking equipment in a commercial kitchen',
+    image:'ig-tiffany-kitchen-1280.webp', position:'50% 50%',
+    alt:'Chef Tiffany Williams in a professional kitchen',
     description:'Commercial kitchen space for food entrepreneurs to prepare products and develop their businesses.'
   },
   'Food & Beverages': {
-    image:'restaurant', position:'50% 35%',
-    alt:'A smiling Black woman chef wearing a black and red chef coat',
+    image:'ig-exquisite-table-640.webp', position:'50% 35%',
+    alt:'A grazing table prepared by Exquisite Catering',
     description:'Food and dining experiences that bring culinary skill, culture and hospitality to the table.'
   },
   Wellness: {
-    image:'wellness', position:'52% 50%',
+    image:null, position:'52% 50%',
     alt:'A Black woman practicing seated yoga on a mat',
     description:'Yoga, aesthetics and spa services that make space for movement, relaxation and personal care.'
   },
   'Juice bars': {
-    image:'juice-bar', position:'50% 50%',
+    image:null, position:'50% 50%',
     alt:'Glasses of fresh orange juice on a sunlit table',
     description:'Fresh juices and fruit-led drinks, bringing a refreshing option to everyday routines.'
   },
   'Clothing stores': {
-    image:'clothing-store', position:'76% 50%',
-    alt:'A Black woman browsing colorful clothing on a shop rack',
+    image:'ig-rahel-studio-1280.webp', position:'76% 50%',
+    alt:'Rahel Mwitula Williams at the ILAVA studio',
     description:'Apparel and retail businesses connecting personal style with the experience of shopping locally.'
   },
   'Screen printing': {
-    image:'screen-printing', position:'50% 50%',
-    alt:'Hands pulling a wooden squeegee across an inked screen-printing frame',
+    image:'bdavis-creative-work-1200.webp', position:'50% 50%',
+    alt:'Creative work from BDavis Designs',
     description:'Custom printing that brings graphics, identities and creative ideas to fabric and apparel.'
   }
 };
@@ -260,9 +265,8 @@ function browseCards(track:HTMLElement|null,direction:number|'start'|'end'){
 }
 
 export default function Home(){
+  const mainRef=useRef<HTMLElement>(null);
   const businessDirectory=useRef<BusinessDirectoryHandle>(null);
-  const [directIntroductions,setDirectIntroductions]=useState(false);
-  useEffect(()=>setDirectIntroductions(accountAvailable()),[]);
   const [reducedMotion,setReducedMotion]=useState<boolean|null>(null);
   useEffect(()=>{
     const media=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -271,6 +275,9 @@ export default function Home(){
     media.addEventListener('change',update);
     return()=>media.removeEventListener('change',update);
   },[]);
+  useHomepageMotion(mainRef,reducedMotion);
+  const [directIntroductions,setDirectIntroductions]=useState(false);
+  useEffect(()=>setDirectIntroductions(accountAvailable()),[]);
   const [beliefPillar,setBeliefPillar]=useState(0);
   const [mobileBelief,setMobileBelief]=useState('land');
   const beliefStack=useRef<HTMLDivElement>(null);
@@ -366,8 +373,6 @@ export default function Home(){
   const impactVisual=useRef<HTMLDivElement>(null);
   const impactInView=useInView(impactVisual,{amount:.2});
   const animateImpact=impactInView&&reducedMotion===false;
-  const [scrolled,setScrolled]=useState(false);
-  const [navHidden,setNavHidden]=useState(false);
   const [announcementOpen,setAnnouncementOpen]=useState(true);
   const [selectedMember,setSelectedMember]=useState<number|null>(null);
   function openMemberByName(name:string){
@@ -409,7 +414,7 @@ export default function Home(){
     enterpriseDestination.current=target;
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){track.scrollTo({left:target,behavior:'instant'});return;}
     track.style.scrollSnapType='none';
-    enterpriseMotion.current=animate(track.scrollLeft,target,{duration:1,ease:[.165,.84,.44,1],onUpdate:value=>{track.scrollLeft=value;},onComplete:()=>{enterpriseMotion.current=null;track.style.removeProperty('scroll-snap-type');}});
+    enterpriseMotion.current=animate(track.scrollLeft,target,{duration:.65,ease:[0,0,.2,1],onUpdate:value=>{track.scrollLeft=value;},onComplete:()=>{enterpriseMotion.current=null;track.style.removeProperty('scroll-snap-type');}});
   }
   function slideEnterprise(direction:number|'start'|'end'){
     const track=enterpriseTrack.current;
@@ -438,23 +443,22 @@ export default function Home(){
     exit.finished.then(()=>dialog.close()).catch(()=>{}).finally(()=>{delete dialog.dataset.closing;});
   }
   useEffect(()=>{
-    if(reducedMotion!==false||!('IntersectionObserver' in window))return;
-    // Content stays readable before hydration and if motion is unavailable.
-    const targets=document.querySelectorAll('#main-content :is([data-home-reveal], .section-heading > *, #impact-title, #impact-metrics > div, #join > .shell > :not(.join-grid), .join-grid > a, .footer-grid > div, .footer-bottom)');
-    const observer=new IntersectionObserver(entries=>{
-      for(const entry of entries){
-        if(!entry.isIntersecting)continue;
-        (entry.target as HTMLElement).dataset.scrollReveal='visible';
-        observer.unobserve(entry.target);
-      }
-    },{threshold:.08,rootMargin:'0px 0px -24px 0px'});
-    targets.forEach(target=>{
-      if(!(target as HTMLElement).dataset.scrollReveal)observer.observe(target);
-    });
-    return()=>observer.disconnect();
-  },[reducedMotion]);
-  useEffect(()=>{
     const desktop=window.matchMedia('(min-width: 960px)');
+    const nav=header.current;
+    const page=nav?.closest<HTMLElement>('[data-home-system]');
+    if(!nav||!page)return;
+    // Scroll changes presentation only. Keep it out of homepage React state so
+    // crossing the header threshold doesn't rerender every section mid-animation.
+    const setScrolled=(value:boolean)=>{
+      const next=String(value);
+      if(nav.dataset.scrolled===next)return;
+      nav.dataset.scrolled=next;
+      page.dataset.navScrolled=next;
+    };
+    const setNavHidden=(value:boolean)=>{
+      const next=String(value&&nav.dataset.menuOpen!=='true'&&nav.dataset.submenuOpen!=='true');
+      if(nav.dataset.hidden!==next)nav.dataset.hidden=next;
+    };
     let previousY=Math.max(0,window.scrollY);
     let direction=0;
     let travel=0;
@@ -465,7 +469,6 @@ export default function Home(){
       const delta=y-previousY;
       previousY=y;
       setScrolled(y>(desktop.matches?96:32));
-      const nav=header.current;
       const interacting=nav?.dataset.submenuOpen==='true'||nav?.querySelector('details[open], :focus-visible');
       if(!desktop.matches||y<=160||interacting){
         travel=0;
@@ -532,7 +535,7 @@ export default function Home(){
     };
   },[selectedMember,selectedStory]);
   const close=()=>{cancelNavClose();setMenuOpen(false);setActiveNav(null);setMobileNavOpen(null);if(languagePicker.current)languagePicker.current.open=false};
-  return <MotionConfig reducedMotion="user"><div className={styles.page} data-home-system data-nav-scrolled={scrolled} style={backgroundAssets} onPointerDownCapture={event=>{event.currentTarget.dataset.inputMethod='pointer';}} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))event.currentTarget.dataset.inputMethod='keyboard';}}>
+  return <MotionConfig reducedMotion="user"><div className={`${styles.page} ${refresh.home}`} data-home-system data-home-edition="editorial" data-nav-scrolled={false} style={backgroundAssets} onPointerDownCapture={event=>{event.currentTarget.dataset.inputMethod='pointer';}} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))event.currentTarget.dataset.inputMethod='keyboard';}}>
     <a className={styles.skipLink} href="#main-content">Skip to content</a>
     {announcementOpen&&<aside className={`${styles.announcement} ${announcementFont.className}`} aria-label="WisConnect announcement">
       <div className={styles.announcementMessage}>
@@ -542,8 +545,8 @@ export default function Home(){
       <button type="button" aria-label="Dismiss announcement" onClick={()=>{setAnnouncementOpen(false);header.current?.querySelector<HTMLAnchorElement>('a')?.focus({preventScroll:true});}}><Icon kind="close" size={16}/></button>
     </aside>}
     {(activeNav!==null||menuOpen||mobileNavOpen!==null)&&<div className={styles.navBackdrop} aria-hidden="true" onPointerDown={close}/>}
-    <header ref={header} className={styles.header} data-scrolled={scrolled} data-hidden={navHidden&&activeNav===null&&!menuOpen} data-menu-open={menuOpen} data-submenu-open={activeNav!==null}
-      onFocusCapture={()=>setNavHidden(false)}
+    <header ref={header} className={styles.header} data-scrolled={false} data-hidden={false} data-menu-open={menuOpen} data-submenu-open={activeNav!==null}
+      onFocusCapture={event=>{event.currentTarget.dataset.hidden='false';}}
       onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))close()}}
       onKeyDown={event=>{
         if(event.key==='Escape'){if(mobileNavOpen!==null){event.preventDefault();const target=mobileNavOpen;close();document.getElementById(`mobile-nav-${target}`)?.focus();}else if(activeNav!==null){event.preventDefault();cancelNavClose();backToNavigation();}else if(menuOpen){close();menuButton.current?.focus();}}
@@ -599,43 +602,27 @@ export default function Home(){
       </div>
     </header>
 
-    <main id="main-content" tabIndex={-1} inert={menuOpen||mobileNavOpen!==null}>
+    <main ref={mainRef} id="main-content" tabIndex={-1} inert={menuOpen||mobileNavOpen!==null}>
     <section id="top" className={styles.hero} aria-labelledby="hero-title">
-      <div className="hero-textile-ribbon" aria-hidden="true"/>
-      <div className={styles.heroGrid}>
-        <div className={styles.heroCopy}>
-          <p className={styles.identity}>Build your business.<br/>Share in what grows.</p>
-          <h1 id="hero-title">Black Women<br/>Business Development<br/><em>&amp; Resource Center</em></h1>
-          <p className={styles.heroLede}>A worker-owned holding cooperative connecting Black women business owners across Africa, the African diaspora and emerging markets to build community wealth.</p>
-          <div className={styles.heroActions}>
-            <Link className={styles.primaryAction} href="/join" aria-describedby="membership-introduction-note">Introduce yourself <ArrowUpRightIcon/></Link>
-            <a className={styles.secondaryAction} href="#what-we-do">Explore our support <ArrowDownIcon/></a>
+      <div className={styles.heroFrame}>
+        <div className={styles.heroGrid}>
+          <div className={styles.heroCopy}>
+            <p className={styles.heroTag}>WisConnect Cooperative</p>
+            <h1 id="hero-title">{['Where Shared Vision','Becomes Shared Power'].map(line=><span key={line}>{line.split(' ').map((word,index)=><Fragment key={word}>{index>0 ? ' ' : ''}<span className={styles.heroWord}>{word}</span></Fragment>)}{' '}</span>)}</h1>
+            <div className={styles.heroActions}>
+              <Link className={styles.primaryAction} href="/join">Introduce yourself</Link>
+              <a className={styles.secondaryAction} href="#what-we-do">Explore our support</a>
+            </div>
           </div>
-          <p id="membership-introduction-note" className={styles.heroNote}>{directIntroductions ? 'Five questions. Review and submit your introduction.' : 'Five questions. Review your introduction, then send it by email.'}</p>
         </div>
         <HeroAnimation/>
-      </div>
-      <div className={styles.heroFoot}>
-        <p>Land · Capital · Communities</p>
-        <a href="#members">Meet the women behind WisConnect <ArrowDownIcon/></a>
+        <HeroScrollTransition/>
       </div>
     </section>
+
+    <CooperativeIntroduction/>
 
     <WhatWisConnectDoes/>
-
-    <section id="members" data-divider="background" className={`section ${styles.members}`} aria-labelledby="members-title">
-      <div className="shell">
-        <div className={styles.membersHeading} data-home-reveal>
-          <p className="eyebrow">Individual strengths. A shared vision.</p>
-          <h2 id="members-title" data-section-headline>Meet the visionaries</h2>
-          <p data-section-description className={styles.memberLede}>The business owners, advisers and community builders behind WisConnect.</p>
-        </div>
-        <div id="member-cards" className={styles.memberGrid} role="group" aria-label="Visionary profiles">
-          {memberProfiles.map((member,index)=><VisionaryCard key={member.name} member={member} onReadProfile={()=>setSelectedMember(index)}/>)}
-        </div>
-        <div className={styles.memberConnection}><Link className={styles.contentLink} href="/contact">Ask WisConnect about an introduction <ArrowUpRightIcon/></Link></div>
-      </div>
-    </section>
 
     <dialog className={`${styles.profileDialog} ${styles.visionarySheet}`} ref={profileDialog} aria-labelledby="profile-name" aria-describedby="profile-role" onClose={()=>setSelectedMember(null)} onCancel={event=>{event.preventDefault();closeProfile();}} onClick={event=>{
       if(event.target!==event.currentTarget)return;
@@ -645,9 +632,9 @@ export default function Home(){
       {selectedMember!==null&&<>
         <div className={styles.sheetToolbar}><span className={styles.sheetHandle} aria-hidden="true"/><button className={styles.sheetClose} data-dialog-control type="button" onClick={closeProfile} aria-label="Close profile" autoFocus><span aria-hidden="true"><Icon kind="close"/></span></button></div>
         <div className={styles.sheetGrid}>
-          <div className={styles.sheetIntro}><p className="eyebrow">Meet the visionaries · {String(selectedMember+1).padStart(2,'0')} / {String(memberProfiles.length).padStart(2,'0')}</p><h2 id="profile-name">{memberProfiles[selectedMember].name}</h2><p id="profile-role" className={styles.sheetRole}>{memberProfiles[selectedMember].role}</p>{memberProfiles[selectedMember].location && <p className={styles.sheetLocation}>{memberProfiles[selectedMember].location}</p>}</div>
+          <div className={styles.sheetIntro}><p className="eyebrow">Meet our members · {String(selectedMember+1).padStart(2,'0')} / {String(memberProfiles.length).padStart(2,'0')}</p><h2 id="profile-name">{memberProfiles[selectedMember].name}</h2><p id="profile-role" className={styles.sheetRole}>{memberProfiles[selectedMember].role}</p>{memberProfiles[selectedMember].location && <p className={styles.sheetLocation}>{memberProfiles[selectedMember].location}</p>}</div>
           <img className={styles.sheetPortrait} src={assetPath(`${memberProfiles[selectedMember].image}-studio-800.webp`)} alt={`Portrait of ${memberProfiles[selectedMember].name}`} width="800" height="800"/>
-          <div className={styles.sheetBio}>{memberProfiles[selectedMember].bio.split('\n\n').map((paragraph,index)=><p key={index}>{paragraph}</p>)}{businesses.filter(b=>b.profile===memberProfiles[selectedMember].name).length>0&&<div className={styles.profileBusinesses}><h3>Her business connections</h3>{businesses.filter(b=>b.profile===memberProfiles[selectedMember].name).map(b=><a key={b.id} href={`#business-${b.id}`} onClick={()=>profileDialog.current?.close()}>{b.name} <ArrowUpRightIcon/></a>)}</div>}<ul aria-label="Areas of expertise">{memberProfiles[selectedMember].expertise.map(item=><li key={item}><Icon kind="check" size={18}/>{item}</li>)}</ul><Link className={styles.sheetAction} href="/join">Introduce yourself <ArrowUpRightIcon/></Link></div>
+          <div className={styles.sheetBio}>{memberProfiles[selectedMember].bio.split('\n\n').map((paragraph,index)=><p key={index}>{paragraph}</p>)}{businesses.filter(b=>b.profile===memberProfiles[selectedMember].name).length>0&&<div className={styles.profileBusinesses}><h3>Her business connections</h3>{businesses.filter(b=>b.profile===memberProfiles[selectedMember].name).map(b=><Link key={b.id} href={`/businesses/${b.id}`} onNavigate={()=>profileDialog.current?.close()}>{b.name} <ArrowUpRightIcon/></Link>)}</div>}<ul aria-label="Areas of expertise">{memberProfiles[selectedMember].expertise.map(item=><li key={item}><Icon kind="check" size={18}/>{item}</li>)}</ul><Link className={styles.sheetAction} href="/join">Introduce yourself <ArrowUpRightIcon/></Link></div>
         </div>
       </>}
     </dialog>
@@ -655,38 +642,22 @@ export default function Home(){
     {showUnfinishedSections ? <section id="business-directory" data-divider="background" className={`section ${styles.contentSection}`} aria-labelledby="business-directory-title"><div className="shell">
       <div className="section-heading split-heading"><div><p className="eyebrow">Business directory</p><h2 id="business-directory-title" data-section-headline>Discover member-owned businesses.</h2></div><p>Meet the enterprises behind the cooperative, with approved details and a direct way to connect.</p></div>
       <div className={styles.emptyContent}><h3>Listings awaiting approval.</h3><p>No business listings are published here yet. Each listing will include the business and owner’s name, sector, description, approved photo or logo, and contact link.</p><p>This directory introduces businesses. Purchases and payments are not available on this website.</p><Link className={styles.contentLink} href="/contact">Ask about listing your business <ArrowUpRightIcon/></Link></div>
-    </div></section> : <BusinessDirectory ref={businessDirectory} onProfile={openMemberByName}/>}
+    </div></section> : <BusinessDirectory ref={businessDirectory}/>}
 
-    <section id="purpose" className={`section ${styles.purposeSection}`} aria-labelledby="purpose-title"><div className="shell">
-      <div className={styles.purposeHeading} data-home-reveal>
-        <div><p className="eyebrow">Purpose & identity</p><h2 id="purpose-title" data-section-headline>Why we come <em>together.</em></h2></div>
-        <p>Africa & the Diaspora</p>
+    <section id="members" data-divider="background" className={`section ${styles.members}`} aria-labelledby="members-title">
+      <div className="shell">
+        <div className={styles.membersHeading} data-home-reveal>
+          <p className="eyebrow">The people behind the possibility</p>
+          <h2 id="members-title" data-section-headline>Meet our members</h2>
+          <p data-section-description className={styles.memberLede}>The business owners, advisers and community builders behind WisConnect.</p>
+        </div>
+        <div id="member-cards" data-motion-stagger className={styles.memberGrid} role="group" aria-label="Member profiles">
+          {memberProfiles.map((member,index)=><VisionaryCard key={member.name} member={member} onReadProfile={()=>setSelectedMember(index)}/>)}
+        </div>
+        <div className={styles.memberConnection}><Link className={styles.contentLink} href="/contact">Ask WisConnect about an introduction <ArrowUpRightIcon/></Link></div>
       </div>
-      <p data-section-description className={styles.purposeIntroduction}><WordReveal>Black women’s knowledge, ideas and relationships are our starting point.</WordReveal></p>
-      <div className={styles.purposeGrid}>
-        <article className={styles.purposeMission} aria-labelledby="purpose-mission-title">
-          <figure className={styles.purposePhoto}>
-            <img src={assetPath('purpose-connection-1400.webp')} srcSet={`${assetPath('purpose-connection-640.webp')} 640w, ${assetPath('purpose-connection-1400.webp')} 1400w`} sizes="(max-width: 760px) 100vw, 55vw" width="1400" height="912" loading="lazy" decoding="async" alt="Three women sharing ideas and working together at a laptop"/>
-          </figure>
-          <div className={styles.purposeCopy}>
-            <p className={styles.purposeLabel}>Connection into possibility</p>
-            <h3 id="purpose-mission-title">Our mission</h3>
-            <p><WordReveal>To provide connectivity among Black women visionaries through open-source technology and accessible inclusive spaces that mobilize personalized resources for collective abundance.</WordReveal></p>
-          </div>
-        </article>
-        <article className={styles.purposeVision} aria-labelledby="purpose-vision-title">
-          <div className={styles.purposeCopy}>
-            <p className={styles.purposeLabel}>A future we create together</p>
-            <h3 id="purpose-vision-title">Our vision</h3>
-            <p><WordReveal>A transformative and co-created ecosystem made by and for every woman in Africa and the Diaspora</WordReveal></p>
-          </div>
-          <figure className={styles.purposePhoto}>
-            <img src={assetPath('purpose-community-1400.webp')} srcSet={`${assetPath('purpose-community-640.webp')} 640w, ${assetPath('purpose-community-1400.webp')} 1400w`} sizes="(max-width: 760px) 100vw, 45vw" width="1400" height="933" loading="lazy" decoding="async" alt="Four women gathered around a coffee table, sharing a lively conversation"/>
-          </figure>
-        </article>
-      </div>
-      <p className={styles.purposeCredits}>Illustrative photography by PICHA Stock / Pexels: <a href="https://www.pexels.com/photo/three-women-looking-at-the-computer-3894378/">collaboration</a> &amp; <a href="https://www.pexels.com/photo/women-sitting-on-a-couch-3894375/">community</a>.</p>
-    </div></section>
+    </section>
+
 
     <CooperativeOverview/>
 
@@ -723,7 +694,7 @@ export default function Home(){
           </div>
         </div>
         <figure className={styles.beliefVisual}>
-          <img src="https://images.pexels.com/photos/2464890/pexels-photo-2464890.jpeg?auto=compress&cs=tinysrgb&w=1400" srcSet="https://images.pexels.com/photos/2464890/pexels-photo-2464890.jpeg?auto=compress&cs=tinysrgb&w=640 640w, https://images.pexels.com/photos/2464890/pexels-photo-2464890.jpeg?auto=compress&cs=tinysrgb&w=1400 1400w" sizes="(max-width: 760px) 90vw, 45vw" width="4121" height="3072" loading="lazy" decoding="async" alt="People walking along a commercial street with shops and office buildings in Johannesburg"/>
+          <img src={assetPath('roseland-theatre-1240.webp')} srcSet={`${assetPath('roseland-theatre-640.webp')} 640w, ${assetPath('roseland-theatre-1240.webp')} 1240w`} sizes="(max-width: 760px) 90vw, 45vw" width="1240" height="620" loading="lazy" decoding="async" alt="Roseland Theatre, the proposed Wisdom Connection site in Chicago"/>
         </figure>
       </div>
       {cooperativeCards.map(card=><article key={card.id} id={`belief-${card.id}`} className={styles.beliefCard} data-pillar={card.id} data-mobile-active={mobileBelief===card.id} aria-labelledby={`belief-${card.id}-title`}>
@@ -748,7 +719,7 @@ export default function Home(){
         <button type="button" aria-label="Previous enterprise" aria-controls="enterprise-cards" disabled={enterpriseEdges.start} onClick={()=>slideEnterprise(-1)}><ArrowDownIcon/></button>
         <button type="button" aria-label="Next enterprise" aria-controls="enterprise-cards" disabled={enterpriseEdges.end} onClick={()=>slideEnterprise(1)}><ArrowDownIcon/></button>
       </div>
-      <ul id="enterprise-cards" ref={enterpriseTrack} className={styles.enterpriseTrack} tabIndex={0} aria-label="Member enterprise sectors, scroll to browse"
+      <ul id="enterprise-cards" data-motion-stagger ref={enterpriseTrack} className={styles.enterpriseTrack} tabIndex={0} aria-label="Member enterprise sectors, scroll to browse"
         onWheel={stopEnterpriseSlide}
         onPointerDown={event=>{
           stopEnterpriseSlide();
@@ -793,13 +764,13 @@ export default function Home(){
           const action=business?`View ${business.id==='bunnyland'?'Bunnyland':business.name}`:'Ask about this sector';
           return <li id={`enterprise-${index}`} className={styles.enterpriseCard} key={sector}>
           <CardLink className={styles.enterpriseLink} href={business?`#business-${business.id}`:`/contact?sector=${encodeURIComponent(sector)}`} aria-label={`${sector} — ${action}`}>
-            <div className={styles.enterpriseImage}><img src={assetPath(`sector-${sectorStories[sector].image}-1000.webp`)} srcSet={`${assetPath(`sector-${sectorStories[sector].image}-640.webp`)} 640w, ${assetPath(`sector-${sectorStories[sector].image}-1000.webp`)} 1000w`} sizes="(max-width: 620px) 90vw, (max-width: 980px) 45vw, 340px" style={{objectPosition:sectorStories[sector].position}} alt={sectorStories[sector].alt} loading="lazy" decoding="async" draggable={false}/><h3>{sector}</h3></div>
+            <div className={styles.enterpriseImage} data-reveal-media>{sectorStories[sector].image && <img src={assetPath(sectorStories[sector].image!)} sizes="(max-width: 620px) 90vw, (max-width: 980px) 45vw, 340px" style={{objectPosition:sectorStories[sector].position}} alt={sectorStories[sector].alt} loading="lazy" decoding="async" draggable={false}/>}<h3>{sector}</h3></div>
             <p>{sectorStories[sector].description}</p>
             <span className={styles.enterpriseCta}>{action} <ArrowDownIcon/></span>
           </CardLink>
         </li>})}
       </ul>
-      <p className={styles.contentNote}>Photography illustrates the sectors; the businesses pictured are not identified as WisConnect members.</p>
+      <p className={styles.contentNote}>Photos feature Momentum Coffee, Bunnyland, Exquisite, ILAVA and BDavis Designs. Other sector photographs are still to come.</p>
     </div></section>
 
     {showUnfinishedSections && <section id="programs" className={`section ${styles.contentSection}`} aria-labelledby="programs-title"><div className="shell">
@@ -863,7 +834,7 @@ export default function Home(){
       </div>
     </section>
 
-    <MemberStories onBusiness={(id,trigger)=>businessDirectory.current?.open(id,trigger)}/>
+    <MemberStories onBusiness={(id,trigger)=>businessDirectory.current?.open(id,trigger)} onMember={image=>{const index=memberProfiles.findIndex(member=>member.image===image);if(index>=0)setSelectedMember(index);}}/>
 
     {showUnfinishedSections && <section id="stories" data-divider="background" className="section stories-section" aria-labelledby="stories-title"><div className="shell">
       <div className={styles.storiesHeader}>
@@ -918,13 +889,13 @@ export default function Home(){
     <section id="get-involved" data-divider="background" className={styles.getInvolved} aria-labelledby="get-involved-title"><div className={styles.involvementFrame} data-content-rail>
       <div className={styles.involvementComposition}>
         <div className={styles.involvementVisual}>
-          <img src={assetPath('involvement-conversation-1400.webp')} srcSet={`${assetPath('involvement-conversation-640.webp')} 640w, ${assetPath('involvement-conversation-1400.webp')} 1400w`} sizes="(max-width: 900px) 100vw, (max-width: 1328px) 60vw, 768px" width="1400" height="1000" loading="lazy" decoding="async" alt="Three women sharing a conversation during an office meeting"/>
+          <img data-reveal-media src={assetPath('ilava-chicago-fashion-week-cover-1400.webp')} srcSet={`${assetPath('ilava-chicago-fashion-week-cover-640.webp')} 640w, ${assetPath('ilava-chicago-fashion-week-cover-1400.webp')} 1400w`} sizes="(max-width: 900px) 100vw, (max-width: 1328px) 60vw, 768px" width="1400" height="1000" loading="lazy" decoding="async" alt="Women presenting ILAVA and fellow brands at Chicago Fashion Week"/>
           <p className={styles.involvementEyebrow}>How to get involved</p>
           <div className={styles.involvementHeadline}>
             <h2 id="get-involved-title" data-section-headline>Start with<br/>what you<br/><em>bring.</em></h2>
             <p data-section-description>Your business. Your knowledge.<br/>Your place in what comes next.</p>
           </div>
-          <a className={styles.involvementCredit} href="https://www.pexels.com/photo/smiling-woman-leaning-on-table-1181422/" target="_blank" rel="noreferrer">Illustrative photography · Christina Morillo / Pexels</a>
+          <a className={styles.involvementCredit} href="https://myilava.com/" target="_blank" rel="noreferrer">ILAVA at Chicago Fashion Week · Photo supplied by ILAVA</a>
         </div>
         <div className={styles.involvementPanel}>
           <p className={styles.involvementKicker}>Three steps to a conversation</p>
@@ -954,13 +925,13 @@ export default function Home(){
     
 
     {showUnfinishedSections ? <footer className="site-footer"><div className="shell footer-grid">
-      <div className="footer-brand"><img className={styles.footerLogo} src={assetPath('wisconnect-logo-approved-320.webp')} alt="WisConnect" width="320" height="218" loading="lazy" decoding="async"/><p>Land · Capital · Communities</p></div>
-      <div><strong>Explore WisConnect</strong><a href="#purpose">Mission &amp; vision</a><a href="#about">The cooperative model</a><a href="#members">Meet the visionaries</a><a href="#businesses">Chicago business sectors</a><a href="#business-directory">Business directory</a><a href="#impact">Impact &amp; connections</a></div>
+      <div className="footer-brand"><img className={styles.footerLogo} src={assetPath('wisconnect-logo-approved-320.webp')} alt="WisConnect" width="320" height="218" loading="lazy" decoding="async"/><p>Land · Capital · Communities</p><FooterSocials/></div>
+      <div><strong>Explore WisConnect</strong><a href="#purpose">Mission &amp; vision</a><a href="#about">The cooperative model</a><a href="#members">Meet our members</a><a href="#businesses">Chicago business sectors</a><a href="#business-directory">Business directory</a><a href="#impact">Impact &amp; connections</a></div>
       <div><strong>Get involved</strong><a href="#get-involved">How to get involved</a><Link href="/join">Membership interest</Link><a href="#join">Partnerships &amp; conversation</a><a href="#faq">Your questions, answered</a><a href="#programs">Programs &amp; activities</a><a href="#resources">Resources</a><a href="#community-work">Community work</a></div>
       <div><strong>Keep in touch</strong><Link href="/contact">Contact WisConnect</Link><a href="mailto:hello@wisconnect.co">hello@wisconnect.co</a><Link href="/login">Member sign in</Link><a href="#languages">Language availability</a><a href="#stories">Stories</a><a href="#news">News</a><a href="#events">Events</a><a href="#gallery">Gallery</a><a href="#contact-info">Contact &amp; social channels</a></div>
     </div><div className="shell footer-bottom"><span>© 2026 WisConnect</span><Link href="/terms">Terms &amp; Conditions</Link></div></footer> : <footer className="site-footer"><div className="shell footer-grid">
-      <div className="footer-brand"><img className={styles.footerLogo} src={assetPath('wisconnect-logo-approved-320.webp')} alt="WisConnect" width="320" height="218" loading="lazy" decoding="async"/><p>Land · Capital · Communities</p><p>WisConnect Holding Cooperative</p></div>
-      <div><strong>Explore WisConnect</strong><a href="#purpose">Mission &amp; vision</a><a href="#cooperative-model">The cooperative model</a><a href="#members">Meet the visionaries</a><a href="#business-directory">Business directory</a><a href="#businesses">Chicago business sectors</a></div>
+      <div className="footer-brand"><img className={styles.footerLogo} src={assetPath('wisconnect-logo-approved-320.webp')} alt="WisConnect" width="320" height="218" loading="lazy" decoding="async"/><p>Land · Capital · Communities</p><p>WisConnect Holding Cooperative</p><FooterSocials/></div>
+      <div><strong>Explore WisConnect</strong><a href="#purpose">Mission &amp; vision</a><a href="#cooperative-model">The cooperative model</a><a href="#members">Meet our members</a><a href="#business-directory">Business directory</a><a href="#businesses">Chicago business sectors</a></div>
       <div><strong>Our work</strong><a href="#impact">Our wider connections</a><a href="#what-we-do">Services &amp; support</a><a href="#community-projects">Community projects</a><a href="#member-stories">Member stories</a></div>
       <div><strong>Get involved</strong><a href="#get-involved">How to get involved</a><Link href="/join">Membership interest</Link><Link href="/contact">Contact WisConnect</Link><a href="#faq">Your questions, answered</a><a href="#languages">Language availability</a></div>
     </div><div className="shell footer-bottom"><span>© 2026 WisConnect</span><Link href="/terms">Terms &amp; Conditions</Link></div></footer>}

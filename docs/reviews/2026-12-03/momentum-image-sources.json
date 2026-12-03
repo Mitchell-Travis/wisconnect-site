@@ -1,0 +1,20 @@
+{
+  "retrieved": "2026-12-03",
+  "source_page": "https://momentumcoffee.org/",
+  "reason": "Previous pluto-images URLs returned HTTP 404. Current images were found on the official homepage.",
+  "processing": "Resized to at most 960px wide; WebP quality 82.",
+  "images": [
+    {
+      "local": "public/assets/momentum-community-960.webp",
+      "source": "https://momentumcoffee.org/wp-content/uploads/2026/10/EB26E16A-6B04-4472-AE7C-CFA93ECBAEC9-1024x768.png"
+    },
+    {
+      "local": "public/assets/momentum-cafe-960.webp",
+      "source": "https://momentumcoffee.org/wp-content/uploads/2026/10/PXL_20260509_163027985-768x1024.jpg"
+    },
+    {
+      "local": "public/assets/momentum-sandwich-960.webp",
+      "source": "https://momentumcoffee.org/wp-content/uploads/2026/10/Golden-Croissant-Breakfast-Sandwich2-1024x683.png"
+    }
+  ]
+}

@@ -7,16 +7,16 @@ import styles from './member-stories.module.css';
 
 const people = [
   { name: 'Nikki Bravo', display: 'Nikki Bravo', image: 'nikki', business: 'Momentum Coffee', businessId: 'momentum' },
-  { name: 'Tiffany “Chef Mama” Williams', display: 'Tiffany Williams', image: 'tiffany', business: 'Exquisite Kitchen', businessId: 'exquisite-kitchen' },
+  { name: 'Tiffany “Chef Mama” Williams', display: 'Tiffany Williams', image: 'tiffany', business: 'Exquisite Catering Co. & Exquisite Kitchen', businessId: 'exquisite-catering' },
   { name: 'Kailyn Harrington', display: 'Kailyn Harrington', image: 'kailyn', business: 'Bunnyland', businessId: 'bunnyland' },
   { name: 'Brandi Davis-Fitch', display: 'Brandi Davis-Fitch', image: 'brandi', business: 'BDavis Designs', businessId: 'bdavis' },
-  { name: 'Chipo Nyambuya', display: 'Chipo Nyambuya', image: 'chipo', business: 'CZL P.C.', businessId: 'czl' },
+  { name: 'Chipo Nyambuya', display: 'Chipo Nyambuya', image: 'chipo', business: 'WisConnect Cooperative', businessId: null },
   { name: 'Ade Wede Wee-Wee Kekuleh', display: 'Ade Wede Kekuleh', image: 'ade-wede', business: 'ZE’AD Advisors', businessId: 'zead' },
 ];
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const ramp = (n: number, start: number, end: number) => clamp((n - start) / (end - start));
 
-export function MemberStories({ onBusiness }: { onBusiness: (id: string, trigger: HTMLButtonElement) => void }) {
+export function MemberStories({ onBusiness, onMember }: { onBusiness: (id: string, trigger: HTMLButtonElement) => void; onMember: (image: string) => void }) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [portraitStep, setPortraitStep] = useState(0);
@@ -51,7 +51,8 @@ export function MemberStories({ onBusiness }: { onBusiness: (id: string, trigger
     let enabled = false;
     let request = 0;
     let focused = false;
-    let top = 0, height = 0, distance = 1, x = 0, y = 0;
+    let top = 0, height = 0, distance = 1;
+    let positions: { x: number; y: number }[] = [];
 
     const draw = () => {
       request = 0;
@@ -66,7 +67,8 @@ export function MemberStories({ onBusiness }: { onBusiness: (id: string, trigger
       root.dataset.revealed = progress >= .7 ? 'true' : 'false';
       cards.forEach((card, index) => {
         const scale = 1 + ([.94, 1, .97, .92][index] - 1) * spread;
-        card.style.transform = `translate(-50%, -50%) translate(${(index % 2 ? 1 : -1) * x * spread}px, ${(index < 2 ? -1 : 1) * y * spread}px) scale(${scale})`;
+        const position = positions[index] ?? { x: 0, y: 0 };
+        card.style.transform = `translate(-50%, -50%) translate(${position.x * spread}px, ${position.y * spread}px) scale(${scale})`;
       });
     };
     const schedule = () => { if (enabled && !request) request = requestAnimationFrame(draw); };
@@ -75,9 +77,15 @@ export function MemberStories({ onBusiness }: { onBusiness: (id: string, trigger
       height = frame.clientHeight;
       distance = Math.max(1, root.offsetHeight - height);
       const rail = frame.querySelector<HTMLElement>('[data-portrait-rail]')!;
-      const cardWidth = cards[0].offsetWidth;
-      x = Math.max(0, (rail.clientWidth - cardWidth) / 2);
-      y = Math.max(0, Math.min(height * .3, (height - cardWidth) / 2 - 24));
+      const mobile = window.innerWidth <= 620;
+      positions = cards.map((card, index) => {
+        // Keep the original centered-to-spread motion, with individually sized image frames.
+        const availableX = Math.max(0, (rail.clientWidth - card.offsetWidth) / 2);
+        const availableY = Math.max(0, (height - card.offsetHeight) / 2 - 36);
+        const x = availableX * (mobile ? 1 : [.72, .98, 1, .82][index]);
+        const y = Math.min(height * (mobile ? .34 : [.29, .31, .24, .3][index]), availableY);
+        return { x: (index % 2 ? 1 : -1) * x, y: (index < 2 ? -1 : 1) * y };
+      });
       draw();
     };
     const configure = () => {
@@ -128,7 +136,7 @@ export function MemberStories({ onBusiness }: { onBusiness: (id: string, trigger
           {[0, 1, 2, 3].map(slot => {
             const person = people[(slot + portraitStep) % people.length];
             const previous = people[(slot + Math.max(0, portraitStep - 1)) % people.length];
-            return <button key={slot} data-portrait data-dialog-control className={styles.portrait} type="button" aria-label={`Explore ${person.business} — ${person.name}`} aria-haspopup="dialog" onClick={event => { event.currentTarget.focus({ preventScroll: true }); onBusiness(person.businessId, event.currentTarget); }}>
+            return <button key={slot} data-portrait data-dialog-control className={styles.portrait} type="button" aria-label={person.businessId?`Explore ${person.business} — ${person.name}`:`Read profile — ${person.name}`} onClick={event => { event.currentTarget.focus({ preventScroll: true }); if(person.businessId)onBusiness(person.businessId, event.currentTarget);else onMember(person.image); }}>
               {portraitStep > 0 && <span className={styles.portraitLayer} aria-hidden="true">
                 <img src={assetPath(`${previous.image}-studio-480.webp`)} alt="" width="480" height="480" decoding="async"/>
                 <span className={styles.caption}><strong>{previous.display}</strong><span>{previous.business}</span><Icon kind="external" size={14}/></span>

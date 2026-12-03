@@ -2,25 +2,31 @@
 
 import Icon from "./site-icon";
 
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useState, type Ref } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { rememberBusinessReturn, getBusinessReturn, clearBusinessReturn } from './business-return';
 import { assetPath } from './assets';
-import { businesses as fallbackBusinesses, type PublicBusiness } from './businesses';
+import { businesses as fallbackBusinesses, publicBusinessListings, type PublicBusiness } from './businesses';
 import { localApiAvailable, localApiUrl, requestSignal } from './local-api';
 import styles from './business-directory.module.css';
+import { BusinessShowcase } from './business-showcase';
 
-const previewIds=['bunnyland','ilava','momentum','zead'];
+const previewIds=['bdavis','bunnyland','ilava','momentum'];
 const categories=['All sectors','Food & hospitality','Design','Child care','Professional','Industry'];
 const normalize=(value:string)=>value.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").toLowerCase();
 
 
-function BrandMark({business}:{business:PublicBusiness}){
-  const {id,visual:identity}=business;
-  return <span className={styles.brandMark} data-business={id} aria-hidden="true">{id==='momentum'?<img className={styles.officialLogo} src={assetPath('momentum-coffee-logo-640.webp')} alt="" width="640" height="209" loading="lazy" decoding="async"/>:id==='ilava'?<img className={styles.officialLogo} src={assetPath('ilava-directory-logo.webp')} alt="" width="560" height="280" decoding="async"/>:id==='bdavis'?<img className={styles.officialLogo} src={assetPath('BDAVIS.png')} alt="" width="2665" height="1255" decoding="async"/>:<><span className={styles.wordmark}>{identity.name}</span><span className={styles.subline}>{identity.sub}</span></>}</span>;
+function DirectoryPicture({business}:{business:PublicBusiness}) {
+  const local = business.id==='bdavis'?'bdavis-collaboration-640.webp':business.id==='ilava'?'ilava-chicago-fashion-week-cover-640.webp':null;
+  if(local)return <img src={assetPath(local)} width="640" height="427" alt={business.id==='bdavis'?'Women collaborating on design work at BDavis Designs':'ILAVA at Chicago Fashion Week'} loading="lazy" decoding="async"/>;
+  if(business.id==='momentum')return <img src={assetPath('momentum-community-960.webp')} width="960" height="720" alt="The counter and seating area inside Momentum Coffee" loading="lazy" decoding="async"/>;
+  return <BusinessVisual business={business}/>;
 }
 
 function BusinessVisual({business}:{business:PublicBusiness}){
   const identity=business.visual;
+  if(business.id==='exquisite-catering')return <img src={assetPath('ig-exquisite-catering-1280.webp')} srcSet={`${assetPath('ig-exquisite-catering-640.webp')} 640w, ${assetPath('ig-exquisite-catering-1280.webp')} 1280w`} sizes="(max-width: 760px) 90vw, 45vw" alt="Food and pastry display catered by Exquisite Catering Co." width="1280" height="960" loading="lazy" decoding="async"/>;
   if(business.id==='momentum')return <span className={styles.momentumVisual}><img className={styles.momentumLogo} src={assetPath('momentum-coffee-logo-640.webp')} width="640" height="209" alt="" loading="lazy" decoding="async"/></span>;
   if(business.id==='ilava')return <span className={styles.ilavaGallery} aria-hidden="true">
     <img src={identity.image} alt="" width="1500" height="1000" loading="lazy"/>
@@ -32,32 +38,11 @@ function BusinessVisual({business}:{business:PublicBusiness}){
   return <img src={imageSource} alt={identity.alt} width="1200" height="675" loading="lazy"/>;
 }
 
-const momentumPhotos=[
-  {id:'4c31d7fb-e76c-4c39-aeff-72d122712dac',alt:'Breakfast sandwich and a cup of Momentum Coffee'},
-  {id:'e8824341-5022-4044-ade9-30e03bd15162',alt:'Latte art beside fresh pastries at Momentum Coffee'},
-  {id:'6b833487-1ec9-4576-b338-ea9d4655a3c1',alt:'Iced coffee outside a Momentum Coffee cafe'},
-];
-const bdavisPhotos=[
-  {file:'bdavis-community',alt:'A BDavis Designs client holding a tablet against colorful brand artwork'},
-  {file:'bdavis-creative-work',alt:'A client holding a tablet featuring BDavis Designs artwork'},
-  {file:'bdavis-collaboration',alt:'Three women collaborating over design work on a laptop'},
-];
-
-function OfficialGallery({business}:{business:PublicBusiness}){
-  if(business.id==='momentum')return <div className={styles.officialGallery}>
-    {momentumPhotos.map(photo=>{
-      const image=(width:number)=>`https://momentumcoffee.org/pluto-images/funnel/images/${photo.id}?fit=cover&format=auto&h=${width}&w=${width}`;
-      return <img key={photo.id} src={image(640)} srcSet={`${image(640)} 640w, ${image(960)} 960w`} sizes="(max-width: 760px) 88vw, 34vw" alt={photo.alt} width="960" height="960" loading="lazy" decoding="async"/>;
-    })}
-  </div>;
-  if(business.id==='bdavis')return <div className={styles.officialGallery}>
-    {bdavisPhotos.map(photo=><img key={photo.file} src={assetPath(`${photo.file}-640.webp`)} srcSet={`${assetPath(`${photo.file}-640.webp`)} 640w, ${assetPath(`${photo.file}-1200.webp`)} 1200w`} sizes="(max-width: 760px) 88vw, 34vw" alt={photo.alt} width="1200" height="800" loading="lazy" decoding="async"/>)}
-  </div>;
-  return <BusinessVisual business={business}/>;
-}
 export type BusinessDirectoryHandle = { open: (id: string, source: HTMLButtonElement) => void };
 
-export function BusinessDirectory({onProfile,ref}:{onProfile:(name:string)=>void;ref?:Ref<BusinessDirectoryHandle>}){
+export function BusinessDirectory({ref}:{ref?:Ref<BusinessDirectoryHandle>}){
+  const router=useRouter();
+  const openBusiness=(id:string,source:HTMLButtonElement)=>{rememberBusinessReturn(id,source,{location,category,query,expanded,filtersOpen});router.push(`/businesses/${encodeURIComponent(id)}`);};
   const [records,setRecords]=useState<PublicBusiness[]>(fallbackBusinesses);
   const businesses=records ?? [];
   const currentPreviewIds=[...businesses.filter(b=>previewIds.includes(b.id)),...businesses.filter(b=>!previewIds.includes(b.id))].slice(0,4).map(b=>b.id);
@@ -72,7 +57,7 @@ export function BusinessDirectory({onProfile,ref}:{onProfile:(name:string)=>void
         const page:{items:PublicBusiness[];next_cursor:number|null}=await response.json();
         items.push(...page.items);cursor=page.next_cursor;
       }
-      if(!controller.signal.aborted)setRecords(items.sort((a,b)=>a.name.localeCompare(b.name)));
+      if(!controller.signal.aborted)setRecords(publicBusinessListings(items));
     })().catch(()=>{}).finally(()=>pending.dispose());
     return()=>controller.abort();
   },[]);
@@ -81,15 +66,23 @@ export function BusinessDirectory({onProfile,ref}:{onProfile:(name:string)=>void
   const [query,setQuery]=useState('');
   const [expanded,setExpanded]=useState(false);
   const [filtersOpen,setFiltersOpen]=useState(false);
-  const [selected,setSelected]=useState<string|null>(null);
-  const dialog=useRef<HTMLDialogElement>(null);
-  const visual=useRef<HTMLDivElement>(null);
-  const detail=useRef<HTMLDivElement>(null);
-  const trigger=useRef<HTMLButtonElement|null>(null);
-  const animations=useRef<Animation[]>([]);
-  const closing=useRef(false);
-  useImperativeHandle(ref,()=>({open(id,source){trigger.current=source;setSelected(id);}}),[]);
-  const business=businesses.find(b=>b.id===selected);
+  const [returnBusiness,setReturnBusiness]=useState<string|null>(null);
+  useImperativeHandle(ref,()=>({open:openBusiness}),[router,location,category,query,expanded,filtersOpen]);
+  useEffect(()=>{
+    const saved=getBusinessReturn();
+    if(!saved)return;
+    setReturnBusiness(saved.id);
+    if(saved.directory){setLocation(saved.directory.location);setCategory(saved.directory.category);setQuery(saved.directory.query);setExpanded(saved.directory.expanded);setFiltersOpen(saved.directory.filtersOpen);}
+    const restore=()=>{
+      const source=document.getElementById(saved.source)||document.getElementById('business-directory');
+      source?.scrollIntoView({block:'center',behavior:'instant'});
+      source?.focus({preventScroll:true});
+      clearBusinessReturn();
+    };
+    // Allow the homepage's responsive scroll sections to establish their heights.
+    const timer=setTimeout(restore,350);
+    return()=>clearTimeout(timer);
+  },[]);
   const reset=()=>{setLocation('All locations');setCategory('All sectors');setQuery('');setExpanded(true);};
 
   useEffect(()=>{
@@ -113,49 +106,6 @@ export function BusinessDirectory({onProfile,ref}:{onProfile:(name:string)=>void
     return()=>{window.removeEventListener('hashchange',onHash);document.removeEventListener('click',onLink);};
   },[records]);
 
-  useLayoutEffect(()=>{
-    if(!selected||!dialog.current)return;
-    const sheet=dialog.current;
-    const previousOverflow=document.documentElement.style.overflow;
-    document.documentElement.style.overflow='hidden';
-    closing.current=false;
-    sheet.showModal();
-    sheet.scrollTop=0;
-    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      const easing='cubic-bezier(.22,1,.36,1)';
-      animations.current.push(sheet.animate([{opacity:0},{opacity:1}],{duration:300,easing:'cubic-bezier(.4,0,.2,1)'}));
-      const from=(trigger.current?.querySelector('[data-business-image]')??trigger.current)?.getBoundingClientRect();
-      const to=visual.current?.getBoundingClientRect();
-      if(from&&to&&visual.current){
-        animations.current.push(visual.current.animate([{transform:`translate(${from.left-to.left}px,${from.top-to.top}px) scale(${from.width/to.width},${from.height/to.height})`,borderRadius:'8px'},{transform:'none',borderRadius:'12px'}],{duration:650,easing}));
-      }
-      if(detail.current)animations.current.push(detail.current.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:450,delay:180,fill:'backwards',easing}));
-    }
-    return()=>{
-      animations.current.forEach(a=>a.cancel());animations.current=[];
-      if(sheet.open)sheet.close();
-      document.documentElement.style.overflow=previousOverflow;
-    };
-  },[selected]);
-
-  function closeBusiness(after?:()=>void){
-    const sheet=dialog.current;
-    if(!sheet||closing.current)return;
-    closing.current=true;
-    animations.current.forEach(a=>a.cancel());animations.current=[];
-    const finish=()=>{sheet.close();setSelected(null);trigger.current?.focus({preventScroll:true});after?.();};
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
-    const exit=sheet.animate([{opacity:1},{opacity:0}],{duration:420,delay:100,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
-    animations.current.push(exit);
-    if(detail.current)animations.current.push(detail.current.animate([{opacity:1},{opacity:0}],{duration:140,fill:'forwards'}));
-    const from=visual.current?.getBoundingClientRect();
-    const to=(trigger.current?.querySelector('[data-business-image]')??trigger.current)?.getBoundingClientRect();
-    if(from&&to&&visual.current&&to.bottom>0&&to.top<window.innerHeight){
-      animations.current.push(visual.current.animate([{transform:'none'},{transform:`translate(${to.left-from.left}px,${to.top-from.top}px) scale(${to.width/from.width},${to.height/from.height})`}],{duration:500,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'}));
-    }
-    exit.finished.then(finish).catch(()=>{});
-  }
-
   const visible=businesses.filter(b=>(location==='All locations'||b.country===location)&&(category==='All sectors'||b.visual.group===category)&&normalize([b.name,b.person,b.location,b.country,b.sector,b.description].join(' ')).includes(normalize(query.trim())));
   const isFiltered=location!=='All locations'||category!=='All sectors'||query!=='';
 
@@ -164,7 +114,14 @@ export function BusinessDirectory({onProfile,ref}:{onProfile:(name:string)=>void
       {Array.from({length:24},(_,i)=><path key={i} d={`M-100 ${i*28+350} C360 ${i*17+700} 790 ${i*12+140} 1120 ${i*20+240} S1510 ${i*35+500} 1700 ${i*29+320}`} stroke={i%5===0?'#b99561':'#7b5aa6'} strokeWidth="1"/>)}
     </svg>
     <div className="shell">
-    <div className={styles.heading} data-home-reveal><p className="eyebrow">The business directory</p><h2 id="directory-title" data-section-headline>Local businesses.<br/><em>Shared possibilities.</em></h2><p data-section-description className={styles.introduction}>Independent businesses. One growing network.</p></div>
+    <div className={styles.heading} data-home-reveal>
+      <div><p className="eyebrow">Meet the businesses</p><h2 id="directory-title" data-section-headline>Local businesses.<br/><em>Shared possibilities.</em></h2></div>
+      <div className={styles.headingAside}><p data-section-description className={styles.introduction}>Discover the enterprises, ideas and people already in our circle.</p>
+        <div className={styles.headingActions}><button id="directory-browse-toggle" type="button" aria-expanded={expanded||isFiltered} aria-controls="directory-browser" onClick={()=>{setExpanded(true);setFiltersOpen(true);requestAnimationFrame(()=>{document.getElementById('directory-browser')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});}}>Explore all businesses <Icon kind="arrow" size={17}/></button><Link href="/contact">Find your connection <Icon kind="external" size={15}/></Link></div>
+      </div>
+    </div>
+    <BusinessShowcase businesses={businesses} returnBusiness={returnBusiness} renderImage={business=><DirectoryPicture business={business}/>} onExplore={(business,source)=>openBusiness(business.id,source)}/>
+    <div id="directory-browser" className={styles.directoryBrowser} hidden={!expanded&&!isFiltered}>
     <button type="button" className={styles.filterToggle} aria-expanded={filtersOpen} aria-controls="directory-filters" onClick={()=>setFiltersOpen(open=>!open)}><Icon kind="search"/>Search &amp; filter{isFiltered&&<span className={styles.filterIndicator} aria-label="Filters active"/>}<span aria-hidden="true"><Icon kind={filtersOpen ? "minus" : "plus"}/></span></button>
     <div id="directory-filters" className={styles.filters} data-open={filtersOpen}>
     <div className={styles.toolbar}>
@@ -174,17 +131,19 @@ export function BusinessDirectory({onProfile,ref}:{onProfile:(name:string)=>void
     <div className={styles.categories} role="group" aria-label="Filter businesses by sector">{categories.map(item=><button key={item} type="button" aria-pressed={category===item} onClick={()=>setCategory(item)}>{item}</button>)}</div>
     </div>
     <div className={styles.results}><p role="status" aria-live="polite">{`${!expanded&&!isFiltered?`Showing ${currentPreviewIds.length} of ${visible.length}`:visible.length} ${visible.length===1?'business':'businesses'} · Select a business to explore`}</p>{isFiltered&&<button type="button" onClick={reset}>Clear filters <Icon kind="close"/></button>}</div>
-    <div id="directory-businesses" className={styles.grid} data-preview={!expanded&&!isFiltered}>{visible.map(b=><button id={`business-${b.id}`} key={b.id} hidden={!expanded&&!isFiltered&&!currentPreviewIds.includes(b.id)} type="button" className={`${styles.tile} ${styles.tone}`} data-business={b.id} data-tone={b.visual.tone} data-poster={b.visual.poster} aria-label={`Explore ${b.name}`} aria-haspopup="dialog" data-dialog-control onClick={event=>{trigger.current=event.currentTarget;setSelected(b.id);}}><BrandMark business={b}/>{b.id!=='ilava'&&<span className={styles.preview} data-business-image><BusinessVisual business={b}/></span>}<span className={styles.tileMeta} aria-hidden="true"><span>{b.location}</span><Icon kind="external"/></span></button>)}</div>
-    {!isFiltered&&businesses.length>4&&<div className={styles.browse}><button type="button" aria-expanded={expanded} aria-controls="directory-businesses" onClick={event=>{
-      const control=event.currentTarget;
+    <div id="directory-businesses" data-motion-enter className={styles.grid} data-preview={!expanded&&!isFiltered}>{visible.map(b=><button id={`business-${b.id}`} key={b.id} hidden={!expanded&&!isFiltered&&!currentPreviewIds.includes(b.id)} type="button" className={styles.listing} data-business={b.id} aria-label={`Explore ${b.name}`} onClick={event=>openBusiness(b.id,event.currentTarget)}>
+      <span className={styles.listingImage} data-business-image><DirectoryPicture business={b}/>{!['bdavis','ilava','momentum','exquisite-catering'].includes(b.id)&&<span className={styles.photoNote}>Illustrative image</span>}</span>
+      <span className={styles.listingSector}>{b.sector}</span><span className={styles.listingName}>{b.name}</span><span className={styles.listingLocation}>{b.location}</span>
+      <span className={styles.listingExplore}>Meet the business</span>
+    </button>)}</div>
+    {!isFiltered&&businesses.length>4&&<div className={styles.browse}><button type="button" aria-expanded={expanded} aria-controls="directory-businesses" onClick={()=>{
       setExpanded(open=>!open);
-      if(expanded)requestAnimationFrame(()=>control.scrollIntoView({block:'center',behavior:'instant'}));
+      if(expanded)requestAnimationFrame(()=>{const control=document.getElementById('directory-browse-toggle');control?.focus({preventScroll:true});control?.scrollIntoView({block:'center',behavior:'instant'});});
       else requestAnimationFrame(()=>document.getElementById(`business-${businesses.find(b=>!currentPreviewIds.includes(b.id))?.id}`)?.focus());
     }}>{expanded?'Show fewer businesses':`Explore all ${businesses.length} businesses`} <span aria-hidden="true"><Icon kind={expanded ? "minus" : "plus"}/></span></button></div>}
     {visible.length===0&&<div className={styles.empty}><h3>No businesses found.</h3><p>Try another name, location or sector.</p><button type="button" onClick={reset}>Show all businesses <Icon kind="external"/></button></div>}
+    </div>
     <div className={styles.directoryFooter}><p>A local business. A wider circle of possibility.</p><Link href="/contact">Ask us for an introduction <Icon kind="external"/></Link></div>
   </div>
-    <dialog ref={dialog} className={`${styles.dialog} ${styles.tone}`} data-tone={business?business.visual.tone:undefined} aria-labelledby="business-detail-title" onCancel={event=>{event.preventDefault();closeBusiness();}}>
-    <span className={styles.dialogBrand}>WisConnect</span><button type="button" className={styles.close} data-dialog-control aria-label="Close business details" onClick={()=>closeBusiness()} autoFocus><Icon kind="close"/></button>{business?<div className={`${styles.dialogLayout} ${business.id==='ilava'?styles.ilavaLayout:''} ${business.id==='momentum'||business.id==='bdavis'?styles.officialGalleryLayout:''}`}><div className={`${styles.dialogIdentity} ${business.id==='momentum'?styles.momentumIdentity:''}`}><div ref={visual} className={styles.detailVisual}>{business.id==='momentum'||business.id==='bdavis'?<OfficialGallery business={business}/>:<BusinessVisual business={business}/>}</div>{business.visual.image&&<p className={styles.imageCaption}>{business.id==='ilava'?"Photos from ILAVA's website.":business.id==='momentum'?"Photos from Momentum Coffee's website.":business.id==='bdavis'?"Photos from BDavis Designs' website.":'Illustrative imagery for this business sector.'}</p>}</div><div ref={detail} className={styles.detailCopy}><p className={styles.detailMeta}>{business.sector} <span>·</span> {business.location}</p><h2 id="business-detail-title">{business.name}</h2><p className={styles.detailDescription}>{business.description}</p>{business.person&&<p className={styles.owner}>{business.person}</p>}<div className={styles.detailActions}>{business.website&&<a href={business.website} target="_blank" rel="noopener noreferrer">Visit website <Icon kind="external"/></a>}{business.public_email&&<a href={`mailto:${business.public_email}`}>Email this business</a>}{business.public_phone&&<span>{business.public_phone}</span>}<Link href="/contact" aria-label={`Ask WisConnect about ${business.name}`}>Connect with this business <Icon kind="external"/></Link>{business.profile&&<button type="button" onClick={()=>closeBusiness(()=>onProfile(business.profile!))}>Meet {business.profile.split(' ')[0]} <Icon kind="external"/></button>}</div></div></div>:<div className={styles.empty}><h2 id="business-detail-title">Business details unavailable</h2><p role="status">This business is not currently listed.</p></div>}
-  </dialog></section>;
+  </section>;
 }

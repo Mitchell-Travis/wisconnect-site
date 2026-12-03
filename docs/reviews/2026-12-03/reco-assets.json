@@ -1,0 +1,21 @@
+{
+  "photo": {
+    "photographer": "Red Zeppelin",
+    "source": "https://www.pexels.com/photo/solar-panels-on-a-green-field-4148472/",
+    "download": "https://images.pexels.com/photos/4148472/pexels-photo-4148472.jpeg?auto=compress&w=1800",
+    "license": "https://www.pexels.com/license/",
+    "location": "Rockbeare, England, United Kingdom",
+    "use": "Illustrative renewable-energy image; not a RECO project site or official RECO asset",
+    "assets": [
+      "public/assets/reco-solar-illustrative-640.webp",
+      "public/assets/reco-solar-illustrative-1400.webp"
+    ],
+    "processing": "Resized and encoded to WebP; visual content unchanged"
+  },
+  "summary_source": "https://nonprofitquarterly.org/how-a-renewable-energy-cooperative-is-bringing-economic-justice-and-community-to-chicagos-south-side/",
+  "pending": [
+    "Elizabeth-approved email description",
+    "Supplied RECO logo and project photos",
+    "Documentary link from materials email"
+  ]
+}
