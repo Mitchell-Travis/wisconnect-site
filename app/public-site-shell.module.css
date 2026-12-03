@@ -1,0 +1,3 @@
+.shell { min-height: 100svh; background: #fff; }
+.main { flex: 1; min-width: 0; }
+.main::before, .main::after { display: none; }

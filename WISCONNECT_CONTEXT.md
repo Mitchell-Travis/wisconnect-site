@@ -2,6 +2,30 @@
 
 Last updated: 2026-10-20. Read the active admin goal and backend review below first, then the dashboard/mobile and Applications/account updates. Dated entries further down retain historical decisions and verification.
 
+## Follow-up website release authorized (3 December 2026)
+
+- Mitchell requested pushing the accumulated changes after reviewing Contact and Membership. This release includes the story feature/reader and project scrolling updates, all-businesses directory, shared public navigation/footer, and Contact/Membership visual refresh described below. The existing main-branch GitHub Pages workflow runs automatically on push; no DNS or hosting configuration changes are included.
+- Keep local agent skills, research notes and generated development route-type references outside the release commit. Official RECO description/media remain pending as recorded below.
+
+## All-businesses destination (3 December 2026, local)
+
+- Contact/Membership visual refresh: replaced the heavy gradient frames and inset cards with open white/lilac canvases, shared split layouts, larger sans-serif headings, pill actions and roomier fields. Existing illustrative photos now sit to the right with short captions; they remain alongside desktop form steps and appear beneath the opening form on mobile. Membership introductory copy is now visible on mobile. Existing validation, review/edit, email fallback, API submission logic and shared navigation/footer preserved. Verified 1440px, 390px and 320px layouts, progression/review/edit retention and reduced motion with no runtime errors; TypeScript/whitespace passed. No submissions, email or deployment.
+
+- Follow-up: Contact and Membership now carry the same `SiteHeader`/`SiteFooter` via `PublicSiteShell`, with homepage section links, mobile menu focus/scroll handling, and no inherited rail lines. Existing form styling and submission logic are preserved. Desktop/mobile layout, menu behavior, form progression/back retention, TypeScript and whitespace checks passed; no forms submitted or email sent. Local only.
+
+- “Explore all businesses” now opens `/businesses/`, following Wix’s All Templates destination: centered search, location/industry filters, a three-column desktop gallery, hover actions, and a single-column mobile layout. Uses the 11 corrected public listings and existing business photography; CZL remains excluded and illustrative images remain labelled. No new business facts or media were added.
+- Filters are reflected in the URL and survive refresh/back. Existing business detail pages remain the destinations; Back returns to the prior filtered directory and focused card. Direct-entry business pages fall back to `/businesses/`.
+- Mitchell requested removal of the rail lines and reuse of the homepage navigation/footer. Removed the directory’s inherited rails. Extracted `SiteHeader` and `SiteFooter` from the homepage and use them on both pages, preserving desktop menus, mobile drill-down, language availability, social placeholders and footer content. Links from the directory correctly target homepage sections; Business directory links open the new page.
+- Removed redundant spacing beneath the shared sticky header. During reduced-motion verification, fixed the story preview’s server/client markup mismatch by reading and subscribing to the motion preference after mount; checked homepage menu keyboard behavior and directory rendering with no runtime errors.
+- Verified all 11 images load, filtering/empty/reset states, URL restoration, detail-page return/focus, desktop and mobile navigation, 320px/390px layouts without overflow, and reduced motion. TypeScript and static export checked. Work remains local; prior story/RECO corrections and other uncommitted work preserved.
+
+## Story feature and reader (3 December 2026, local)
+
+- Latest direction: use COLLINS’ “Arts & Culture / Learning to see” layout and story reader on desktop and mobile, changing its colors to WisConnect’s. Only RECO belongs in the featured area for now. The temporary portrait-only desktop experiment was rejected and removed. Final follow-up shortens the desktop canvas to 540–660px and the mobile image to 320–400px, retaining the split desktop / stacked mobile layout.
+- RECO’s image has timed story progress and pause/replay, with no automatic motion for reduced motion. Future entries marked `featured` in `allCooperativeStories` use the same feature; the existing four Square-style project cards remain intact. Panama opens the same reader from its existing card.
+- Added a native dialog reader with rounded sheet entry, large imagery, narrow editorial text, related stories, Escape/close, focus and scroll restoration, browser back/forward, and shareable static URLs. `/stories/renewable-energy-cooperative/` now exists; direct visits/refreshes use the shared article layout. RECO retains its clearly illustrative solar photograph and existing brief editorial summary. Elizabeth’s approved description and official media remain pending; none were invented.
+- Verified desktop/mobile, reduced motion, RECO/Panama opening, related-story navigation, close/focus/scroll restoration, history forward/back, direct refresh, and the Roseland legacy URL with the 103,000-GSF and 7,000-GSF details. TypeScript and static production export passed; final sizing adjustments browser-checked. Local only; not pushed or deployed. Preserve prior uncommitted changes and local skill/review files.
+
 ## Website release authorized (3 December 2026)
 
 - Mitchell explicitly requested pushing the accumulated website changes. This supersedes the earlier local-only restriction for this release; DNS, hosting configuration and email remain outside scope.

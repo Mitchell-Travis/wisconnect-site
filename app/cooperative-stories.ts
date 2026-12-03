@@ -1,5 +1,7 @@
 export type CooperativeStory={
   id:string;
+  featured?:boolean;
+  featureLabel?:string;
   legacySlugs?:string[];
   place:string;
   location:string;
@@ -58,7 +60,7 @@ export const cooperativeStories:CooperativeStory[]=[
     ],
   },
   {
-    id:'building-bridges-in-panama',place:'Panama',location:'Panama City, Panama',status:'September 2026 · International Cooperative Alliance Global Conference',
+    id:'building-bridges-in-panama',featureLabel:'Across the diaspora',place:'Panama',location:'Panama City, Panama',status:'September 2026 · International Cooperative Alliance Global Conference',
     title:'Building Bridges in Panama',
     summary:'Nikki Bravo and Tiffany Williams represented WisConnect at the International Cooperative Alliance Global Conference and joined a Black cooperative and cultural tour with Collective Diaspora.',
     image:'nikki-studio-800.webp',smallImage:'nikki-studio-480.webp',smallImageWidth:480,imageWidth:800,imageHeight:800,
@@ -91,3 +93,22 @@ export const cooperativeStories:CooperativeStory[]=[
     source:{label:'Visit ILAVA',url:'https://myilava.com/'},
   },
 ];
+
+// Keep the four Square-style project cards intact. Featured stories share the
+// same reader and static routes, without needing to join that card stack.
+export const recoStory:CooperativeStory={
+  id:'renewable-energy-cooperative',featured:true,featureLabel:'A WisConnect subsidiary',
+  title:'Renewable Energy Cooperative (RECO)',place:'Chicago',location:'Roseland, Chicago',
+  status:'WisConnect subsidiary',focus:'Renewable energy · Community ownership',
+  summary:'Renewable energy, community ownership, and opportunity in Roseland, Chicago.',
+  image:'reco-solar-illustrative-1400.webp',smallImage:'reco-solar-illustrative-640.webp',imageWidth:1400,imageHeight:1050,
+  alt:'Aerial view of solar panels and green fields; illustrative renewable-energy photography',position:'center',
+  imageLabel:'Illustrative solar imagery · Red Zeppelin / Pexels',
+  imageCredit:'Illustrative solar photography by Red Zeppelin / Pexels, photographed in Rockbeare, England. This is not a RECO project site.',
+  imageSource:'https://www.pexels.com/photo/solar-panels-on-a-green-field-4148472/',
+  // Expand only when Elizabeth’s approved description and supplied media arrive.
+  paragraphs:['Renewable Energy Cooperative (RECO) is a WisConnect subsidiary. Its focus connects renewable energy, community ownership, and opportunity in Roseland, Chicago.'],
+  source:{label:'Read the NPQ feature',url:'https://nonprofitquarterly.org/how-a-renewable-energy-cooperative-is-bringing-economic-justice-and-community-to-chicagos-south-side/'},
+};
+export const allCooperativeStories=[recoStory,...cooperativeStories];
+export const featuredStories=allCooperativeStories.filter(story=>story.featured);

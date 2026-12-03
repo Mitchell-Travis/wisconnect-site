@@ -71,6 +71,7 @@ export function BusinessDirectory({ref}:{ref?:Ref<BusinessDirectoryHandle>}){
   useEffect(()=>{
     const saved=getBusinessReturn();
     if(!saved)return;
+    if(saved.url&&saved.url.split(/[?#]/)[0]!==window.location.pathname)return;
     setReturnBusiness(saved.id);
     if(saved.directory){setLocation(saved.directory.location);setCategory(saved.directory.category);setQuery(saved.directory.query);setExpanded(saved.directory.expanded);setFiltersOpen(saved.directory.filtersOpen);}
     const restore=()=>{
@@ -117,7 +118,7 @@ export function BusinessDirectory({ref}:{ref?:Ref<BusinessDirectoryHandle>}){
     <div className={styles.heading} data-home-reveal>
       <div><p className="eyebrow">Meet the businesses</p><h2 id="directory-title" data-section-headline>Local businesses.<br/><em>Shared possibilities.</em></h2></div>
       <div className={styles.headingAside}><p data-section-description className={styles.introduction}>Discover the enterprises, ideas and people already in our circle.</p>
-        <div className={styles.headingActions}><button id="directory-browse-toggle" type="button" aria-expanded={expanded||isFiltered} aria-controls="directory-browser" onClick={()=>{setExpanded(true);setFiltersOpen(true);requestAnimationFrame(()=>{document.getElementById('directory-browser')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});}}>Explore all businesses <Icon kind="arrow" size={17}/></button><Link href="/contact">Find your connection <Icon kind="external" size={15}/></Link></div>
+        <div className={styles.headingActions}><Link id="directory-browse-toggle" className={styles.browseLink} href="/businesses/">Explore all businesses <Icon kind="arrow" size={17}/></Link><Link href="/contact">Find your connection <Icon kind="external" size={15}/></Link></div>
       </div>
     </div>
     <BusinessShowcase businesses={businesses} returnBusiness={returnBusiness} renderImage={business=><DirectoryPicture business={business}/>} onExplore={(business,source)=>openBusiness(business.id,source)}/>
@@ -136,11 +137,7 @@ export function BusinessDirectory({ref}:{ref?:Ref<BusinessDirectoryHandle>}){
       <span className={styles.listingSector}>{b.sector}</span><span className={styles.listingName}>{b.name}</span><span className={styles.listingLocation}>{b.location}</span>
       <span className={styles.listingExplore}>Meet the business</span>
     </button>)}</div>
-    {!isFiltered&&businesses.length>4&&<div className={styles.browse}><button type="button" aria-expanded={expanded} aria-controls="directory-businesses" onClick={()=>{
-      setExpanded(open=>!open);
-      if(expanded)requestAnimationFrame(()=>{const control=document.getElementById('directory-browse-toggle');control?.focus({preventScroll:true});control?.scrollIntoView({block:'center',behavior:'instant'});});
-      else requestAnimationFrame(()=>document.getElementById(`business-${businesses.find(b=>!currentPreviewIds.includes(b.id))?.id}`)?.focus());
-    }}>{expanded?'Show fewer businesses':`Explore all ${businesses.length} businesses`} <span aria-hidden="true"><Icon kind={expanded ? "minus" : "plus"}/></span></button></div>}
+    {!isFiltered&&businesses.length>4&&<div className={styles.browse}><Link href="/businesses/">Explore all {businesses.length} businesses <Icon kind="arrow" size={18}/></Link></div>}
     {visible.length===0&&<div className={styles.empty}><h3>No businesses found.</h3><p>Try another name, location or sector.</p><button type="button" onClick={reset}>Show all businesses <Icon kind="external"/></button></div>}
     </div>
     <div className={styles.directoryFooter}><p>A local business. A wider circle of possibility.</p><Link href="/contact">Ask us for an introduction <Icon kind="external"/></Link></div>

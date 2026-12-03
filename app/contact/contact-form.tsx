@@ -129,9 +129,9 @@ export default function ContactForm() {
   const errorText = (key: RequiredField) => errors[key] && <p className={styles.fieldError} id={'contact-' + key + '-error'}>{errors[key]}</p>;
 
   return <div className={styles.layout} data-step={receipt ? 'complete' : step}>
-    {step === 0 && !receipt && <figure className={styles.photo}>
-      <img src={assetPath('account-contact-cafe-640.webp')} srcSet={`${assetPath('account-contact-cafe-640.webp')} 640w, ${assetPath('account-contact-cafe-1200.webp')} 1200w`} sizes="(max-width: 959px) 1px, 466px" width="1200" height="800" alt="A woman with a laptop and phone beside a sunlit café window"/>
-      <figcaption>Illustrative photography · RDNE Stock project / Pexels</figcaption>
+    {!receipt && <figure className={styles.photo}>
+      <img src={assetPath('account-contact-cafe-640.webp')} srcSet={`${assetPath('account-contact-cafe-640.webp')} 640w, ${assetPath('account-contact-cafe-1200.webp')} 1200w`} sizes="(max-width: 959px) 90vw, 45vw" width="1200" height="800" alt="A woman with a laptop and phone beside a sunlit café window"/>
+      <figcaption><strong>Your next connection<br/>starts here.</strong><span>Illustrative photography · RDNE Stock project / Pexels</span></figcaption>
     </figure>}
     <section className={styles.content} aria-labelledby="contact-title">
     {receipt ? <div className={styles.confirmation}>

@@ -1,18 +1,14 @@
 
-import { AccountHeader, AccountFooter } from '../account-chrome';
+import { PublicSiteShell } from '../public-site-shell';
 import styles from './page.module.css';
 import ContactForm from './contact-form';
-import BackgroundGlow from '../background-glow';
 
 export const metadata = { title: 'Contact | WisConnect' };
 
 export default function ContactPage() {
-  return <div className={styles.page}>
-    <AccountHeader skipTarget="contact-title" skipLabel="Skip to contact"/>
-    <main className={styles.main} aria-labelledby="contact-title">
-      <BackgroundGlow/>
+  return <PublicSiteShell className={styles.page}>
+    <section className={styles.main} aria-labelledby="contact-title" data-divider="background">
       <ContactForm/>
-    </main>
-    <AccountFooter showInvitationNote={false}/>
-  </div>;
+    </section>
+  </PublicSiteShell>;
 }

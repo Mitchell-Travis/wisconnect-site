@@ -5,8 +5,7 @@ import { newRequestId } from '../local-api';
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import Link from 'next/link';
-import { AccountHeader, AccountFooter } from '../account-chrome';
-import BackgroundGlow from '../background-glow';
+import { PublicSiteShell } from '../public-site-shell';
 import JoinVisual from './join-visual';
 import { accountAvailable, ApiError } from '../account-api';
 import { submitIntroduction } from './introduction-api';
@@ -123,11 +122,8 @@ export default function JoinPage(){
     'aria-describedby':errors[key]?'join-'+key+'-error':undefined,
   });
 
-  return <div className={styles.page} data-step={step}>
-    <AccountHeader skipTarget="step-title" skipLabel="Skip to membership introduction"/>
-
-    <main className={styles.layout} aria-labelledby="step-title">
-      <BackgroundGlow/>
+  return <PublicSiteShell className={styles.page} step={step}>
+    <section className={styles.layout} aria-labelledby="step-title" data-divider="background">
       <div className={styles.card}>
       <JoinVisual/>
       <section id="application" className={styles.application} aria-labelledby="step-title">
@@ -181,8 +177,6 @@ export default function JoinPage(){
         <noscript><p>Please enable JavaScript to use the guided application, or email <a href="mailto:hello@wisconnect.co">hello@wisconnect.co</a> to introduce yourself.</p></noscript>
       </section>
       </div>
-    </main>
-
-    <AccountFooter showInvitationNote={false}/>
-  </div>;
+    </section>
+  </PublicSiteShell>;
 }
