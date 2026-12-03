@@ -54,5 +54,6 @@ const icons = {
 export type IconKind = keyof typeof icons;
 
 export default function Icon({ kind, size = 20, className }: { kind: IconKind; size?: number; className?: string }) {
-  return <svg className={`${styles.icon} ${className || ""}`} width={size} height={size} data-icon={kind} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" data-workspace-icon="true">{icons[kind]}</svg>;
+  const arrow = ['arrow', 'external', 'arrowDown', 'arrowLeft', 'arrowDownRight'].includes(kind);
+  return <svg className={`${styles.icon} ${arrow ? styles.motionArrow : ''} ${className || ""}`} width={size} height={size} data-icon={kind} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" data-workspace-icon="true">{arrow ? <><g className={styles.departing}>{icons[kind]}</g><g className={styles.arriving}>{icons[kind]}</g></> : icons[kind]}</svg>;
 }

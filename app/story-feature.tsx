@@ -9,8 +9,6 @@ import styles from './story-feature.module.css';
 
 export function StoryFeature(){
   const [active,setActive]=useState(0);
-  const [paused,setPaused]=useState(false);
-  const [finished,setFinished]=useState(false);
   const [visible,setVisible]=useState(false);
   const [focused,setFocused]=useState(false);
   const [held,setHeld]=useState(false);
@@ -28,7 +26,7 @@ export function StoryFeature(){
   },[]);
   const reading=useContext(StoryReaderOpen);
   const story=featuredStories[active];
-  const select=(index:number)=>{elapsed.current=0;feature.current?.style.setProperty('--story-progress','0');setFinished(false);setActive(index);};
+  const select=(index:number)=>{elapsed.current=0;feature.current?.style.setProperty('--story-progress','0');setActive(index);};
   const change=(step:number)=>select((active+step+featuredStories.length)%featuredStories.length);
   useEffect(()=>{
     const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting),{threshold:.3});
@@ -36,7 +34,7 @@ export function StoryFeature(){
     return()=>observer.disconnect();
   },[]);
   useEffect(()=>{
-    if(reduced||paused||finished||!visible||focused||held||reading)return;
+    if(reduced||!visible||focused||held||reading)return;
     let frame=0;
     let previous=performance.now();
     const tick=(now:number)=>{
@@ -45,15 +43,15 @@ export function StoryFeature(){
       const progress=Math.min(elapsed.current/8000,1);
       feature.current?.style.setProperty('--story-progress',String(progress));
       if(progress===1){
-        if(active<featuredStories.length-1){elapsed.current=0;setActive(active+1);}
-        else setFinished(true);
-        return;
+        elapsed.current=0;
+        feature.current?.style.setProperty('--story-progress','0');
+        if(featuredStories.length>1){setActive((active+1)%featuredStories.length);return;}
       }
       frame=requestAnimationFrame(tick);
     };
     frame=requestAnimationFrame(tick);
     return()=>cancelAnimationFrame(frame);
-  },[active,reduced,paused,finished,visible,focused,held,reading]);
+  },[active,reduced,visible,focused,held,reading]);
   return <section ref={feature} id="renewable-energy-cooperative" className={styles.feature} data-visible={visible} aria-label="Featured cooperative stories" aria-roledescription="carousel" onFocusCapture={()=>setFocused(true)} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setFocused(false);}}>
     <div className={styles.copy}>
       <div key={story.id} className={styles.copyInner}>
@@ -69,8 +67,8 @@ export function StoryFeature(){
       {featuredStories.map((item,index)=><div key={item.id} className={styles.image} data-active={index===active} aria-hidden={index!==active}><ProjectStoryImage story={item}/></div>)}
       <div className={styles.imageFooter}>
         <p className={styles.credit}>{story.imageLabel}</p>
-        <StoryLink id={story.id} className={styles.storyLink} ariaLabel={`Read the story: ${story.title}`}><span>{story.id==='renewable-energy-cooperative'?'RECO':story.title}</span><Icon kind="external" size={20}/></StoryLink>
-        <div className={styles.controls}>{featuredStories.length>1&&<button type="button" aria-label="Previous featured story" onClick={()=>change(-1)}><Icon kind="arrowLeft" size={18}/></button>}{!reduced&&<button type="button" aria-label={finished?'Replay story preview':paused?'Play story preview':'Pause story preview'} onClick={()=>{if(finished)select(0);setPaused(finished?false:!paused);setFocused(false);}}><Icon kind={paused||finished?'play':'pause'} size={16}/></button>}{featuredStories.length>1&&<><span aria-live="polite">{active+1} / {featuredStories.length}</span><button type="button" aria-label="Next featured story" onClick={()=>change(1)}><Icon kind="arrow" size={18}/></button></>}</div>
+        <StoryLink id={story.id} className={styles.storyLink} ariaLabel={`Read the story: ${story.title}`}><span>{story.id==='renewable-energy-cooperative'?'Read RECO story':story.title}</span><Icon kind="external" size={20}/></StoryLink>
+        <div className={styles.controls}>{featuredStories.length>1&&<button type="button" aria-label="Previous featured story" onClick={()=>change(-1)}><Icon kind="arrowLeft" size={18}/></button>}{featuredStories.length>1&&<><span aria-live="polite">{active+1} / {featuredStories.length}</span><button type="button" aria-label="Next featured story" onClick={()=>change(1)}><Icon kind="arrow" size={18}/></button></>}</div>
       </div>
     </div>
   </section>;

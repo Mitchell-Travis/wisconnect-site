@@ -9,16 +9,31 @@ import styles from './cooperative-overview.module.css';
 // An original wing-shaped W, drawn for this section rather than a brand logo.
 const wingPath='M50 100 C180 45 280 110 310 200 L370 400 L500 180 L630 400 L690 200 C720 110 820 45 950 100 L800 570 C780 630 700 650 650 590 L500 390 L350 590 C300 650 220 630 200 570 Z';
 const wingMask=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700"><path fill="white" d="${wingPath}"/></svg>`)}")`;
+// Opening portraits are composed inside the W independently of the scroll scenes.
+const wingImages=[
+  {src:'chipo-studio-800.webp',width:800,height:800},
+  {src:'priscilla-studio-800.webp',width:800,height:800},
+  {src:'ade-wede-studio-800.webp',width:800,height:800},
+  {src:'nikki-studio-800.webp',width:800,height:800},
+  {src:'elizabeth-carter-studio-800.webp',width:800,height:800},
+  {src:'brandi-studio-800.webp',width:800,height:800},
+  {src:'tiffany-studio-800.webp',width:800,height:800},
+  {src:'kailyn-studio-800.webp',width:800,height:800},
+  {src:'sikola-studio-800.webp',width:800,height:800},
+];
+function WingPortraits(){
+  return wingImages.map(image=><div className={styles.wingTile} key={image.src}><img src={assetPath(image.src)} srcSet={`${assetPath(image.src.replace('-800','-320'))} 320w, ${assetPath(image.src.replace('-800','-480'))} 480w, ${assetPath(image.src)} 800w`} sizes="25vw" width={image.width} height={image.height} alt="" loading="lazy"/></div>);
+}
 const scenes=[
-  {label:'01 · The businesses',image:'ig-rahel-studio',width:1280,height:1707,thumbnailHeight:853,preview:'ig-exquisite-table',previewHeight:1136,previewWidth:640,position:'65% 5%',mobilePosition:'65% center',wingPosition:'50% 65%',title:'Distinct strengths.',paragraphs:[
+  {label:'01 · The businesses',image:'cooperative-story-strengths',width:1400,height:933,position:'65% center',mobilePosition:'67% 28%',title:'Distinct strengths.',paragraphs:[
     'WisConnect builds multi-sector economic growth for the communities in which we work.',
     'Our members span food, child care, design, agriculture and professional services, bringing knowledge of their work and communities.',
   ]},
-  {label:'02 · The cooperative',image:'ig-tiffany-kitchen',width:1280,height:1280,thumbnailHeight:640,preview:'ig-rahel-studio',previewHeight:853,previewWidth:1280,position:'65% 30%',mobilePosition:'65% center',wingPosition:'45% 65%',title:'A shared structure.',paragraphs:[
+  {label:'02 · The cooperative',image:'cooperative-story-ownership',width:1400,height:933,position:'65% center',mobilePosition:'65% 28%',title:'A shared structure.',paragraphs:[
     'Its holding company model brings different enterprises into a shared structure, with professional support and a long-term vision for community-owned assets.',
     'Members pool experience, build relationships and take part in decisions. WisConnect’s current members make collective decisions by consensus.',
   ]},
-  {label:'03 · The community',image:'ig-nikki-community',width:960,height:720,thumbnailHeight:480,preview:'ig-nikki-community',previewHeight:480,previewWidth:960,position:'50% 42%',mobilePosition:'57% center',wingPosition:'65% center',title:'Value that stays close.',paragraphs:[
+  {label:'03 · The community',image:'cooperative-story-community',width:1400,height:933,position:'65% center',mobilePosition:'66% 28%',title:'Value that stays close.',paragraphs:[
     'The ambition reaches beyond individual enterprise: commercial space, local livelihoods and community ownership that support lasting growth.',
   ]},
 ];
@@ -113,12 +128,12 @@ export function CooperativeOverview(){
       <div className={styles.visual} aria-hidden="true">
         {scenes.map((scene,index)=><img key={scene.image} data-scene-image className={styles.sceneImage} src={assetPath(`${scene.image}-${scene.width}.webp`)} srcSet={`${assetPath(`${scene.image}-640.webp`)} 640w, ${assetPath(`${scene.image}-${scene.width}.webp`)} ${scene.width}w`} sizes="100vw" width={scene.width} height={scene.height} alt="" loading="lazy" style={{opacity:index===0?1:0,'--scene-position':scene.position,'--mobile-scene-position':scene.mobilePosition} as CSSProperties}/>)}
         <div className={styles.wingCollage}>
-          {scenes.map(scene=><img key={scene.preview} src={assetPath(`${scene.preview}-640.webp`)} srcSet={`${assetPath(`${scene.preview}-640.webp`)} 640w${scene.previewWidth>640 ? `, ${assetPath(`${scene.preview}-${scene.previewWidth}.webp`)} ${scene.previewWidth}w` : ''}`} sizes="34vw" width="640" height={scene.previewHeight} alt="" loading="lazy" style={{objectPosition:scene.wingPosition}}/>)}
+          <WingPortraits/>
         </div>
       </div>
       <div className={styles.veil} aria-hidden="true"/>
       <div className={styles.opening}>
-        <div className={styles.staticMark} aria-hidden="true">{scenes.map(scene=><img key={scene.preview} src={assetPath(`${scene.preview}-640.webp`)} srcSet={`${assetPath(`${scene.preview}-640.webp`)} 640w${scene.previewWidth>640 ? `, ${assetPath(`${scene.preview}-${scene.previewWidth}.webp`)} ${scene.previewWidth}w` : ''}`} sizes="34vw" width="640" height={scene.previewHeight} alt="" loading="lazy" style={{objectPosition:scene.wingPosition}}/>)}</div>
+        <div className={styles.staticMark} aria-hidden="true"><WingPortraits/></div>
         <p className={styles.scrollHint}>Scroll to see what we build together <span aria-hidden="true"><Icon kind="arrowDown"/></span></p>
       </div>
       <div className={styles.chapters}>
@@ -129,7 +144,7 @@ export function CooperativeOverview(){
       </div>
       <div className={styles.storyFooter}>
         <div className={styles.markers} aria-hidden="true">{scenes.map(scene=><span data-scene-marker key={scene.label}>{scene.label}</span>)}</div>
-        <p>Photos: ILAVA · Exquisite Catering · Nikki Bravo</p>
+        <p>Concept imagery · Illustrations of cooperative life</p>
         <a href="#cooperative-story-end">Skip story <Icon kind="arrowDownRight" size={14}/></a>
       </div>
       <div className={styles.progress} aria-hidden="true"/>

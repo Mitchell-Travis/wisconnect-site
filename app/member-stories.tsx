@@ -20,12 +20,11 @@ export function MemberStories({ onBusiness, onMember }: { onBusiness: (id: strin
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [portraitStep, setPortraitStep] = useState(0);
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const root = section.current;
     const frame = stage.current;
-    if (!root || !frame || paused) return;
+    if (!root || !frame) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false;
     let lastScroll = 0;
@@ -39,7 +38,7 @@ export function MemberStories({ onBusiness, onMember }: { onBusiness: (id: strin
       setPortraitStep(step => step + 1);
     }, 6000);
     return () => { clearInterval(timer); observer.disconnect(); window.removeEventListener('scroll', scrolling); };
-  }, [paused]);
+  }, []);
 
   useEffect(() => {
     const root = section.current;
@@ -150,7 +149,6 @@ export function MemberStories({ onBusiness, onMember }: { onBusiness: (id: strin
         </div>
       </div>
       <p className={styles.hint}>Scroll to meet the people <Icon kind="arrowDown" size={16}/></p>
-      <button className={styles.rotationToggle} type="button" aria-label={paused ? 'Resume portraits' : 'Pause portraits'} title={paused ? 'Resume portraits' : 'Pause portraits'} aria-pressed={paused} onClick={() => setPaused(value => !value)}><Icon kind={paused ? 'play' : 'pause'} size={16}/><span className={styles.rotationLabel}>{paused ? 'Resume portraits' : 'Pause portraits'}</span></button>
     </div>
   </section>;
 }

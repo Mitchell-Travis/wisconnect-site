@@ -1,1 +1,19 @@
 .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; }
+
+/* Sweep a second arrow into the same fixed-size viewport: no label/layout shift. */
+.motionArrow { --arrow-x: 24px; --arrow-y: 0px; overflow: hidden; }
+.motionArrow[data-icon=external] { --arrow-y: -24px; }
+.motionArrow[data-icon=arrowDown] { --arrow-x: 0px; --arrow-y: 24px; }
+.motionArrow[data-icon=arrowLeft] { --arrow-x: -24px; }
+.motionArrow[data-icon=arrowDownRight] { --arrow-y: 24px; }
+.arriving { transform: translate(calc(-1 * var(--arrow-x)),calc(-1 * var(--arrow-y))); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .departing, .arriving { transition: transform .36s cubic-bezier(.22,1,.36,1); }
+  :global(:is(a[href],button):not(:disabled):not([aria-disabled=true]):is(:focus-visible,:active)) .motionArrow .departing { transform: translate(var(--arrow-x),var(--arrow-y)); }
+  :global(:is(a[href],button):not(:disabled):not([aria-disabled=true]):is(:focus-visible,:active)) .motionArrow .arriving { transform: translate(0,0); }
+  @media (hover: hover) and (pointer: fine) {
+    :global(:is(a[href],button):not(:disabled):not([aria-disabled=true]):hover) .motionArrow .departing { transform: translate(var(--arrow-x),var(--arrow-y)); }
+    :global(:is(a[href],button):not(:disabled):not([aria-disabled=true]):hover) .motionArrow .arriving { transform: translate(0,0); }
+  }
+}

@@ -11,7 +11,7 @@
 .secondary { display: block; width: fit-content; min-height: 44px; padding-top: 20px; color: var(--purple); font-size: 15px; text-decoration: underline; text-underline-offset: 5px; }
 .artwork { min-width: 0; width: 100%; }
 .artwork img { display: block; width: 100%; height: auto; object-fit: contain; }
-.connection { padding: 48px 0 12px; border-top: 1px solid rgb(86 53 120 / 22%); }
+.connection { padding: 32px 0 56px; }
 @media(max-width:959px) { .inner { width: calc(100% - 48px); padding-top: 72px; } .composition { gap: 32px; } }
 @media(max-width:760px) {
   .inner { width: calc(100% - 40px); padding-top: 64px; }
@@ -20,14 +20,5 @@
   .eyebrow { font-size: 12px; margin-bottom: 24px; }
   .lede { font-size: 17px; }
   .artwork { max-width: 440px; margin-inline: auto; }
-  .connection { padding-top: 36px; }
-}
-
-.connection > div { display: grid; grid-template-columns: .9fr 1.1fr; gap: 10px 48px; align-items: start; }
-.connection > div > h3 { grid-column: 1; margin: 0; font-size: 34px; }
-.connection > div > p { grid-column: 1; font-size: 15px; }
-.connection > div > :is(form,[role="status"]) { grid-column: 2; grid-row: 1 / span 2; }
-@media(max-width:760px) {
-  .connection > div { display: block; }
-  .connection > div > p { margin: 12px 0 24px; }
+  .connection { padding: 24px 0 40px; }
 }

@@ -11,7 +11,6 @@ const shortName=(business:PublicBusiness)=>business.id==='bunnyland'?'Bunnyland'
 export function BusinessShowcase({businesses,returnBusiness,renderImage,onExplore}:{businesses:PublicBusiness[];returnBusiness?:string|null;renderImage:(business:PublicBusiness)=>ReactNode;onExplore:(business:PublicBusiness,source:HTMLButtonElement)=>void}) {
   const featured=featuredIds.flatMap(id=>businesses.find(b=>b.id===id)??[]);
   const [active,setActive]=useState(0);
-  const [playing,setPlaying]=useState(true);
   const [reduced,setReduced]=useState(true);
   const [hovered,setHovered]=useState(false);
   const [focused,setFocused]=useState(false);
@@ -23,7 +22,7 @@ export function BusinessShowcase({businesses,returnBusiness,renderImage,onExplor
   const picker=useRef<HTMLDivElement>(null);
   const current=active%Math.max(1,featured.length);
   const returnIndex=featured.findIndex(item=>item.id===returnBusiness);
-  useEffect(()=>{if(returnIndex>=0){setActive(returnIndex);setPlaying(false);}},[returnIndex]);
+  useEffect(()=>{if(returnIndex>=0){setActive(returnIndex);}},[returnIndex]);
 
   useEffect(()=>{
     const rail=picker.current;
@@ -42,12 +41,12 @@ export function BusinessShowcase({businesses,returnBusiness,renderImage,onExplor
     return()=>{query.removeEventListener('change',update);document.removeEventListener('visibilitychange',visibility);observer.disconnect();};
   },[]);
   useEffect(()=>{
-    if(!playing||reduced||hovered||focused||!inView||!pageVisible||featured.length<2)return;
+    if(reduced||hovered||focused||!inView||!pageVisible||featured.length<2)return;
     const timer=setTimeout(()=>setActive(index=>(index+1)%featured.length),6000);
     return()=>clearTimeout(timer);
-  },[playing,reduced,hovered,focused,inView,pageVisible,featured.length,active]);
+  },[reduced,hovered,focused,inView,pageVisible,featured.length,active]);
 
-  const select=(index:number)=>{setPlaying(false);setActive((index+featured.length)%featured.length);};
+  const select=(index:number)=>{setActive((index+featured.length)%featured.length);};
   if(!featured.length)return null;
 
   return <div ref={root} className={styles.showcase} role="region" aria-roledescription="carousel" aria-label="Featured local businesses"
@@ -64,7 +63,7 @@ export function BusinessShowcase({businesses,returnBusiness,renderImage,onExplor
         if(offset>featured.length/2)offset-=featured.length;
         return <button id={`showcase-business-${business.id}`} key={business.id} type="button" className={styles.card} data-offset={offset} data-business={business.id} tabIndex={offset===0?0:-1}
           aria-label={offset===0?`Explore ${business.name}`:`Show ${business.name}`}
-          onClick={event=>{if(offset!==0)select(index);else{setPlaying(false);onExplore(business,event.currentTarget);}}}>
+          onClick={event=>{if(offset!==0)select(index);else{onExplore(business,event.currentTarget);}}}>
           <span className={styles.cardTop}><span>{business.location}</span><span className={styles.number}>{String(index+1).padStart(2,'0')} / {String(featured.length).padStart(2,'0')}</span></span>
           <strong className={styles.name}>{shortName(business)}</strong>
           <span className={styles.picture} data-business-image>{renderImage(business)}{!['bdavis','ilava','momentum','exquisite-catering'].includes(business.id)&&<span className={styles.photoNote}>Illustrative image</span>}</span>
@@ -75,9 +74,8 @@ export function BusinessShowcase({businesses,returnBusiness,renderImage,onExplor
     </div>
     <div className={styles.controls}>
       <button type="button" aria-label="Previous featured business" onClick={()=>select(current-1)}><span className={styles.back}><Icon kind="arrow" size={18}/></span></button>
-      <p aria-live={playing?'off':'polite'}>{shortName(featured[current])}<span>{current+1} / {featured.length}</span></p>
+      <p aria-live={reduced||hovered||focused?'polite':'off'}>{shortName(featured[current])}<span>{current+1} / {featured.length}</span></p>
       <button type="button" aria-label="Next featured business" onClick={()=>select(current+1)}><Icon kind="arrow" size={18}/></button>
-      {!reduced&&<button type="button" className={styles.playback} aria-label={playing?'Pause business gallery':'Play business gallery'} onClick={()=>setPlaying(value=>!value)}><Icon kind={playing?'pause':'play'} size={14}/></button>}
     </div>
     <div ref={picker} className={styles.picker} role="group" aria-label="Choose a featured business">
       {featured.map((business,index)=><button key={business.id} type="button" aria-pressed={index===current} onClick={()=>select(index)}>{shortName(business)}</button>)}

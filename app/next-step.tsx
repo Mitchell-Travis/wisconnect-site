@@ -20,7 +20,7 @@ export function NextStep() {
           <img src={assetPath('next-step-gold-ribbon.png')} width="1254" height="1254" alt="" loading="lazy"/>
         </div>
       </div>
-      <div className={styles.connection} data-home-reveal><NewsletterSignup/></div>
+      <div className={styles.connection} data-home-reveal><NewsletterSignup tone="feature"/></div>
     </div>
   </section>;
 }

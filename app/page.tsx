@@ -21,6 +21,8 @@ import { WhatWisConnectDoes } from './what-wisconnect-does';
 import { NextStep } from './next-step';
 import { FrequentlyAskedQuestions } from './frequently-asked-questions';
 import { VisionaryCard } from './visionary-card';
+import { memberProfiles } from './member-profiles';
+import { MemberProfileContent } from './member-profile-content';
 import { HeroAnimation } from './hero-animation';
 import { HeroScrollTransition } from './hero-scroll-transition';
 import { sectors, sectorBusinessIds, type Sector } from './business-sectors';
@@ -28,6 +30,7 @@ import { sectors, sectorBusinessIds, type Sector } from './business-sectors';
 // Retain unfinished sections and their original content for a later release.
 const showUnfinishedSections = false;
 const mobilePillarDuration = 7000;
+const homepageMemberIndexes=['chipo','elizabeth-carter','tiffany','nikki'].map(image=>memberProfiles.findIndex(member=>member.image===image)).filter(index=>index>=0);
 
 const networkStories = [
   {image:'enterprise',category:'Enterprise',title:'Made by her. Ready for more.',description:'A good product is a beginning. The next chapter takes connections, practical support and room to grow.',alt:'A woman sewing fabric at her workshop table',position:'65% center',credit:'Joaquin Reyes Ramos',source:'https://www.pexels.com/photo/african-woman-sewing-fabric-with-vintage-machine-37409120/',paragraphs:[
@@ -53,60 +56,8 @@ const beliefPillars = [
   {label:'Communities',title:'Let business growth reach further.',description:'We aim for growth that supports families, serves neighborhoods and builds stronger local economies through local work.'}
 ] as const;
 const cooperativeCards = [
-  {id:'capital',label:'Capital',step:'02',heading:'Give good ideas',accent:'room to grow.',description:beliefPillars[1].description,detail:beliefPillars[1].title,image:'ig-rahel-studio-1280.webp',alt:'Rahel Mwitula Williams at the ILAVA studio'},
+  {id:'capital',label:'Capital',step:'02',heading:'Give good ideas',accent:'room to grow.',description:beliefPillars[1].description,detail:beliefPillars[1].title,image:'account-join-conversation-1200.webp',alt:'Illustrative photograph of women sharing ideas around a table'},
   {id:'communities',label:'Communities',step:'03',heading:'Stronger businesses.',accent:'Stronger communities.',description:beliefPillars[2].description,detail:beliefPillars[2].title,image:'momentum-cafe-960.webp',alt:'People gathering at Momentum Coffee'}
-] as const;
-type MemberProfile = { name: string; summary: string; cardRole: string; role: string; location?: string; portraitPosition?: string; portraitScale?: number; bio: string; expertise: readonly string[]; image: string };
-const memberProfiles: readonly MemberProfile[] = [
-  {name:'Chipo Nyambuya, Esq',summary:'Chipo is WisConnect’s Co-Founder & Chief Operating Officer. Her work spans law, governance and economic development.',cardRole:'Co-Founder & Chief Operating Officer',role:'Co-Founder & Chief Operating Officer',location:'Liberia, US, and Vietnam',bio:`Chipo C. Nyambuya is Co-Founder & Chief Operating Officer of WisConnect and a co-founder and Managing Partner of CZL P.C. Her work brings together corporate law, governance, economic development and corporate social responsibility. She has advised corporations, social enterprises, start-ups, international development agencies and governments.
-
-A certified mediator, Chipo has supported healthcare agencies with regulatory audit and compliance requirements. She previously served as Director of Experiential Learning and Professional Development at Loyola University Chicago School of Law and has taught at Loyola and Northwestern University.
-
-In Liberia, she worked with UNDP to support post-conflict rule of law and governance, including work with the Ministry of Justice and the Judiciary. She also serves on the Board of Survivors’ Truths Liberia.
-
-The daughter of a Liberian mother and a Zimbabwean father, Chipo brings a cross-cultural perspective to peacebuilding, economic development, the shared economy and connections across Africa and the wider world.`,expertise:['International law','Governance','Economic development'],image:'chipo'},
-  {name:'Elizabeth L. Carter, Esq.',summary:'Elizabeth is WisConnect’s Co-Founder & Chief Executive Officer and guides its cooperative development vision. Her work connects community planning, real estate and finance law.',cardRole:'Co-Founder & Chief Executive Officer',role:'Co-Founder & Chief Executive Officer',location:'Chicago, USA',bio:'Elizabeth is an inclusive redeveloper, co-op builder, community planner and commercial real estate and finance attorney. She is Co-Founder & Chief Executive Officer of WisConnect, responsible for providing leadership, vision, and overall direction of the co-op’s affairs, especially as it concerns the Wisdom Connection Initiative, a 103,000 gsf alternative neighborhood system and cooperative business hub on the far south side of Chicago providing a variety of goods and services to the Greater Roseland community, including locally sourced, community-owned groceries, community-owned renewable energy, affordable commercial space, community health, and workforce development opportunities for youth through the arts, sports, and entrepreneurship.',expertise:['Cooperative development','Community planning','Commercial real estate','Finance law'],image:'elizabeth-carter'},
-  {name:'Priscilla Cadette',summary:'Priscilla is a WisConnect co-founder based in Rio de Janeiro. She brings experience in entrepreneurship, mentorship and fundraising support.',cardRole:'Co-Founder',role:'Co-Founder',location:'Rio de Janeiro, Brazil',bio:'Her experience connects entrepreneurship, mentorship and fundraising support.',expertise:['Entrepreneurship','Mentorship','Fundraising'],image:'priscilla'},
-  {name:'Ade Wede Wee-Wee Kekuleh',summary:'Ade Wede is a WisConnect co-founder, Liberian advocate and chartered accountant. Her work focuses on human rights, peacebuilding and social justice.',cardRole:'Co-Founder',role:'Co-Founder',location:'Monrovia, Liberia',bio:'Ade Wede Wee-Wee Kekuleh is a WisConnect co-founder, Liberian advocate, legal professional, chartered accountant, journalist, lecturer and published author. Her work focuses on gender, human rights, peacebuilding and social justice, with particular attention to women, children and underserved communities. She is a Partner at ZE’AD Advisors and Consultants and teaches Managerial Accounting and Legal Aspects of Business at the United Methodist University Graduate School.',expertise:['Gender & human rights','Peacebuilding','Social justice','Law & accounting'],image:'ade-wede'},
-  {name:'Nikki Bravo',summary:'Nikki co-founded Momentum Coffee with Tracy Powell. She brings experience in business ownership, workforce development and small-business advocacy.',cardRole:'Co-Founder & Owner of Momentum Coffee',role:'Co-Founder & Owner of Momentum Coffee',location:'Chicago, USA',bio:`Nikki Bravo is an entrepreneur, business leader, and small-business advocate with more than two decades of experience across city government, nonprofit workforce development, economic development, and business ownership.
-
-She earned a Bachelor of Science in Business Administration from Florida A&M University and continued her studies in real estate, systems analysis, and organizational development. Nikki began her career with the Chicago Department of Planning and Development as an economic development coordinator. During nearly 20 years in public service, she advanced into senior leadership roles, including Deputy Commissioner for the City of Chicago and Chief Administrative Officer of the Public Building Commission of Chicago. Her responsibilities included finance, administration, operations, human resources, and organizational development.
-
-In 2016, Nikki transitioned to the nonprofit and social enterprise sector as Vice President of Human Resources and Workforce Development for the Bishop Arthur M. Brazier Foundation’s BSD Industries L3C. This work strengthened her experience in workforce training and creating pathways between community talent and employment opportunities.
-
-Nikki and her husband, Tracy Powell, co-founded Momentum Coffee Holdings Inc., a Chicago-based coffee business that connects hospitality, entrepreneurship, and community investment. Momentum Coffee supports workforce development and emerging food entrepreneurs through the Build Momentum Food Incubator in partnership with BUILD Chicago.
-
-Nikki is an alumna of the Goldman Sachs 10,000 Small Businesses program, Founders First, the Breedlove Entrepreneurship Program, the Initiative for a Competitive Inner City’s Inner City Capital Connections program, and World Business Chicago’s Chi Accelerator Program.
-
-As a small-business advocate, Nikki brings the perspective of an active business owner to conversations about access to capital, responsible lending, workforce development, public policy, and the realities of growing a business. She serves on both the National and Illinois Small Business Councils of Small Business Majority. In 2025, she was recognized as an Enterprising Women of the Year Award recipient.
-
-Nikki is a first-generation American, wife, mother, and two-time marathon finisher.`,expertise:['Entrepreneurship','Workforce development','Economic development','Small-business advocacy'],image:'nikki'},
-  {name:'Tiffany “Chef Mama” Williams',summary:'Tiffany founded Exquisite Catering Co. and Exquisite Kitchen. She supports food entrepreneurs through shared kitchen space, mentorship and practical guidance.',cardRole:'Exquisite Catering Co. & Exquisite Kitchen',role:'Exquisite Catering Co. & Exquisite Kitchen',location:'Chicago, USA',bio:`Chef Tiffany “Chef Mama” Williams is a celebrated Chicago chef, entrepreneur, and community builder whose work bridges culinary excellence with meaningful social impact. Raised in the Woodlawn neighborhood on Chicago’s South Side, she founded Exquisite Catering & Events in 2017 to bring elevated, globally inspired cuisine to a community long overlooked by diverse dining experiences. Her creative, made-from-scratch menus quickly distinguished her as a sought-after chef, leading to production catering for film and TV sets, concert tours, festivals, and major entertainment clients across the country and abroad.
-
-Guided by a deep commitment to her hometown, Tiffany expanded her vision with Exquisite Kitchen, a licensed shared commercial kitchen designed to support and scale local food entrepreneurs. Through accessible kitchen space, business mentorship, and operational guidance, she helps emerging chefs and small food businesses navigate licensing, compliance, and growth with confidence. Her partnerships span youth workforce programs, neighborhood organizations, and fellow small businesses, reflecting her dedication to economic mobility and community collaboration.
-
-Known affectionately as “Chef Mama,” Tiffany is recognized not only for her culinary talent but for her leadership, generosity, and unwavering belief in second chances. Her work continues to create pathways to employment, entrepreneurship, and stability for South Side residents. Today, Exquisite Catering Co. and Exquisite Kitchen stand as vibrant hubs of creativity, opportunity, and cultural expression—rooted in tradition, powered by community, and driven by a vision for generational impact.`,expertise:['Culinary arts','Food entrepreneurship','Business mentorship','Community development'],image:'tiffany'},
-  {name:'Brandi Davis-Fitch',summary:'Brandi leads BDavis Designs, helping businesses with graphics, websites and apparel. She also teaches graphic design and media arts.',cardRole:'Co-Founder & Owner of BDavis Designs',role:'Co-Founder & Owner of BDavis Designs',location:'Chicago, USA',bio:`Since 2003, BDavis Designs, LLC has been a trusted creative partner for entrepreneurs, small business owners, and community organizations throughout Chicago and beyond. With over 20 years of expertise in graphic design, web design, and apparel production, the firm specializes in helping clients discover their unique creative voice and bring bold visions to life through custom graphics, apparel designs, and engaging websites.
-
-Founded and led by Brandi Davis, the business draws on extensive corporate experience from roles at Johnson Publishing Company, Inc., Blue Cross and Blue Shield of Illinois, Career Builder, and Modern Tribe. Brandi also serves as an Online Adjunct Professor in graphic design and media arts at Southern New Hampshire University, bringing academic rigor and industry insight to every client engagement.
-
-Brandi holds a Bachelor of Fine Arts in Multimedia and Web Design from the Illinois Institute of Art-Chicago and a Master of Science in E-Commerce Technology and Project Management from DePaul University’s College of Computing and Digital Media.
-
-BDavis Designs takes pride in every detail of every project, ensuring meticulous attention at every step of the creative process. This commitment to excellence has built lasting partnerships with clients including the Chicago chapter of the National Black MBA Association, Chicago Aldermanic Black Caucus, Polished Pebbles, Greater Auburn Gresham Development Center, Friends of Richton Park, CZL | P.C., and LM Fitch Consultants.
-
-BDavis Designs operates from a philosophy of healing, confidence, and culture—creating work that not only looks exceptional but resonates with purpose and meaning.`,expertise:['Graphic design','Web design','Apparel production','Design education'],image:'brandi'}
-,
-  {name:'Kailyn Harrington',summary:'Kailyn is a WisConnect co-founder and manages Bunnyland Developmental Child Care Center. She carries forward a family legacy of early childhood care in Roseland.',cardRole:'Co-Founder & Owner of Bunnyland Developmental Child Care Center',role:'Co-Founder & Owner of Bunnyland Developmental Child Care Center',location:'Chicago, USA',bio:`Kailyn Harrington is a WisConnect co-founder and the Managing Owner of Bunnyland Developmental Child Care Center, a family-founded early childhood education organization that has served Chicago’s Roseland community since 1979. As a second-generation leader, Kailyn carries forward a legacy established by her grandparents while helping position Bunnyland for its next chapter of growth and community impact.
-
-A graduate of Tennessee State University with a Bachelor of Science in Business Administration and a concentration in Supply Chain Management, Kailyn brings a business and operations-focused approach to early childhood education. She oversees Bunnyland’s day-to-day operations, regulatory compliance, staffing, facilities, and organizational development while remaining focused on providing dependable, high-quality care for working families.
-
-Through WisConnect, Kailyn hopes to expand Bunnyland’s longstanding presence in Roseland and explore innovative childcare solutions that better serve the needs of today’s families, including those working nontraditional hours. She is passionate about preserving community-rooted institutions, creating opportunities for children and families, and contributing to sustainable economic development on Chicago’s Far South Side.`,expertise:['Early childhood education','Business operations','Community development'],image:'kailyn'},
-  {"name": "Rahel Mwitula-Williams", "summary": "Rahel founded ILAVA, a fashion and lifestyle brand rooted in Tanzania. Her work connects ethical fashion, economic opportunity for women and community initiatives across East Africa.", "cardRole": "Co-Founder & Owner of ILAVA", "role": "Co-Founder & Owner of ILAVA", "location": "Chicago, USA", "portraitPosition": "center top", "portraitScale": 1.6, "bio": "Rahel Mwitula-Williams is a Tanzanian-born entrepreneur, ethical fashion designer, social impact leader, and innovator whose work sits at the intersection of fashion, philanthropy, global engagement, and purpose.\n\nShe is the Founder and Creative Director of ILAVA, a purpose-driven fashion and lifestyle brand rooted in Tanzania and built on the belief that fashion can be a vehicle for economic opportunity and global change. ILAVA—meaning “it can be done”—creates contemporary, globally inspired pieces handmade in Tanzania while supporting dignified work and economic opportunity for women.\n\nRahel is also the Executive Director of ILAVA Gives Back, the philanthropic arm of ILAVA, which partners with organizations and communities in East Africa to invest in women and girls. Through initiatives including One Girl, One Bike; Comfy Period; and One Girl, One Machine, her work connects entrepreneurship and philanthropy to practical, community-centered impact.\n\nExpanding the ILAVA experience beyond fashion, Rahel serves as Chief Trip Curator for Travel with ILAVA, designing immersive journeys throughout East Africa, with a particular focus on Tanzania. Drawing on her Tanzanian roots and years of experience traveling between the Global South and Global North, she creates experiences that go beyond traditional tourism—connecting travelers with people, culture, history, food, landscape, and a deeper understanding of place.\n\nAlongside her entrepreneurial work, Rahel serves as Executive Director for Innovation with the Evangelical Lutheran Church in America (ELCA), one of the largest Christian denominations in the United States. In this role, she leads work focused on organizational innovation, experimentation, connection, sustainability, and developing new approaches for a changing church. She previously served as Director of Innovation and Ideas and Director of Global Mission Funding.\n\nBorn and raised in Tanzania, East Africa, Rahel migrated to the United States with her family at the age of 12. Her experience living between cultures has deeply shaped her approach to leadership, entrepreneurship, philanthropy, and global engagement.\n\nRahel holds a B.S. in Psychology from Loyola University Chicago, an M.S. in International Public Service from DePaul University, and an Executive Scholar Certificate in Nonprofit Management from Northwestern University’s Kellogg School of Management. She was also awarded a Fulbright-Hays Group Projects Abroad Fellowship to study in Arusha, Tanzania. As a TEDx speaker at Northwestern University, she presented “Redefining Philanthropy: Faces of Change Makers,” challenging traditional ideas about who gets to be seen as a philanthropist and changemaker.\n\nHer leadership extends into the community through board service and advocacy focused on fair trade, education, economic opportunity, and social impact. Across her work, one idea remains consistent: purpose and possibility should not be limited by geography, gender, or socioeconomic status.\n\nIn 2023, Rahel carried that belief quite literally to the roof of Africa when she summited Mount Kilimanjaro’s Uhuru Peak at 19,341 feet.", "expertise": ["Ethical fashion", "Entrepreneurship", "Philanthropy", "Global engagement"], "image": "rahel"},
-  {name:'Sikola Adams',summary:'Sikola is WisConnect’s Chief Membership Officer and an experienced leader in strategic operations and organizational effectiveness.',cardRole:'Chief Membership Officer',role:'Chief Membership Officer',location:'Chicago, USA',bio:`Sikola Adams is WisConnect’s Chief Membership Officer and a strategic operations leader with more than 15 years of experience across higher education, healthcare, public safety and NCAA Division I athletics. She currently serves as Director of Program Operations at Chicago State University, where she leads work spanning finance, human resources, compliance, procurement, facilities, technology and administration, partnering with executive leadership to strengthen organizational performance.
-
-Earlier in her career, Sikola spent 19 years at the University of Chicago and its Medical Center, holding roles in operations and administration. Most recently, she served as Senior Business Administrator with the University of Chicago Police Department. Her experience includes financial stewardship, workforce strategy and organizational transformation.
-
-Sikola holds a master’s degree in Organizational and Leadership Development from Saint Mary-of-the-Woods College and a bachelor’s degree in Criminal Justice from American InterContinental University. She has also completed project management strategy training through the University of Chicago and coaching certification through the Association for Talent Development.`,expertise:['Strategic operations','Organizational effectiveness','Workforce strategy','Financial stewardship'],image:'sikola'},
 ] as const;
 const regions = {
   Africa: 'Liberia · An affiliate cooperative with member businesses and a focus on local enterprise, agriculture, mining and professional support.',
@@ -133,8 +84,8 @@ const sectorStories: Record<Sector,{image:string|null;alt:string;position:string
     description:'Coffee, conversation and hospitality, with a place for people to meet throughout the day.'
   },
   'Day care': {
-    image:'kailyn-studio-800.webp', position:'20% 50%',
-    alt:'Kailyn Harrington of Bunnyland',
+    image:'sector-day-care-1000.webp', position:'50% 50%',
+    alt:'Illustrative photograph of children playing with building blocks',
     description:'Child care and early learning, with room for children to play, discover and grow.'
   },
   'Shared kitchens': {
@@ -148,12 +99,12 @@ const sectorStories: Record<Sector,{image:string|null;alt:string;position:string
     description:'Food and dining experiences that bring culinary skill, culture and hospitality to the table.'
   },
   Wellness: {
-    image:null, position:'52% 50%',
+    image:'sector-wellness-1000.webp', position:'52% 50%',
     alt:'A Black woman practicing seated yoga on a mat',
     description:'Yoga, aesthetics and spa services that make space for movement, relaxation and personal care.'
   },
   'Juice bars': {
-    image:null, position:'50% 50%',
+    image:'sector-juice-bar-1000.webp', position:'50% 50%',
     alt:'Glasses of fresh orange juice on a sunlit table',
     description:'Fresh juices and fruit-led drinks, bringing a refreshing option to everyday routines.'
   },
@@ -253,8 +204,6 @@ export default function Home(){
     return()=>window.clearTimeout(timer);
   },[mobileBelief,mobileBeliefPlaying]);
   function selectMobileBelief(id:string){
-    // A deliberate choice stays put until the visitor presses Play again.
-    setMobileBeliefPaused(true);
     setMobileBelief(id);
   }
   useEffect(()=>{
@@ -262,7 +211,6 @@ export default function Home(){
       const pillar=window.location.hash.replace('#belief-','');
       if(!['land','capital','communities'].includes(pillar))return;
       setMobileBelief(pillar);
-      setMobileBeliefPaused(true);
       if(window.matchMedia('(max-width: 760px)').matches){
         requestAnimationFrame(()=>beliefStack.current?.scrollIntoView({behavior:'instant',block:'start'}));
       }
@@ -394,14 +342,7 @@ export default function Home(){
       const bounds=event.currentTarget.getBoundingClientRect();
       if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)closeProfile();
     }}>
-      {selectedMember!==null&&<>
-        <div className={styles.sheetToolbar}><span className={styles.sheetHandle} aria-hidden="true"/><button className={styles.sheetClose} data-dialog-control type="button" onClick={closeProfile} aria-label="Close profile" autoFocus><span aria-hidden="true"><Icon kind="close"/></span></button></div>
-        <div className={styles.sheetGrid}>
-          <div className={styles.sheetIntro}><p className="eyebrow">Meet our members · {String(selectedMember+1).padStart(2,'0')} / {String(memberProfiles.length).padStart(2,'0')}</p><h2 id="profile-name">{memberProfiles[selectedMember].name}</h2><p id="profile-role" className={styles.sheetRole}>{memberProfiles[selectedMember].role}</p>{memberProfiles[selectedMember].location && <p className={styles.sheetLocation}>{memberProfiles[selectedMember].location}</p>}</div>
-          <img className={styles.sheetPortrait} src={assetPath(`${memberProfiles[selectedMember].image}-studio-800.webp`)} alt={`Portrait of ${memberProfiles[selectedMember].name}`} width="800" height="800"/>
-          <div className={styles.sheetBio}>{memberProfiles[selectedMember].bio.split('\n\n').map((paragraph,index)=><p key={index}>{paragraph}</p>)}{businesses.filter(b=>b.profile===memberProfiles[selectedMember].name).length>0&&<div className={styles.profileBusinesses}><h3>Her business connections</h3>{businesses.filter(b=>b.profile===memberProfiles[selectedMember].name).map(b=><Link key={b.id} href={`/businesses/${b.id}`} onNavigate={()=>profileDialog.current?.close()}>{b.name} <ArrowUpRightIcon/></Link>)}</div>}<ul aria-label="Areas of expertise">{memberProfiles[selectedMember].expertise.map(item=><li key={item}><Icon kind="check" size={18}/>{item}</li>)}</ul><Link className={styles.sheetAction} href="/join">Introduce yourself <ArrowUpRightIcon/></Link></div>
-        </div>
-      </>}
+      {selectedMember!==null&&<MemberProfileContent member={memberProfiles[selectedMember]} index={selectedMember} total={memberProfiles.length} onClose={closeProfile}/>}
     </dialog>
 
     {showUnfinishedSections ? <section id="business-directory" data-divider="background" className={`section ${styles.contentSection}`} aria-labelledby="business-directory-title"><div className="shell">
@@ -417,20 +358,19 @@ export default function Home(){
           <p data-section-description className={styles.memberLede}>The business owners, advisers and community builders behind WisConnect.</p>
         </div>
         <div id="member-cards" data-motion-stagger className={styles.memberGrid} role="group" aria-label="Member profiles">
-          {memberProfiles.map((member,index)=><VisionaryCard key={member.name} member={member} onReadProfile={()=>setSelectedMember(index)}/>)}
+          {homepageMemberIndexes.map(index=><VisionaryCard key={memberProfiles[index].name} member={memberProfiles[index]} onReadProfile={()=>setSelectedMember(index)}/>)}
         </div>
-        <div className={styles.memberConnection}><Link className={styles.contentLink} href="/contact">Ask WisConnect about an introduction <ArrowUpRightIcon/></Link></div>
+        <div className={styles.memberConnection}><Link className={styles.memberBrowse} href="/members/">Meet all {memberProfiles.length} members <ArrowUpRightIcon/></Link><Link className={styles.contentLink} href="/contact">Ask about an introduction <ArrowUpRightIcon/></Link></div>
       </div>
     </section>
 
 
     <CooperativeOverview/>
 
-    <section id="about" data-divider="background" className={styles.beliefSection} aria-label="Land, capital and communities"><div id="cooperative" ref={beliefStack} className={`shell ${styles.beliefStack}`} data-mobile-pillar={mobileBelief} data-auto-playing={mobileBeliefPlaying} style={{'--pillar-duration':`${mobilePillarDuration}ms`} as CSSProperties} onFocusCapture={event=>{if(isMobileBelief&&!(event.target as HTMLElement).closest('[data-pillar-playback]'))setMobileBeliefPaused(true);}}>
+    <section id="about" data-divider="background" className={styles.beliefSection} aria-label="Land, capital and communities"><div id="cooperative" ref={beliefStack} className={`shell ${styles.beliefStack}`} data-mobile-pillar={mobileBelief} data-auto-playing={mobileBeliefPlaying} style={{'--pillar-duration':`${mobilePillarDuration}ms`} as CSSProperties} onFocusCapture={event=>{if(isMobileBelief&&(event.target as HTMLElement).matches(':focus-visible'))setMobileBeliefPaused(true);}} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setMobileBeliefPaused(false);}}>
       <div className={styles.beliefMobileNav}>
         <div className={styles.beliefNavHeading}>
           <p>Land · Capital · Communities</p>
-          {reducedMotion===false&&<button type="button" className={styles.beliefPlayback} data-pillar-playback aria-label={mobileBeliefPaused?'Play automatic pillar rotation':'Pause automatic pillar rotation'} onClick={()=>setMobileBeliefPaused(paused=>!paused)}><Icon kind={mobileBeliefPaused?'play':'pause'} size={14}/><span>{mobileBeliefPaused?'Play':'Pause'}</span></button>}
         </div>
         <div className={styles.beliefTabs} role="group" aria-label="Choose a cooperative pillar">
           {beliefPillars.map((pillar,index)=>{
@@ -654,13 +594,11 @@ export default function Home(){
     <section id="get-involved" data-divider="background" className={styles.getInvolved} aria-labelledby="get-involved-title"><div className={styles.involvementFrame} data-content-rail>
       <div className={styles.involvementComposition}>
         <div className={styles.involvementVisual}>
-          <img data-reveal-media src={assetPath('ilava-chicago-fashion-week-cover-1400.webp')} srcSet={`${assetPath('ilava-chicago-fashion-week-cover-640.webp')} 640w, ${assetPath('ilava-chicago-fashion-week-cover-1400.webp')} 1400w`} sizes="(max-width: 900px) 100vw, (max-width: 1328px) 60vw, 768px" width="1400" height="1000" loading="lazy" decoding="async" alt="Women presenting ILAVA and fellow brands at Chicago Fashion Week"/>
           <p className={styles.involvementEyebrow}>How to get involved</p>
           <div className={styles.involvementHeadline}>
-            <h2 id="get-involved-title" data-section-headline>Start with<br/>what you<br/><em>bring.</em></h2>
+            <h2 id="get-involved-title" data-section-headline>Start with<br/>what you <em>bring.</em></h2>
             <p data-section-description>Your business. Your knowledge.<br/>Your place in what comes next.</p>
           </div>
-          <a className={styles.involvementCredit} href="https://myilava.com/" target="_blank" rel="noreferrer">ILAVA at Chicago Fashion Week · Photo supplied by ILAVA</a>
         </div>
         <div className={styles.involvementPanel}>
           <p className={styles.involvementKicker}>Three steps to a conversation</p>
@@ -675,7 +613,6 @@ export default function Home(){
           </div>
         </div>
       </div>
-      <div className={styles.involvementTextile} aria-hidden="true"/>
     </div></section>
 
     <FrequentlyAskedQuestions/>

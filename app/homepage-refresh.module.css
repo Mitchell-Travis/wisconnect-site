@@ -37,13 +37,13 @@
     radial-gradient(ellipse at 95% 62%, rgb(181 218 250 / 65%), transparent 58%),
     #edf7ff;
 }
-/* Soft gold and violet light behind the closing invitation; white at both edges. */
+/* One invitation canvas, including signup, that continues into the footer. */
 .home[data-home-system][data-home-edition] main > :global(#join) {
   background:
-    linear-gradient(180deg, #fff, transparent 25%, transparent 75%, #fff),
-    radial-gradient(ellipse at 8% 42%, rgb(247 229 177 / 42%), transparent 57%),
-    radial-gradient(ellipse at 94% 48%, rgb(217 218 250 / 46%), transparent 58%),
-    #fff;
+    linear-gradient(180deg, transparent 65%, #f2edff 100%),
+    radial-gradient(ellipse at 8% 30%, rgb(247 229 177 / 34%), transparent 55%),
+    radial-gradient(ellipse at 85% 55%, rgb(199 197 255 / 40%), transparent 60%),
+    linear-gradient(180deg, #fff, #f2edff);
 }
 .home[data-home-system][data-home-edition] main > :global(#purpose) { padding-block: 100px 36px; }
 .home[data-home-system][data-home-edition] main > :global(#what-we-do) { padding-block: 72px 64px; }
@@ -65,7 +65,7 @@
   --section-leading: 1.125;
   color: #fff;
 }
-.home[data-home-system][data-home-edition] main > :global(.site-footer) { padding-top: 56px; background: #fff; color: var(--plum); }
+.home[data-home-system][data-home-edition] main > :global(.site-footer) { width: 100%; max-width: none; margin: 0; border: 0; border-radius: 0; padding-top: 56px; background: #f2edff; color: var(--plum); }
 .home[data-home-system][data-home-edition] :global(.footer-brand p),
 .home[data-home-system][data-home-edition] :global(.footer-grid > div:not(:first-child) a),
 .home[data-home-system][data-home-edition] :global(.footer-bottom),

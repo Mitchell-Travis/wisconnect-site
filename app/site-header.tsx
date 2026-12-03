@@ -68,7 +68,7 @@ const mobileNavigationMenus = [
 ] as const;
 
 export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange?:(open:boolean)=>void}){
-  const resolveHref=(href:string)=>href==='#business-directory'?'/businesses/':href.startsWith('#')&&!home?`/${href}`:href;
+  const resolveHref=(href:string)=>href==='#business-directory'?'/businesses/':href==='#members'?'/members/':href.startsWith('#')&&!home?`/${href}`:href;
   const header=useRef<HTMLElement>(null);
   const menuButton=useRef<HTMLButtonElement>(null);
   const languagePicker=useRef<HTMLDetailsElement>(null);

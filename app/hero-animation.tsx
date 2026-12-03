@@ -2,11 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { assetPath } from './assets';
-import Icon from './site-icon';
 import styles from './page.module.css';
 import { businesses } from './businesses';
 
-const heroBusinesses = businesses.filter((business,index,all) => all.findIndex(item => item.visual.name === business.visual.name) === index);
+const heroBusinesses = businesses.filter(business=>!business.id.startsWith('river-cess-')).filter((business,index,all) => all.findIndex(item => item.visual.name === business.visual.name) === index);
 const heroPhotos = [
   { file: 'ilava-chicago-fashion-week-cover-1400.webp', position: '50% 42%', width: 1400, height: 603 },
   { file: 'ig-tiffany-kitchen-1280.webp', position: '50% 18%', width: 1280, height: 1280 },
@@ -16,7 +15,6 @@ const heroPhotos = [
 /** Full-viewport hero background and the directory's moving business-name strip. */
 export function HeroAnimation() {
   const [reducedMotion, setReducedMotion] = useState(true);
-  const [paused, setPaused] = useState(false);
   const [slide, setSlide] = useState(0);
   const media = useRef<HTMLDivElement>(null);
 
@@ -29,7 +27,7 @@ export function HeroAnimation() {
   }, []);
 
   useEffect(() => {
-    if (paused || reducedMotion) return;
+    if (reducedMotion) return;
     const timer = window.setInterval(() => {
       // Freeze the selected image as it shrinks into the scroll collage.
       if (document.hidden || window.scrollY > 80) return;
@@ -40,9 +38,9 @@ export function HeroAnimation() {
       });
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [paused, reducedMotion]);
+  }, [reducedMotion]);
 
-  return <div className={styles.heroStage} data-paused={paused} data-hero-slide={slide}>
+  return <div className={styles.heroStage} data-hero-slide={slide}>
     <div ref={media} className={styles.heroStagePeople} aria-hidden="true">
       {heroPhotos.map((photo,index)=><img key={photo.file} src={assetPath(photo.file)} width={photo.width} height={photo.height} alt="" fetchPriority={index===0?'high':'low'} decoding="async" data-active={slide===index} style={{objectPosition:photo.position}}/>)}
     </div>
@@ -54,10 +52,6 @@ export function HeroAnimation() {
         </div>)}
       </div>
     </div>
-    {!reducedMotion && <button
-      type="button" className={styles.heroPlayback}
-      aria-label={paused ? 'Play hero motion' : 'Pause hero motion'}
-      onClick={() => setPaused(value => !value)}
-    ><Icon kind={paused ? 'play' : 'pause'} size={16}/><span>{paused ? 'Play motion' : 'Pause motion'}</span></button>}
+
   </div>;
 }

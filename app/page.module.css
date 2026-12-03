@@ -108,16 +108,18 @@
 .memberLede { max-width: 620px; margin: 0 auto; color: var(--muted); font-size: 16px; line-height: 1.7; }
 .memberHint { margin: 16px 0 0; color: var(--purple); font-size: 12px; }
 .memberGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 12px; }
-.memberConnection { margin-top: 28px; text-align: center; }
+.memberConnection { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
+.memberBrowse { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 48px; padding: 12px 24px; border: 1px solid var(--purple); border-radius: 999px; color: var(--purple); font-size: 14px; }
+.memberBrowse:hover { background: var(--purple); color: #fff; }
 @media (min-width: 1200px) {
   .page section.members { padding-block: 72px; }
   .membersHeading { margin-bottom: 28px; }
   .membersHeading h2 { margin: 8px 0 14px; font-size: clamp(52px, 4.4vw, 66px); }
-  .memberGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 12px; }
+  .memberGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 12px; }
   .memberConnection { margin-top: 24px; }
 }
 @media (min-width: 761px) and (max-width: 1199px) {
-  .memberGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 10px; }
+  .memberGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 10px; }
   .memberConnection { margin-top: 24px; }
 }
 @media (max-width: 760px) {
@@ -665,66 +667,39 @@
 .contentGrid h3, .emptyContent h3 { color: var(--plum); font-family: var(--font-display); font-size: 28px; line-height: 1.2; letter-spacing: -.025em; }
 .contentGrid p, .emptyContent p { color: var(--muted); font-size: 15px; line-height: 1.75; max-width: 760px; }
 .contentLabel { display: block; margin-bottom: 14px; color: var(--purple); font-size: 11px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
-/* A photographic invitation, framed by the existing page rails. */
+/* A clear, welcoming path into the cooperative. */
 .getInvolved { padding: 0; background: #fff; }
-.involvementFrame { width: min(1280px, calc(100% - 2 * var(--section-rail-inset))); margin-inline: auto; }
-.involvementComposition { display: grid; grid-template-columns: 3fr 2fr; background: var(--plum); }
-.involvementVisual { position: relative; isolation: isolate; min-width: 0; min-height: 760px; overflow: hidden; background: #211528; color: #fff; }
-.involvementVisual > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 72%; object-fit: cover; object-position: 49% center; mask-image: linear-gradient(#000 65%, transparent 100%); }
-.involvementVisual::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(24 15 31 / 65%), transparent 24%, rgb(24 15 31 / 4%) 40%, rgb(24 15 31 / 78%) 74%, #211528 100%); }
-.involvementEyebrow { margin: 0; padding: 42px 48px; font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .2em; }
-.involvementHeadline { position: absolute; inset: auto 48px 76px; }
-.involvementHeadline h2 { color: #fff; font-family: var(--font-display); font-size: clamp(62px, 6.3vw, 90px); font-weight: 400; line-height: .96; letter-spacing: -.04em; }
-.involvementHeadline h2 em { color: #e6c99d; font-weight: 400; }
-.involvementHeadline p { margin: 24px 0 0; color: #f0e8ed; font-size: 15px; line-height: 1.65; }
-.involvementCredit { position: absolute; left: 48px; right: 32px; bottom: 16px; display: flex; align-items: center; min-height: 44px; color: #d7c9da; font-size: 10px; line-height: 1.5; text-underline-offset: 4px; }
-.involvementCredit:hover { text-decoration: underline; }
-.involvementPanel { display: flex; flex-direction: column; min-width: 0; padding: 46px 40px 36px; color: #fff; }
-.involvementKicker { margin: 0 0 28px; color: #dfc297; font-size: 10px; font-weight: 650; line-height: 1.6; text-transform: uppercase; letter-spacing: .15em; }
-.introductionSteps { display: grid; gap: 0; list-style: none; padding: 0; margin: 0; }
-.introductionSteps li { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 20px; min-width: 0; padding: 25px 0; border-top: 1px solid rgb(220 207 228 / 22%); }
-.introductionNumber { color: #dfc297; font-family: var(--font-display); font-size: 44px; line-height: 1; letter-spacing: -.05em; }
-.introductionSteps h3 { margin: 0; color: #fff; font-family: var(--font-display); font-size: 25px; font-weight: 400; line-height: 1.2; letter-spacing: -.025em; }
-.introductionSteps p { margin: 12px 0 0; color: #d4c7da; font-size: 14px; line-height: 1.75; }
-.involvementAction { margin-top: auto; padding-top: 20px; }
-.involvementButton { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 58px; padding: 16px 22px; border: 1px solid transparent; border-radius: var(--radius-control); background: #f3e9dc; color: var(--plum); font-size: 14px; font-weight: 650; transition: background .2s; }
-.involvementButton svg { width: 20px; height: 20px; flex-shrink: 0; }
-.involvementButton:hover { background: #e6c99d; }
-.involvementAction > p { margin: 18px 0 0; color: #c5b4cd; font-size: 11px; line-height: 1.7; }
-.page .getInvolved a:focus-visible { outline-color: #e6c99d; }
-.involvementTextile { height: 12px; background: var(--textile-background) center 46% / cover no-repeat; border-top: 1px solid rgb(212 175 124 / 40%); }
-@media (max-width: 1100px) and (min-width: 901px) {
-  .involvementComposition { grid-template-columns: 1.25fr 1fr; }
-  .involvementPanel { padding-inline: 28px; }
-  .introductionSteps li { column-gap: 14px; grid-template-columns: 42px minmax(0, 1fr); }
-  .introductionNumber { font-size: 38px; }
-  .introductionSteps h3 { font-size: 23px; }
+.involvementFrame { width: min(1280px,calc(100% - 96px)); margin-inline: auto; }
+.involvementComposition { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(40px,6vw,96px); align-items: center; padding: 40px 0; }
+.involvementVisual { min-width: 0; }
+.involvementEyebrow { margin: 0 0 24px; color: var(--purple); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.page[data-home-system] main .involvementHeadline h2 { margin: 0; color: var(--plum); font: 500 clamp(44px,5vw,70px)/1.05 var(--font-sans); letter-spacing: -.05em; text-wrap: initial; }
+.involvementHeadline h2 em { color: var(--purple); font-style: normal; }
+.involvementHeadline p { margin: 28px 0 0; max-width: 390px; color: var(--muted); font-size: 18px; line-height: 1.65; }
+.involvementPanel { min-width: 0; }
+.involvementKicker { margin: 0 0 20px; color: var(--muted); font-size: 12px; }
+.introductionSteps { display: grid; gap: 12px; list-style: none; padding: 0; margin: 0; }
+.introductionSteps li { display: grid; grid-template-columns: 48px minmax(0,1fr); gap: 22px; padding: 28px; border: 1px solid #e9e1ef; border-radius: 12px; background: #f7f4fa; }
+.introductionNumber { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid #d9c9e4; border-radius: 50%; background: #fff; color: var(--purple); font: 500 16px/1 var(--font-sans); }
+.introductionSteps h3 { margin: 0; color: var(--plum); font: 500 22px/1.2 var(--font-sans); letter-spacing: -.025em; }
+.introductionSteps p { margin: 10px 0 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
+.involvementAction { padding-top: 24px; }
+.involvementButton { display: inline-flex; align-items: center; justify-content: center; gap: 24px; min-height: 52px; padding: 14px 26px; border-radius: 999px; background: var(--purple); color: #fff; font-size: 14px; font-weight: 600; }
+.involvementButton:hover { background: var(--plum); }
+.involvementButton svg { width: 18px; height: 18px; }
+.involvementAction > p { max-width: 480px; margin: 18px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+@media(max-width:900px) {
+  .involvementFrame { width: calc(100% - 48px); }
+  .involvementComposition { grid-template-columns: 1fr; gap: 36px; padding-block: 16px; }
+  .page[data-home-system] main .involvementHeadline h2 { font-size: clamp(42px,8vw,60px); }
+  .involvementHeadline p { font-size: 16px; margin-top: 20px; }
 }
-@media (max-width: 900px) {
-  .involvementComposition { grid-template-columns: 1fr; }
-  .involvementVisual { min-height: 740px; }
-  .involvementVisual > img { height: auto; object-position: center; }
-  .involvementHeadline h2 { font-size: 76px; }
-  .involvementPanel { padding: 40px 48px; }
-  .involvementAction { padding-top: 16px; }
-}
-@media (max-width: 620px) {
-  .involvementVisual { min-height: 500px; }
-  .involvementVisual > img { object-position: 50% top; }
-  .involvementEyebrow { padding: 28px 24px; font-size: 10px; }
-  .involvementHeadline { left: 24px; right: 24px; bottom: 66px; }
-  .involvementHeadline h2 { font-size: clamp(52px, 14vw, 72px); }
-  .involvementHeadline p { margin-top: 20px; font-size: 14px; }
-  .involvementCredit { left: 24px; right: 24px; bottom: 10px; font-size: 9px; }
-  .involvementPanel { padding: 32px 24px; }
-  .involvementKicker { font-size: 9px; margin-bottom: 24px; }
-  .introductionSteps li { grid-template-columns: 42px minmax(0, 1fr); gap: 16px; padding: 24px 0; }
-  .introductionNumber { font-size: 38px; }
-  .introductionSteps h3 { font-size: 23px; }
+@media(max-width:620px) {
+  .introductionSteps li { padding: 22px 18px; grid-template-columns: 38px minmax(0,1fr); gap: 16px; }
+  .introductionNumber { width: 38px; height: 38px; font-size: 14px; }
+  .introductionSteps h3 { font-size: 20px; }
   .introductionSteps p { font-size: 14px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .involvementButton { transition: none; }
+  .involvementButton { width: 100%; }
 }
 .profileBusinesses { margin: 28px 0; padding-block: 20px; border-block: 1px solid var(--line); }
 .profileBusinesses h3 { font-family: var(--font-sans); font-size: 13px; color: var(--muted); margin: 0 0 12px; }
@@ -878,8 +853,7 @@
 .page[data-home-system] :global(#community-projects),
 .page[data-home-system] :global(#impact),
 .page[data-home-system] :global(#member-stories),
-.page[data-home-system] :global(#join),
-.page[data-home-system] :global(.site-footer) {
+.page[data-home-system] :global(#join) {
   width: calc(100% - 2 * var(--surface-inset));
   margin: var(--surface-inset) auto;
   border-radius: var(--surface-radius);
@@ -900,28 +874,15 @@
 .page[data-home-system] .impactVisual { margin-top: 0; padding: 0; }
 .page[data-home-system] .connectionTitle { margin: 16px 0 0; padding-top: 0; }
 .page[data-home-system] .impactMap { max-width: none; }
-.page[data-home-system] .beliefStack:global(.shell),
-.page[data-home-system] .involvementFrame {
+.page[data-home-system] .beliefStack:global(.shell) {
   width: calc(100% - 2 * var(--surface-inset));
   padding-inline: 0;
 }
 .page[data-home-system] .beliefStack { --belief-bleed: 0px; }
 .page[data-home-system] .beliefCard { padding-inline: var(--surface-content-inset); border-radius: var(--surface-radius); }
 .page[data-home-system] .beliefCopy { padding-left: 0; }
-.page[data-home-system] .involvementFrame { border-radius: var(--surface-radius); overflow: hidden; }
-.page[data-home-system] .involvementComposition { border-radius: 0; }
-.page[data-home-system] .involvementEyebrow { padding-left: var(--surface-content-inset); }
-.page[data-home-system] .involvementHeadline,
-.page[data-home-system] .involvementCredit { left: var(--surface-content-inset); }
-.page[data-home-system] .involvementPanel { padding-right: var(--surface-content-inset); }
 .page[data-home-system] .getInvolved { padding-block: 24px; background: var(--sand); }
 .page[data-home-system] :global(.site-footer) { padding-top: var(--section-space-y); }
-
-@media (max-width: 900px) {
-  .page[data-home-system] .involvementPanel { padding-left: var(--surface-content-inset); }
-  .page[data-home-system] .involvementHeadline,
-  .page[data-home-system] .involvementCredit { right: var(--surface-content-inset); }
-}
 
 @media (max-width: 959px) {
   .page[data-home-system] :global(#community-projects) { background: #0b090d; }
