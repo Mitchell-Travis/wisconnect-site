@@ -20,13 +20,14 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .database import engine
-from .preview_config import ORIGIN
+from .preview_config import ORIGIN, HOSTED
+from .mail import send_message
 from .rate_limits import throttle
 from .models import AccountEvent, Invitation, LoginSession, User, Introduction, IntroductionEvent
 from .access import capabilities, allowed
 
 router = APIRouter(prefix="/auth")
-COOKIE = "wisconnect_local_session"
+COOKIE = "__Secure-wisconnect_session" if HOSTED else "wisconnect_local_session"
 SESSION_SECONDS = 8 * 60 * 60
 SESSION_IDLE_SECONDS = 30 * 60
 MAX_SESSIONS = 10
@@ -193,7 +194,7 @@ def start_session(db: Session, user: User, request: Request, response: Response)
     db.commit()
     # HTTP is restricted to loopback by main.py. Production must use HTTPS/Secure.
     response.set_cookie(COOKIE, token, httponly=True, samesite="strict",
-                        secure=False, max_age=SESSION_SECONDS, path="/auth")
+                        secure=HOSTED, max_age=SESSION_SECONDS, path="/auth")
 
 
 def session_client_name(user_agent: str):
@@ -243,7 +244,7 @@ def logout(request: Request, response: Response, db: DB):
     if user_id:
         db.add(AccountEvent(actor_id=user_id, subject_id=user_id, action="signed_out", created_at=now()))
     db.commit()
-    response.delete_cookie(COOKIE, path="/auth", httponly=True, samesite="strict")
+    response.delete_cookie(COOKIE, path="/auth", httponly=True, samesite="strict", secure=HOSTED)
 
 
 def invitation_record(row):
@@ -314,22 +315,20 @@ def issue_invitation(email, user, db, application_id=None, request_id=None, sour
     message = EmailMessage()
     message["From"] = "WisConnect local test <invitations@wisconnect.test>"
     message["To"] = email
-    message["Subject"] = "Your local WisConnect account invitation"
+    message["Subject"] = "Your WisConnect account invitation" if HOSTED else "Your local WisConnect account invitation"
     message.set_content(
-        "LOCAL TEST — no external email was sent.\n\n"
+        ("" if HOSTED else "LOCAL TEST — no external email was sent.\n\n") +
         "You have been invited to create your WisConnect workspace account.\n"
         f"{ORIGIN}/signup/#token={token}\n\n"
         "This private link expires in 24 hours and can be used once. Do not forward it.\n"
         "Account access does not confirm cooperative membership.\n"
         "If you were not expecting this invitation, ignore it.\n")
     try:
-        # Fixed local Mailpit destination: this pilot cannot send external emails.
-        with smtplib.SMTP("127.0.0.1", 1025, timeout=5) as smtp:
-            if smtp.send_message(message): raise smtplib.SMTPException("Recipient refused")
-    except (OSError, smtplib.SMTPException):
+        send_message(message)
+    except (OSError, smtplib.SMTPException, ValueError, KeyError):
         db.rollback()
-        raise HTTPException(503, "Local inbox unavailable. Start Mailpit, then try again.")
-    application_invitation_event(db, invitation, user, 'sent to the local test inbox; not a membership decision')
+        raise HTTPException(503, "Email service unavailable. Please try again." if HOSTED else "Local inbox unavailable. Start Mailpit, then try again.")
+    application_invitation_event(db, invitation, user, 'accepted by email service; not a membership decision' if HOSTED else 'sent to the local test inbox; not a membership decision')
     return invitation
 
 
@@ -338,7 +337,7 @@ def invite(data: EmailInput, user: InvitationManager, db: DB):
     throttle("invite:" + str(user.id), 20)
     issue_invitation(data.email, user, db)
     db.commit()
-    return {"message": "Invitation delivered to the local test inbox. No real email sent."}
+    return {"message": "Invitation accepted by the email service." if HOSTED else "Invitation delivered to the local test inbox. No real email sent."}
 
 
 @router.delete("/invitations/{invitation_id}", status_code=204)

@@ -22,7 +22,7 @@ export default function TermsPage(){
       <div className={styles.rail}>
         <h2>Contact and membership forms</h2>
         <p>Where online submissions are enabled, pressing Submit on the Contact form saves your inquiry in the WisConnect database for administrators to review. The service also attempts an email notification to hello@wisconnect.co. A saved inquiry remains available in the dashboard if the email notification fails.</p>
-        <p>The current local preview uses a test inbox unless real email delivery is configured. The hosted website does not yet accept online submissions and provides a direct email alternative.</p>
+        <p>{process.env.NEXT_PUBLIC_APP_ORIGIN ? 'Online forms save submissions for the WisConnect team. Please wait for the on-screen receipt before closing the form.' : 'The current local preview uses a test inbox unless real email delivery is configured. Where online submissions are unavailable, the website provides a direct email alternative.'}</p>
         <p>Where online introductions are enabled, pressing Submit introduction saves your five answers and submission time in the database for administrators to review. Administrators can assign a reviewer, track progress and add private notes and activity records. No account or membership approval is created, and no confirmation email is sent. Where online introductions are unavailable, Join prepares an email draft instead; your answers stay in the current tab until you send that draft through your email app.</p>
       </div>
     </section>

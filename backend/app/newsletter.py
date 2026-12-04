@@ -14,7 +14,8 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from .auth import Admin, DB, EmailInput, TokenInput, digest, now, throttle
 from .models import NewsletterSubscriber as Subscriber
-from .preview_config import ORIGIN
+from .preview_config import ORIGIN, HOSTED
+from .mail import send_message
 
 router = APIRouter()
 CONSENT_VERSION = "newsletter-updates-2026-10-12"
@@ -39,9 +40,9 @@ def send_confirmation(email, confirmation, unsubscribe):
     message = EmailMessage()
     message["From"] = "WisConnect local preview <newsletter@wisconnect.test>"
     message["To"] = email
-    message["Subject"] = "[LOCAL TEST] Confirm your WisConnect updates"
+    message["Subject"] = ("" if HOSTED else "[LOCAL TEST] ") + "Confirm your WisConnect updates"
     message.set_content(
-        "LOCAL TEST — captured locally, not delivered to your mailbox.\n\n"
+        ("" if HOSTED else "LOCAL TEST — captured locally, not delivered to your mailbox.\n\n") +
         "One more step to stay connected.\n\n"
         "Confirm that you would like WisConnect stories, news and opportunities by email:\n"
         f"{ORIGIN}/newsletter/#confirm={confirmation}\n\n"
@@ -49,9 +50,7 @@ def send_confirmation(email, confirmation, unsubscribe):
         "If you didn’t request this, ignore this email; you won’t be subscribed.\n\n"
         "To cancel this request or unsubscribe at any time:\n"
         f"{ORIGIN}/newsletter/#unsubscribe={unsubscribe}\n")
-    with smtplib.SMTP("127.0.0.1", 1025, timeout=5) as smtp:
-        if smtp.send_message(message):
-            raise smtplib.SMTPException("Recipient refused")
+    send_message(message)
 
 
 @router.post("/newsletter/subscribe", status_code=202)
@@ -78,7 +77,7 @@ def subscribe(data: SubscribeInput, request: Request, db: DB):
         if claimed is not None:
             try:
                 send_confirmation(data.email, confirmation, unsubscribe)
-            except (OSError, smtplib.SMTPException):
+            except (OSError, smtplib.SMTPException, ValueError, KeyError):
                 # Allow a retry without making a failed email into a subscription.
                 db.execute(update(Subscriber).where(Subscriber.id == claimed, Subscriber.confirmation_hash == digest(confirmation)).values(
                     last_sent_at=None, confirmation_hash=None, confirmation_expires_at=None))
