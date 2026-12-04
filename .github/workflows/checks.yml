@@ -30,13 +30,19 @@ jobs:
         env:
           NEXT_PUBLIC_LAN_ORIGIN: http://192.168.100.16:3001
         run: GITHUB_ACTIONS=false npm run build
+      - name: Build hosted Node server
+        env:
+          NEXT_PUBLIC_APP_ORIGIN: https://staging.example.test
+        run: npm run build:hosting
+      - name: Check hosted API gateway boundaries
+        run: npm run hosting:check
 
   backend:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:18-alpine
         env:
           POSTGRES_DB: wisconnect_ci
           POSTGRES_USER: wisconnect_ci
@@ -81,3 +87,5 @@ jobs:
         run: .venv/bin/python -m alembic -c backend/alembic.ini upgrade head
       - name: Check security and admin workflows
         run: .venv/bin/python -m backend.check_all
+      - name: Build hosted API container
+        run: docker build --file backend/Dockerfile --tag wisconnect-api:check .

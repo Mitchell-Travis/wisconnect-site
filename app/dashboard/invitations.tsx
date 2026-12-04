@@ -56,7 +56,7 @@ export function InviteDialog({ sendInvitation, onSent, onClose }: {
         <label htmlFor="invite-email">Email address<input autoFocus id="invite-email" name="email" type="email" placeholder="name@example.com" autoComplete="off" autoCapitalize="none" spellCheck={false} required maxLength={254} disabled={pending} aria-describedby="invite-link-help" /></label>
         <p id="invite-link-help" className={styles.inviteMemberHint}>The invitation link can be used once and expires after 24 hours.</p>
         <dl className={styles.inviteMemberRole}><dt>Account role</dt><dd>Member</dd></dl>
-        <div className={styles.inviteMemberDelivery}><Icon kind="email" /><div><strong>Local email delivery</strong><p>Invitations go to the local test inbox. No real email is sent.</p></div></div>
+        <div className={styles.inviteMemberDelivery}><Icon kind="email" /><div><strong>{process.env.NEXT_PUBLIC_APP_ORIGIN ? 'Email delivery' : 'Local email delivery'}</strong><p>{process.env.NEXT_PUBLIC_APP_ORIGIN ? 'The invitation will be emailed to the address above.' : 'Invitations go to the local test inbox. No real email is sent.'}</p></div></div>
         {error && <div className={`${styles.inlineError} ${styles.inviteMemberError}`} role="alert"><strong>Invitation not sent</strong><p>{error}</p></div>}
       </div>
       <footer className={styles.inviteMemberFooter}><button className={styles.secondaryAction} type="button" disabled={pending} onClick={onClose}>Cancel</button><button className={styles.primaryAction} type="submit" disabled={pending}>{pending && <span className={styles.spinner} aria-hidden="true" />}{pending ? "Sending…" : "Send invitation"}</button></footer>

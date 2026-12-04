@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from .app.auth import AccountInput, EmailInput, PASSWORD_COMMON_MESSAGE, password_hash
 from .app.database import engine
 from .app.models import User
+from .app.preview_config import ORIGIN
 
 
 def main():
@@ -38,7 +39,7 @@ def main():
             raise SystemExit("That email already has an account. No changes made.")
         db.add(User(email=email, name=data.name, password_hash=password_hash(data.password), role="admin"))
         db.commit()
-    print("Administrator created. Open http://localhost:3000/admin/ to sign in.")
+    print(f"Administrator created. Open {ORIGIN}/admin/ to sign in.")
 
 
 if __name__ == "__main__":

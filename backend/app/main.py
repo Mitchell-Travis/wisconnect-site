@@ -1,4 +1,6 @@
 import os
+import secrets
+from ipaddress import ip_address
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -22,7 +24,8 @@ from .sessions import router as sessions_router
 from .businesses import router as businesses_router
 from .reports import router as reports_router
 from .team import router as team_router
-from .preview_config import LAN_ORIGIN, LAN_HOST, allowed_client
+from .preview_config import HOSTED, GATEWAY_SECRET, ALLOWED_HOSTS, LAN_ORIGIN, LAN_HOST, allowed_client
+from .mail import validate_mail_config
 from .request_limits import RequestBodyLimitMiddleware, is_private_api
 
 
@@ -31,9 +34,11 @@ class Health(BaseModel):
     database: str
 
 
-app = FastAPI(title="WisConnect API", version="0.1.0", docs_url=None if LAN_ORIGIN else "/docs", redoc_url=None if LAN_ORIGIN else "/redoc", openapi_url=None if LAN_ORIGIN else "/openapi.json")
+if HOSTED:
+    validate_mail_config()
+app = FastAPI(title="WisConnect API", version="0.1.0", docs_url=None if LAN_ORIGIN or HOSTED else "/docs", redoc_url=None if LAN_ORIGIN or HOSTED else "/redoc", openapi_url=None if LAN_ORIGIN or HOSTED else "/openapi.json")
 app.add_middleware(RequestBodyLimitMiddleware)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=[LAN_HOST] if LAN_HOST else ["localhost", "127.0.0.1"])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[ORIGIN],
@@ -55,7 +60,17 @@ async def local_auth_boundary(request: Request, call_next):
                        or request.headers.get("host") != LAN_ORIGIN.removeprefix("http://")):
         return protected(JSONResponse({"detail": "Outside the configured mobile preview."}, status_code=403))
     if is_private_api(request.url.path):
-        if (os.getenv("WISCONNECT_LOCAL_AUTH") != "1" or not request.client
+        if HOSTED:
+            # Only the server-side gateway may assert a client IP; uvicorn runs
+            # with --no-proxy-headers, never trusting visitor-supplied forwarding.
+            if not secrets.compare_digest(request.headers.get('x-wisconnect-gateway', '').encode(), GATEWAY_SECRET.encode()):
+                return protected(JSONResponse({'detail': 'Service unavailable.'}, status_code=403))
+            try:
+                client_ip = str(ip_address(request.headers.get('x-wisconnect-client-ip', '')))
+            except ValueError:
+                return protected(JSONResponse({'detail': 'Invalid client address.'}, status_code=400))
+            request.scope['client'] = (client_ip, 0)
+        elif (os.getenv("WISCONNECT_LOCAL_AUTH") != "1" or not request.client
                 or not allowed_client(request.client.host)):
             return protected(JSONResponse({"detail": "Local authentication pilot is unavailable."}, status_code=404))
         if request.method not in {"GET", "HEAD", "OPTIONS"}:
@@ -116,7 +131,7 @@ app.include_router(reports_router)
 app.include_router(team_router)
 
 
-if not LAN_ORIGIN:
+if not LAN_ORIGIN and not HOSTED:
     @app.get("/")
     def root() -> dict[str, str]:
         return {"service": "WisConnect API", "docs": "/docs"}
