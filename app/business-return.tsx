@@ -28,7 +28,12 @@ export function BusinessBackLink({id,className}:{id:string;className?:string}){
         event.preventDefault();
         // Let homepage galleries restore their own selection and position;
         // browser history scroll restoration can race its responsive sticky layout.
-        if((saved.source?.startsWith('sector-link-')||saved.source?.startsWith('showcase-business-'))&&saved.url?.startsWith('/')&&!saved.url.startsWith('//'))router.push(saved.url,{scroll:false});
+        if((saved.source?.startsWith('sector-link-')||saved.source?.startsWith('showcase-business-'))&&saved.url?.startsWith('/')&&!saved.url.startsWith('//')){
+          // Saved browser URLs include the Pages prefix; Next adds it itself.
+          const basePath=process.env.NEXT_PUBLIC_BASE_PATH??'';
+          const destination=basePath&&(saved.url===basePath||saved.url.startsWith(`${basePath}/`))?saved.url.slice(basePath.length)||'/':saved.url;
+          router.push(destination,{scroll:false});
+        }
         else router.back();
       }
     }catch{}
