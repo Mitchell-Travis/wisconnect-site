@@ -10,7 +10,8 @@ import { assetPath } from './assets';
 import { businesses as fallbackBusinesses, publicBusinessListings, type PublicBusiness } from './businesses';
 import { localApiAvailable, localApiUrl, requestSignal } from './local-api';
 import styles from './business-directory.module.css';
-import { BusinessShowcase } from './business-showcase';
+import { BusinessShowcase, featuredBusinessIds } from './business-showcase';
+import { businessServices, isBusinessService, matchingBusinesses, type BusinessService } from './business-services';
 
 const previewIds=['bdavis','bunnyland','ilava','momentum'];
 const categories=['All sectors','Food & hospitality','Design','Child care','Professional','Industry'];
@@ -42,7 +43,7 @@ export type BusinessDirectoryHandle = { open: (id: string, source: HTMLButtonEle
 
 export function BusinessDirectory({ref}:{ref?:Ref<BusinessDirectoryHandle>}){
   const router=useRouter();
-  const openBusiness=(id:string,source:HTMLButtonElement)=>{rememberBusinessReturn(id,source,{location,category,query,expanded,filtersOpen});router.push(`/businesses/${encodeURIComponent(id)}`);};
+  const openBusiness=(id:string,source:HTMLButtonElement)=>{rememberBusinessReturn(id,source,{location,category,query,expanded,filtersOpen,service});router.push(`/businesses/${encodeURIComponent(id)}`);};
   const [records,setRecords]=useState<PublicBusiness[]>(fallbackBusinesses);
   const businesses=records ?? [];
   const currentPreviewIds=[...businesses.filter(b=>previewIds.includes(b.id)),...businesses.filter(b=>!previewIds.includes(b.id))].slice(0,4).map(b=>b.id);
@@ -67,12 +68,14 @@ export function BusinessDirectory({ref}:{ref?:Ref<BusinessDirectoryHandle>}){
   const [expanded,setExpanded]=useState(false);
   const [filtersOpen,setFiltersOpen]=useState(false);
   const [returnBusiness,setReturnBusiness]=useState<string|null>(null);
-  useImperativeHandle(ref,()=>({open:openBusiness}),[router,location,category,query,expanded,filtersOpen]);
+  const [service,setService]=useState<BusinessService>('all');
+  useImperativeHandle(ref,()=>({open:openBusiness}),[router,location,category,query,expanded,filtersOpen,service]);
   useEffect(()=>{
     const saved=getBusinessReturn();
     if(!saved)return;
     if(saved.url&&saved.url.split(/[?#]/)[0]!==window.location.pathname)return;
     setReturnBusiness(saved.id);
+    if(isBusinessService(saved.directory?.service))setService(saved.directory.service);
     if(saved.directory){setLocation(saved.directory.location);setCategory(saved.directory.category);setQuery(saved.directory.query);setExpanded(saved.directory.expanded);setFiltersOpen(saved.directory.filtersOpen);}
     const restore=()=>{
       const source=document.getElementById(saved.source)||document.getElementById('business-directory');
@@ -114,6 +117,8 @@ export function BusinessDirectory({ref}:{ref?:Ref<BusinessDirectoryHandle>}){
 
   const visible=businesses.filter(b=>(location==='All locations'||b.country===location)&&(category==='All sectors'||b.visual.group===category)&&normalize([b.name,b.person,b.location,b.country,b.sector,b.description].join(' ')).includes(normalize(query.trim())));
   const isFiltered=location!=='All locations'||category!=='All sectors'||query!=='';
+  const matches=service==='all'?businesses.filter(business=>featuredBusinessIds.includes(business.id)):matchingBusinesses(businesses,service);
+  const serviceLabel=businessServices.find(item=>item.id===service)?.label;
 
   return <section id="business-directory" data-divider="background" className={`section ${styles.directory}`} aria-labelledby="directory-title">
     <svg className={styles.directoryThreads} viewBox="0 0 1600 1100" preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
@@ -122,11 +127,18 @@ export function BusinessDirectory({ref}:{ref?:Ref<BusinessDirectoryHandle>}){
     <div className="shell">
     <div className={styles.heading} data-home-reveal>
       <div><p className="eyebrow">Meet the businesses</p><h2 id="directory-title" data-section-headline>Local businesses.<br/><em>Shared possibilities.</em></h2></div>
-      <div className={styles.headingAside}><p data-section-description className={styles.introduction}>Discover the enterprises, ideas and people already in our circle.</p>
+      <div className={styles.headingAside}><p data-section-description className={styles.introduction}>Find your next connection. Discover a business for what you need, and the people behind it.</p>
         <div className={styles.headingActions}><Link id="directory-browse-toggle" className={styles.browseLink} href="/businesses/">Explore all businesses <Icon kind="arrow" size={17}/></Link><Link href="/contact">Find your connection <Icon kind="external" size={15}/></Link></div>
       </div>
     </div>
-    <BusinessShowcase businesses={businesses} returnBusiness={returnBusiness} renderImage={business=><DirectoryPicture business={business}/>} onExplore={(business,source)=>openBusiness(business.id,source)}/>
+    <div className={styles.serviceFinder}>
+      <div className={styles.finderHeading}><h3 id="business-service-title">What are you looking for?</h3><p role="status" aria-live="polite" aria-atomic="true">{matches.length} {service==='all'?'featured businesses':`${matches.length===1?'business':'businesses'} · ${serviceLabel}`}</p></div>
+      <div className={styles.serviceChoices} role="group" aria-labelledby="business-service-title">
+        <button type="button" aria-pressed={service==='all'} aria-controls="business-showcase" onClick={()=>setService('all')}>Featured businesses</button>
+        {businessServices.map(item=><button key={item.id} type="button" aria-pressed={service===item.id} aria-controls="business-showcase" onClick={()=>setService(item.id)}>{item.label}</button>)}
+      </div>
+    </div>
+    {matches.length?<BusinessShowcase key={service} businesses={matches} autoplay={service==='all'} returnBusiness={returnBusiness} renderImage={business=><DirectoryPicture business={business}/>} onExplore={(business,source)=>openBusiness(business.id,source)}/>:<div id="business-showcase" className={styles.empty}><h3>No matching listings yet.</h3><p>Try another service or ask WisConnect for an introduction.</p><button type="button" onClick={()=>setService('all')}>Show all businesses</button></div>}
     <div id="directory-browser" className={styles.directoryBrowser} hidden={!expanded&&!isFiltered}>
     <button type="button" className={styles.filterToggle} aria-expanded={filtersOpen} aria-controls="directory-filters" onClick={()=>setFiltersOpen(open=>!open)}><Icon kind="search"/>Search &amp; filter{isFiltered&&<span className={styles.filterIndicator} aria-label="Filters active"/>}<span aria-hidden="true"><Icon kind={filtersOpen ? "minus" : "plus"}/></span></button>
     <div id="directory-filters" className={styles.filters} data-open={filtersOpen}>

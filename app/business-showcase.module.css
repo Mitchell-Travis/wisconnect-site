@@ -1,16 +1,16 @@
 .showcase { position: relative; margin: 28px -40px 0; }
 .stage { position: relative; height: 550px; perspective: 1200px; isolation: isolate; touch-action: pan-y; outline-offset: -6px; }
 .stage::before { content: ''; position: absolute; inset: 10% 8% 0; background: radial-gradient(ellipse, rgb(210 202 235 / 45%), transparent 68%); pointer-events: none; }
-.card { --surface: #eee8f7; position: absolute; top: 36px; left: calc(50% - 190px); width: 380px; height: 440px; padding: 22px; border: 1px solid rgb(86 53 120 / 9%); border-radius: 10px; display: flex; flex-direction: column; text-align: left; color: var(--plum); background: var(--surface); box-shadow: 0 22px 65px rgb(52 32 77 / 15%); cursor: pointer; backface-visibility: hidden; transition: transform .65s cubic-bezier(.22,1,.36,1),opacity .5s,box-shadow .4s; }
+.card { --surface: #eee8f7; position: absolute; top: 36px; left: calc(50% - 190px); width: 380px; height: 440px; padding: 22px; border: 1px solid rgb(86 53 120 / 9%); border-radius: 10px; display: flex; flex-direction: column; text-align: left; color: var(--plum); background: var(--surface); box-shadow: 0 22px 65px rgb(52 32 77 / 15%); cursor: pointer; backface-visibility: hidden; transition: transform .6s ease,opacity .5s,box-shadow .4s; }
 .card[data-business=momentum] { --surface: #e1eee4; }
 .card[data-business=ilava] { --surface: #f4eddd; }
 .card[data-business=bunnyland] { --surface: #f5e4d9; }
 .card[data-business=exquisite-catering] { --surface: #efebd9; }
 .card[data-offset="0"] { transform: translate3d(0,0,0); z-index: 5; }
-.card[data-offset="-1"] { transform: translate3d(-315px,14px,-170px) rotateY(44deg); z-index: 3; }
-.card[data-offset="1"] { transform: translate3d(315px,14px,-170px) rotateY(-44deg); z-index: 3; }
-.card[data-offset="-2"] { transform: translate3d(-520px,24px,-290px) rotateY(52deg); z-index: 1; }
-.card[data-offset="2"] { transform: translate3d(520px,24px,-290px) rotateY(-52deg); z-index: 1; }
+.card[data-offset="-1"] { transform: translate3d(-23vw,0,-140px) rotateY(74deg) scale(.8); z-index: 3; }
+.card[data-offset="1"] { transform: translate3d(23vw,0,-140px) rotateY(-74deg) scale(.8); z-index: 3; }
+.card[data-offset="-2"] { transform: translate3d(-36vw,0,-320px) rotateY(74deg) scale(.9); z-index: 1; }
+.card[data-offset="2"] { transform: translate3d(36vw,0,-320px) rotateY(-74deg) scale(.9); z-index: 1; }
 .cardTop { display: flex; justify-content: space-between; gap: 12px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
 .number { white-space: nowrap; opacity: .65; }
 .name { display: block; font: 500 32px/1.06 var(--font-sans); letter-spacing: -.045em; margin: 20px 0; }
@@ -35,10 +35,9 @@
 .picker button + button::before { content: ''; position: absolute; height: 20px; top: 12px; left: 0; width: 1px; background: var(--line); }
 .picker button[aria-pressed=true] { color: var(--purple); text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 2px; }
 .showcase :is(button,.stage):focus-visible { outline: 2px solid var(--purple); outline-offset: 5px; }
-@media(max-width:1100px) { .card[data-offset="-2"] { transform: translate3d(-410px,24px,-360px) rotateY(60deg); } .card[data-offset="2"] { transform: translate3d(410px,24px,-360px) rotateY(-60deg); } }
 @media(max-width:760px) {
   .showcase { margin: 28px -20px 0; display: flex; flex-direction: column; }
-  .picker { order: -1; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin: 0; padding: 0 20px 6px; }
+  .picker { order: 0; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin: 0; padding: 0 20px 6px; }
   .picker button { flex-shrink: 0; padding-inline: 16px; font-size: 13px; }
   .picker button:first-child { padding-left: 0; }
   .stage { height: 450px; }
@@ -46,12 +45,20 @@
   .name { font-size: 27px; margin: 18px 0; }
   .cardTop { font-size: 8px; }
   .cardBottom { font-size: 10px; }
-  .card[data-offset="-1"] { transform: translate3d(-245px,24px,-200px) rotateY(36deg); }
-  .card[data-offset="1"] { transform: translate3d(245px,24px,-200px) rotateY(-36deg); }
-  .card[data-offset="-2"] { transform: translate3d(-340px,24px,-300px) rotateY(48deg); }
-  .card[data-offset="2"] { transform: translate3d(340px,24px,-300px) rotateY(-48deg); }
+  .card[data-offset="-1"] { transform: translate3d(-46vw,0,0) scale(.66); }
+  .card[data-offset="1"] { transform: translate3d(46vw,0,0) scale(.66); }
+  .card[data-offset="-2"] { transform: translate3d(-100vw,0,0) scale(.2); }
+  .card[data-offset="2"] { transform: translate3d(100vw,0,0) scale(.2); }
   .controls { gap: 10px; margin-bottom: 12px; }
   .controls p { min-width: 165px; font-size: 12px; }
   .explore { bottom: -36px; font-size: 12px; }
 }
 @media(prefers-reduced-motion:reduce) { .card,.picture > img,.explore { transition: none; } .card[data-offset="0"]:is(:hover,:focus-visible) .picture > img { transform: none; } }
+
+.card[data-distant=true] { opacity: 0; visibility: hidden; pointer-events: none; transform: translate3d(0,24px,-400px); z-index: 0; }
+.picker { justify-content: flex-start; width: fit-content; max-width: calc(100% - 48px); margin-inline: auto; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.picker button { flex-shrink: 0; }
+.controls button:disabled { opacity: .35; cursor: default; }
+@media(max-width:760px) { .picker { width: auto; max-width: 100%; margin-inline: 0; } }
+@media(prefers-reduced-motion:no-preference) { .stage { animation: results-enter 380ms cubic-bezier(.22,1,.36,1) both; } }
+@keyframes results-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }

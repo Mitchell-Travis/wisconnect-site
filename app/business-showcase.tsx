@@ -5,11 +5,11 @@ import type { PublicBusiness } from './businesses';
 import Icon from './site-icon';
 import styles from './business-showcase.module.css';
 
-const featuredIds=['momentum','ilava','bdavis','bunnyland','exquisite-catering'];
+export const featuredBusinessIds=['momentum','ilava','bdavis','bunnyland','exquisite-catering'];
 const shortName=(business:PublicBusiness)=>business.id==='bunnyland'?'Bunnyland':business.id==='exquisite-catering'?'Exquisite Catering':business.name;
 
-export function BusinessShowcase({businesses,returnBusiness,renderImage,onExplore}:{businesses:PublicBusiness[];returnBusiness?:string|null;renderImage:(business:PublicBusiness)=>ReactNode;onExplore:(business:PublicBusiness,source:HTMLButtonElement)=>void}) {
-  const featured=featuredIds.flatMap(id=>businesses.find(b=>b.id===id)??[]);
+export function BusinessShowcase({businesses,autoplay=true,returnBusiness,renderImage,onExplore}:{businesses:PublicBusiness[];autoplay?:boolean;returnBusiness?:string|null;renderImage:(business:PublicBusiness)=>ReactNode;onExplore:(business:PublicBusiness,source:HTMLButtonElement)=>void}) {
+  const featured=[...featuredBusinessIds.flatMap(id=>businesses.find(b=>b.id===id)??[]),...businesses.filter(business=>!featuredBusinessIds.includes(business.id))];
   const [active,setActive]=useState(0);
   const [reduced,setReduced]=useState(true);
   const [hovered,setHovered]=useState(false);
@@ -41,15 +41,15 @@ export function BusinessShowcase({businesses,returnBusiness,renderImage,onExplor
     return()=>{query.removeEventListener('change',update);document.removeEventListener('visibilitychange',visibility);observer.disconnect();};
   },[]);
   useEffect(()=>{
-    if(reduced||hovered||focused||!inView||!pageVisible||featured.length<2)return;
+    if(!autoplay||reduced||hovered||focused||!inView||!pageVisible||featured.length<2)return;
     const timer=setTimeout(()=>setActive(index=>(index+1)%featured.length),6000);
     return()=>clearTimeout(timer);
-  },[reduced,hovered,focused,inView,pageVisible,featured.length,active]);
+  },[autoplay,reduced,hovered,focused,inView,pageVisible,featured.length,active]);
 
   const select=(index:number)=>{setActive((index+featured.length)%featured.length);};
   if(!featured.length)return null;
 
-  return <div ref={root} className={styles.showcase} role="region" aria-roledescription="carousel" aria-label="Featured local businesses"
+  return <div id="business-showcase" ref={root} className={styles.showcase} role="region" aria-roledescription="carousel" aria-label="Browse matching businesses"
     onPointerEnter={event=>{if(event.pointerType==='mouse')setHovered(true);}} onPointerLeave={()=>setHovered(false)}
     onFocusCapture={()=>setFocused(true)} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocused(false);}}>
     <div className={styles.stage} tabIndex={0} aria-label="Business gallery. Use left and right arrow keys to browse."
@@ -61,21 +61,21 @@ export function BusinessShowcase({businesses,returnBusiness,renderImage,onExplor
       {featured.map((business,index)=>{
         let offset=(index-current+featured.length)%featured.length;
         if(offset>featured.length/2)offset-=featured.length;
-        return <button id={`showcase-business-${business.id}`} key={business.id} type="button" className={styles.card} data-offset={offset} data-business={business.id} tabIndex={offset===0?0:-1}
+        return <button id={`showcase-business-${business.id}`} key={business.id} type="button" className={styles.card} data-offset={offset} data-business={business.id} data-distant={Math.abs(offset)>2} inert={Math.abs(offset)>2} tabIndex={offset===0?0:-1}
           aria-label={offset===0?`Explore ${business.name}`:`Show ${business.name}`}
           onClick={event=>{if(offset!==0)select(index);else{onExplore(business,event.currentTarget);}}}>
           <span className={styles.cardTop}><span>{business.location}</span><span className={styles.number}>{String(index+1).padStart(2,'0')} / {String(featured.length).padStart(2,'0')}</span></span>
           <strong className={styles.name}>{shortName(business)}</strong>
-          <span className={styles.picture} data-business-image>{renderImage(business)}{!['bdavis','ilava','momentum','exquisite-catering'].includes(business.id)&&<span className={styles.photoNote}>Illustrative image</span>}</span>
+          <span className={styles.picture} data-business-image>{renderImage(business)}{!['bdavis','ilava','momentum','exquisite-catering','exquisite-kitchen'].includes(business.id)&&<span className={styles.photoNote}>Illustrative image</span>}</span>
           <span className={styles.cardBottom}><span>{business.sector}</span><Icon kind="arrow" size={20}/></span>
           <span className={styles.explore}>Meet the business <Icon kind="external" size={16}/></span>
         </button>;
       })}
     </div>
     <div className={styles.controls}>
-      <button type="button" aria-label="Previous featured business" onClick={()=>select(current-1)}><span className={styles.back}><Icon kind="arrow" size={18}/></span></button>
+      <button type="button" aria-label="Previous featured business" disabled={featured.length<2} onClick={()=>select(current-1)}><span className={styles.back}><Icon kind="arrow" size={18}/></span></button>
       <p aria-live={reduced||hovered||focused?'polite':'off'}>{shortName(featured[current])}<span>{current+1} / {featured.length}</span></p>
-      <button type="button" aria-label="Next featured business" onClick={()=>select(current+1)}><Icon kind="arrow" size={18}/></button>
+      <button type="button" aria-label="Next featured business" disabled={featured.length<2} onClick={()=>select(current+1)}><Icon kind="arrow" size={18}/></button>
     </div>
     <div ref={picker} className={styles.picker} role="group" aria-label="Choose a featured business">
       {featured.map((business,index)=><button key={business.id} type="button" aria-pressed={index===current} onClick={()=>select(index)}>{shortName(business)}</button>)}
