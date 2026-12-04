@@ -1,15 +1,15 @@
 "use client";
 
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import Link from 'next/link';
 import localFont from 'next/font/local';
 import Icon from './site-icon';
 import {assetPath} from './assets';
 import styles from './page.module.css';
+import menuStyles from './site-menu.module.css';
 
 const announcementFont=localFont({src:'./fonts/geist-latin.woff2',weight:'100 900',display:'swap'});
 function ArrowUpRightIcon(){return <Icon kind="external" className="inline-icon"/>;}
-function ArrowDownIcon(){return <Icon kind="arrowDown" className="inline-icon"/>;}
 const allNavigationMenus = [
   {label:'About',groups:[
     {title:'Our purpose',links:[{label:'Mission & vision',description:'Connecting Black women across Africa and the diaspora.',href:'#purpose'}]},
@@ -28,7 +28,7 @@ const allNavigationMenus = [
     {title:'Gather & explore',links:[{label:'Events calendar',description:'Confirmed gatherings will appear here.',href:'#events'},{label:'Photo gallery',description:'Space for approved community photographs.',href:'#gallery'}]}
   ],feature:{image:'bdavis-collaboration-640.webp',title:'A shared perspective.',description:'Discover the stories behind our vision.'}},
   {label:'Get involved',groups:[
-    {title:'Membership interest',links:[{label:'How to get involved',description:'Introduce yourself and start a conversation.',href:'#get-involved'},{label:'Your questions, answered',description:'What the introduction means and what comes next.',href:'#faq'}]},
+    {title:'Membership interest',links:[{label:'How to get involved',description:'Introduce yourself and start a conversation.',href:'/join'},{label:'Your questions, answered',description:'What the introduction means and what comes next.',href:'#faq'}]},
     {title:'Start a conversation',links:[{label:'Membership & partnerships',description:'Find your next step with WisConnect.',href:'#join'},{label:'Contact WisConnect',description:'Bring a question, an idea or a possibility.',href:'/contact'}]}
   ],feature:{image:'bdavis-collaboration-640.webp',title:'Bring what you know.',description:'Your experience, ideas and relationships can help shape what grows.'}}
 ] as const;
@@ -39,7 +39,7 @@ const navigationMenus = [
   ]},
   {...allNavigationMenus[1],groups:[
     {title:'Meet the network',links:[{label:'Meet our members',description:'The women and experience behind WisConnect.',href:'#members'},{label:'Business directory',description:'Meet the enterprises, their people and their locations.',href:'#business-directory'}]},
-    {title:'Enterprise',links:[{label:'Chicago business sectors',description:'Eight sectors at the heart of the Chicago vision.',href:'#businesses'},{label:'Member stories',description:'Experience behind the businesses.',href:'#member-stories'}]}
+    {title:'Enterprise',links:[{label:'Chicago business sectors',description:'Eight sectors at the heart of the Chicago vision.',href:'#businesses'}]}
   ]},
   {...allNavigationMenus[2],groups:[
     {title:'Places & connections',links:[{label:'Our wider connections',description:'The network and its developing relationships.',href:'#impact'}]},
@@ -47,26 +47,6 @@ const navigationMenus = [
   ]},
   allNavigationMenus[4]
 ];
-const mobileNavigationMenus = [
-  {id:'explore',label:'Explore',links:[
-    {label:'Mission & vision',href:'#purpose'},
-    {label:'The cooperative model',href:'#cooperative-model'},
-    {label:'Meet our members',href:'#members'},
-    {label:'Business directory',href:'#business-directory'},
-    {label:'Chicago business sectors',href:'#businesses'},
-    {label:'Member stories',href:'#member-stories'},
-    {label:'Impact & connections',href:'#impact'},
-    {label:'Services & support',href:'#what-we-do'},
-    {label:'Community projects',href:'#community-projects'}
-  ]},
-  {id:'connect',label:'Connect',links:[
-    {label:'How to get involved',href:'#get-involved'},
-    {label:'Membership interest',href:'/join'},
-    {label:'Contact WisConnect',href:'/contact'},
-    {label:'Frequently asked questions',href:'#faq'}
-  ]}
-] as const;
-
 export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange?:(open:boolean)=>void}){
   const resolveHref=(href:string)=>href==='#business-directory'?'/businesses/':href==='#members'?'/members/':href.startsWith('#')&&!home?`/${href}`:href;
   const header=useRef<HTMLElement>(null);
@@ -74,7 +54,7 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
   const languagePicker=useRef<HTMLDetailsElement>(null);
   const [menuOpen,setMenuOpen]=useState(false);
   const [activeNav,setActiveNav]=useState<number|null>(null);
-  const [mobileNavOpen,setMobileNavOpen]=useState<'explore'|'connect'|null>(null);
+
   const navHover=useRef(false);
   const navFocus=useRef<string|null>(null);
   const navCloseTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -87,12 +67,12 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
   }
   function backToNavigation(){
     const index=activeNav;
-    if(index!==null)navFocus.current=`#nav-trigger-${index}`;
+    if(index!==null)navFocus.current=menuOpen?`#drawer-trigger-${index}`:`#nav-trigger-${index}`;
     setActiveNav(null);
   }
   useEffect(()=>{
     if(navFocus.current){document.querySelector<HTMLElement>(navFocus.current)?.focus();navFocus.current=null;}
-    else if(menuOpen&&activeNav!==null)header.current?.querySelector<HTMLButtonElement>(`.${styles.navBack}`)?.focus();
+    else if(menuOpen&&activeNav!==null)header.current?.querySelector<HTMLButtonElement>(`.${menuStyles.back}`)?.focus();
   },[activeNav,menuOpen]);
   useEffect(()=>()=>cancelNavClose(),[]);
   useEffect(()=>{
@@ -155,10 +135,16 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
   },[]);
   useEffect(()=>{
     const desktop=window.matchMedia('(min-width: 960px)');
-    const closeOnResize=()=>{setMenuOpen(false);setActiveNav(null);};
+    const closeOnResize=()=>{
+      setMenuOpen(false);setActiveNav(null);
+      if(menuOpen)requestAnimationFrame(()=>{
+        const button=menuButton.current;
+        (button&&button.getClientRects().length?button:header.current?.querySelector<HTMLAnchorElement>(`.${styles.brand}`))?.focus({preventScroll:true});
+      });
+    };
     const closeOutside=(event:PointerEvent)=>{
       if(!(event.target instanceof Element))return;
-      const insideMenu=desktop.matches
+      const insideMenu=desktop.matches&&!menuOpen
         ? event.target.closest(`.${styles.navTrigger}, .${styles.megaPanel}`)
         : header.current?.contains(event.target);
       if(!insideMenu){cancelNavClose();setMenuOpen(false);setActiveNav(null);}
@@ -169,7 +155,7 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
       desktop.removeEventListener('change',closeOnResize);
       document.removeEventListener('pointerdown',closeOutside);
     };
-  },[]);
+  },[menuOpen]);
   useEffect(()=>{
     if(!menuOpen)return;
     const previous=document.documentElement.style.overflow;
@@ -183,9 +169,38 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
     document.addEventListener('pointerdown',closeLanguageOutside);
     return()=>document.removeEventListener('pointerdown',closeLanguageOutside);
   },[]);
-  const close=()=>{cancelNavClose();setMenuOpen(false);setActiveNav(null);setMobileNavOpen(null);if(languagePicker.current)languagePicker.current.open=false};
+  const close=()=>{cancelNavClose();setMenuOpen(false);setActiveNav(null);if(languagePicker.current)languagePicker.current.open=false};
 
-  useEffect(()=>{onMenuChange?.(menuOpen||mobileNavOpen!==null);},[menuOpen,mobileNavOpen,onMenuChange]);
+  // Keep the home URL clean, including when returning from a section anchor.
+  function goHome(event:{preventDefault:()=>void}){
+    close();
+    if(!home)return;
+    event.preventDefault();
+    window.history.replaceState(null,'',window.location.pathname);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      header.current?.querySelector<HTMLAnchorElement>(`.${styles.brand}`)?.focus({preventScroll:true});
+    }));
+  }
+  function navigateTo(href:string,event:{preventDefault:()=>void}){
+    close();
+    const destination=resolveHref(href);
+    if(!home||!destination.startsWith('#'))return;
+    const target=document.getElementById(destination.slice(1));
+    if(!target)return;
+    event.preventDefault();
+    if(window.location.hash!==destination)window.history.pushState(null,'',destination);
+    // Let the drawer release scroll locking and main's inert state before moving focus.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      target.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      const focusTarget=Array.from(target.querySelectorAll<HTMLElement>('h1,h2,h3,summary')).find(element=>element.getClientRects().length>0&&!element.closest('[inert]')&&getComputedStyle(element).visibility==='visible')??target;
+      if(!focusTarget.hasAttribute('tabindex'))focusTarget.tabIndex=-1;
+      focusTarget.focus({preventScroll:true});
+      if(destination==='#languages')window.dispatchEvent(new HashChangeEvent('hashchange'));
+    }));
+  }
+
+  useEffect(()=>{onMenuChange?.(menuOpen);},[menuOpen,onMenuChange]);
   return <>
     <a className={styles.skipLink} href="#main-content">Skip to content</a>
     {announcementOpen&&<aside className={`${styles.announcement} ${announcementFont.className}`} aria-label="WisConnect announcement">
@@ -195,22 +210,20 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
       </div>
       <button type="button" aria-label="Dismiss announcement" onClick={()=>{setAnnouncementOpen(false);header.current?.querySelector<HTMLAnchorElement>('a')?.focus({preventScroll:true});}}><Icon kind="close" size={16}/></button>
     </aside>}
-    {(activeNav!==null||menuOpen||mobileNavOpen!==null)&&<div className={styles.navBackdrop} aria-hidden="true" onPointerDown={close}/>}
+    {(activeNav!==null||menuOpen)&&<div className={styles.navBackdrop} aria-hidden="true" onPointerDown={close}/>}
     <header ref={header} className={styles.header} data-scrolled={false} data-hidden={false} data-menu-open={menuOpen} data-submenu-open={activeNav!==null}
       onFocusCapture={event=>{event.currentTarget.dataset.hidden='false';}}
       onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))close()}}
       onKeyDown={event=>{
-        if(event.key==='Escape'){if(mobileNavOpen!==null){event.preventDefault();const target=mobileNavOpen;close();document.getElementById(`mobile-nav-${target}`)?.focus();}else if(activeNav!==null){event.preventDefault();cancelNavClose();backToNavigation();}else if(menuOpen){close();menuButton.current?.focus();}}
+        if(event.key==='Escape'){if(activeNav!==null){event.preventDefault();cancelNavClose();backToNavigation();}else if(menuOpen){close();menuButton.current?.focus();}}
         if(event.key==='Tab'&&menuOpen){const items=Array.from(event.currentTarget.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),summary')).filter(el=>el.getClientRects().length>0&&getComputedStyle(el).visibility==='visible');const first=items[0],last=items.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}
       }}>
       <div className={styles.navShell}>
-        <Link className={styles.brand} href={home?"#top":"/"} aria-label="WisConnect home" onClick={close}><img src={assetPath('logo-nav.webp')} alt="WisConnect" width="480" height="160"/></Link>
-        <nav className={styles.mobileQuickNav} aria-label="Mobile navigation">
-          <Link className={`${styles.mobileNavHome} ${home?styles.mobileNavActive:""}`} href={home?"#top":"/"} aria-current={home?"page":undefined} onClick={close}>Home</Link>
-          {mobileNavigationMenus.map(menu=><button id={`mobile-nav-${menu.id}`} key={menu.id} type="button" className={styles.mobileNavTrigger} aria-expanded={mobileNavOpen===menu.id} aria-controls={`mobile-nav-panel-${menu.id}`} onClick={()=>setMobileNavOpen(current=>current===menu.id?null:menu.id)}>{menu.label}<Icon kind="chevronDown"/></button>)}
-        </nav>
-        <button ref={menuButton} className={styles.menuToggle} type="button" onClick={()=>{if(menuOpen)close();else setMenuOpen(true);}} aria-controls="primary-navigation" aria-expanded={menuOpen} aria-label={menuOpen?'Close navigation':'Open navigation'}><Icon kind={menuOpen ? "close" : "menu"}/></button>
-        {activeNav!==null&&<button type="button" className={styles.navBack} onClick={backToNavigation}><ArrowDownIcon/> Back</button>}
+        <Link className={styles.brand} href="/" aria-label="WisConnect home" onNavigate={goHome}><img src={assetPath('logo-nav.webp')} alt="WisConnect" width="480" height="160"/></Link>
+        <button ref={menuButton} className={styles.menuToggle} type="button" onClick={()=>{if(menuOpen)close();else{cancelNavClose();setActiveNav(null);setMenuOpen(true);}}} aria-controls="site-menu" aria-expanded={menuOpen} aria-label={menuOpen?'Close navigation':'Open navigation'}>
+          <span className={menuStyles.icon} aria-hidden="true"><span/><span/><span/><span/></span>
+        </button>
+        {menuOpen&&activeNav!==null&&<button type="button" className={menuStyles.back} onClick={backToNavigation}><Icon kind="arrow"/> <span>Back</span></button>}
         <div id="primary-navigation" className={styles.navPanel} data-open={menuOpen}>
         <nav className={styles.navigation} aria-label="Primary navigation">
           {navigationMenus.map((menu,index)=><div className={styles.navItem} key={menu.label}
@@ -225,7 +238,7 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
               }}>{menu.label}<Icon kind="chevronDown"/></button>
             <div id={`nav-dropdown-${index}`} className={styles.megaPanel} hidden={activeNav!==index} aria-labelledby={`nav-trigger-${index}`}>
               <div className={styles.megaMain}><div className={styles.megaColumns}>
-                {menu.groups.map(group=><div key={group.title}><p>{group.title}</p><ul>{group.links.map(link=><li key={link.label}><Link href={resolveHref(link.href)} onClick={close}><strong>{link.label}</strong><span>{link.description}</span></Link></li>)}</ul></div>)}
+                {menu.groups.map(group=><div key={group.title}><p>{group.title}</p><ul>{group.links.map(link=><li key={link.label}><Link href={resolveHref(link.href)} onNavigate={event=>navigateTo(link.href,event)}><strong>{link.label}</strong><span>{link.description}</span></Link></li>)}</ul></div>)}
               </div></div>
               <aside className={styles.megaFeature}><p>Inside WisConnect</p><img src={assetPath(menu.feature.image)} alt="" width="640" height="360"/><strong>{menu.feature.title}</strong><p>{menu.feature.description}</p></aside>
             </div>
@@ -239,15 +252,25 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
             <p>Language</p>
             <button type="button" lang="en" aria-current="true" onClick={()=>{if(languagePicker.current){languagePicker.current.open=false;languagePicker.current.querySelector('summary')?.focus()}}}>English <span>Selected</span></button>
             <button type="button" lang="fr" disabled>Français <span lang="en">Awaiting translation</span></button>
-            <Link className={styles.contentLink} href={resolveHref("#languages")} onClick={close}>Language availability</Link>
+            <Link className={styles.contentLink} href={resolveHref("#languages")} onNavigate={event=>navigateTo("#languages",event)}>Language availability</Link>
           </div>
         </details>
-        <div className={styles.mobileNavActions}><Link href="/join" onClick={close}>Membership interest <ArrowUpRightIcon/></Link><Link href="/contact" onClick={close}>Contact us</Link></div>
         </div>
-        {mobileNavigationMenus.map(menu=><div key={menu.id} id={`mobile-nav-panel-${menu.id}`} className={styles.mobileQuickPanel} aria-labelledby={`mobile-nav-${menu.id}`} hidden={mobileNavOpen!==menu.id}>
-          <p>{menu.id==='explore'?'Explore WisConnect':'Start a conversation'}</p>
-          <ul>{menu.links.map(link=><li key={link.label}><Link href={resolveHref(link.href)} onClick={close}>{link.label}<ArrowUpRightIcon/></Link></li>)}</ul>
-        </div>)}
+        <div id="site-menu" className={menuStyles.panel} data-open={menuOpen} inert={!menuOpen} aria-label="Site menu">
+          <div className={menuStyles.scrollArea}>
+            <nav className={menuStyles.screen} key={activeNav??'root'} data-level={activeNav===null?'root':'detail'} aria-label={activeNav===null?'Site navigation':`${navigationMenus[activeNav].label} navigation`}>
+              {activeNav===null?<>
+                <Link className={menuStyles.row} href="/" onNavigate={goHome} aria-current={home?'page':undefined}>Home</Link>
+                {navigationMenus.map((menu,index)=><button key={menu.label} id={`drawer-trigger-${index}`} className={menuStyles.row} type="button" style={{'--menu-index':index+1} as CSSProperties} onClick={()=>setActiveNav(index)}>{menu.label}<Icon kind="chevronDown"/></button>)}
+                <Link className={menuStyles.languageLink} href={resolveHref('#languages')} onNavigate={event=>navigateTo('#languages',event)}>Language availability</Link>
+              </>:<>
+                <h2 className={menuStyles.title}>{navigationMenus[activeNav].label}</h2>
+                {navigationMenus[activeNav].groups.flatMap(group=>group.links).map((link,index)=><Link className={menuStyles.row} key={link.href} href={resolveHref(link.href)} style={{'--menu-index':index} as CSSProperties} onNavigate={event=>navigateTo(link.href,event)}>{link.label}</Link>)}
+              </>}
+            </nav>
+          </div>
+          <div className={menuStyles.actions}><Link href="/contact" onNavigate={close}>Contact us</Link><Link href="/join" onNavigate={close}>Membership <ArrowUpRightIcon/></Link></div>
+        </div>
         <Link className={styles.navContact} href="/contact" onClick={close}>Contact</Link>
         <Link className={styles.navJoin} href="/join" onClick={close}>Membership <ArrowUpRightIcon/></Link>
       </div>

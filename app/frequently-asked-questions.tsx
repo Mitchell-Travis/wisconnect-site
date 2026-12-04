@@ -44,17 +44,15 @@ export function FrequentlyAskedQuestions(){
     <div className="shell">
       <div className={styles.answerLayout}>
         <header className={styles.heading} data-motion-heading>
-          <p className={styles.eyebrow}>Frequently asked questions</p>
-          <h2 id="faq-title" data-section-headline>A little more<br/>{' '}<em>clarity.</em></h2>
-          <p data-section-description className={styles.intro}>Membership, shared ownership and how to get started.</p>
-          <Link href="/contact" className={styles.contact}>Ask our team <Arrow/></Link>
+          <h2 id="faq-title" data-motion-headline>Frequently asked questions</h2>
         </header>
         <div ref={answers} className={styles.answers} data-motion-stagger>
-          {questions.map((question,index)=><details key={question.id} id={question.id} name="wisconnect-faq" className={styles.answer}>
-            <summary><span className={styles.questionNumber} aria-hidden="true">0{index+1}</span><span>{question.title}</span><span className={styles.plus} aria-hidden="true"><Icon kind="plus"/><Icon kind="minus"/></span></summary>
+          {questions.map((question,index)=><details key={question.id} id={question.id} name="wisconnect-faq" className={styles.answer} open={index===0}>
+            <summary><span>{question.title}</span><span className={styles.plus} aria-hidden="true"><Icon kind="plus"/></span></summary>
             <div className={styles.answerBody}>{question.answer}</div>
           </details>)}
         </div>
+        <Link href="/contact" className={styles.contact}>Still have a question? Ask our team <Arrow/></Link>
       </div>
     </div>
   </section>;

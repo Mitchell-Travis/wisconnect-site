@@ -76,6 +76,11 @@ export function BusinessDirectory({ref}:{ref?:Ref<BusinessDirectoryHandle>}){
     if(saved.directory){setLocation(saved.directory.location);setCategory(saved.directory.category);setQuery(saved.directory.query);setExpanded(saved.directory.expanded);setFiltersOpen(saved.directory.filtersOpen);}
     const restore=()=>{
       const source=document.getElementById(saved.source)||document.getElementById('business-directory');
+      if(source?.id.startsWith('sector-link-')){
+        source.dispatchEvent(new Event('wisconnect:restore-sector',{bubbles:true}));
+        clearBusinessReturn();
+        return;
+      }
       source?.scrollIntoView({block:'center',behavior:'instant'});
       source?.focus({preventScroll:true});
       clearBusinessReturn();

@@ -1,0 +1,4 @@
+.closing { position: relative; isolation: isolate; background: #f2edff; }
+@media(prefers-reduced-motion:no-preference) {
+  .closing[data-ready=true] > :global(#join) { position: sticky; bottom: min(0px,calc(100svh - var(--closing-next-height) - 76px)); }
+}

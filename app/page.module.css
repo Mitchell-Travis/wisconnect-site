@@ -1759,3 +1759,18 @@
 .page[data-home-edition="editorial"] .impact::before { content: none; }
 .page[data-home-edition="editorial"] .impactVisual { padding-bottom: 0; }
 .page[data-home-edition="editorial"] .involvementTextile { display: none; }
+
+/* Shared Square-inspired drawer, including access after the desktop nav condenses. */
+.page[data-home-system] .header[data-menu-open=true] .brand { visibility: hidden; display: block; }
+.page[data-home-system] .header[data-menu-open=true] .navPanel,
+.page[data-home-system] .header[data-scrolled=true][data-menu-open=true] .navPanel { display: none !important; }
+.page[data-home-system] .header[data-menu-open=true] .navContact,
+.page[data-home-system] .header[data-menu-open=true] .navJoin { visibility: hidden; }
+.page[data-home-system] .menuToggle { color: var(--plum); flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+@media (max-width:959px) {
+  .page[data-home-system] .header .navPanel { display: none !important; }
+}
+@media (min-width:960px) {
+  .page[data-home-system] .header[data-scrolled=true] .menuToggle,
+  .page[data-home-system] .header[data-menu-open=true] .menuToggle { display: grid; place-items: center; order: 5; margin-left: 4px; }
+}

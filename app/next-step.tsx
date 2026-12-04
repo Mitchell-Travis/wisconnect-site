@@ -16,11 +16,11 @@ export function NextStep() {
           <Link className={styles.primary} href="/join">Introduce yourself</Link>
           <Link className={styles.secondary} href="/contact">Explore a partnership</Link>
         </div>
-        <div className={styles.artwork} data-home-reveal aria-hidden="true">
+        <div className={styles.artwork} data-reveal-media aria-hidden="true">
           <img src={assetPath('next-step-gold-ribbon.png')} width="1254" height="1254" alt="" loading="lazy"/>
         </div>
       </div>
-      <div className={styles.connection} data-home-reveal><NewsletterSignup tone="feature"/></div>
+      <div className={styles.connection} data-motion-enter><NewsletterSignup tone="feature"/></div>
     </div>
   </section>;
 }

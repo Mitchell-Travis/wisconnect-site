@@ -1,32 +1,32 @@
-.section { padding-block: var(--section-space-y); color: var(--plum); background: #fff; }
-.answerLayout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.65fr); gap: 4rem; align-items: start; }
-.eyebrow { margin: 0 0 1.25rem; color: var(--purple); font-size: .6875rem; font-weight: 650; letter-spacing: .14em; line-height: 1.6; text-transform: uppercase; }
-.heading h2 { margin: 0; font: 400 clamp(2rem,3.5vw,3.125rem)/1.08 var(--font-display); letter-spacing: -.03em; }
-.heading h2 em { color: var(--purple); }
-.intro { margin: 1.5rem 0 1rem; max-width: 22rem; color: var(--muted); font-size: 1rem; line-height: 1.7; }
-.contact { display: inline-flex; align-items: center; gap: 1rem; min-height: 44px; color: var(--purple); font-size: .9375rem; font-weight: 600; text-underline-offset: 5px; }
+.section { color: var(--plum); background: #fff; }
+.answerLayout { display: grid; gap: 0; }
+.heading { margin-bottom: 58px; }
+.heading h2 { margin: 0; color: var(--plum); font: 400 clamp(30px,2.5vw,40px)/1.2 var(--font-sans); letter-spacing: -.035em; }
+.contact { display: inline-flex; align-items: center; gap: 14px; justify-self: start; min-height: 44px; margin-top: 28px; color: var(--purple); font-size: 14px; text-underline-offset: 5px; }
 .contact:hover { text-decoration: underline; }
 .contact svg { width: 18px; height: 18px; }
-.answers { border-top: 1px solid var(--line); }
-.answer { border-bottom: 1px solid var(--line); scroll-margin-top: 110px; }
-.answer summary { display: flex; align-items: center; gap: 1rem; min-height: 76px; padding: 1.25rem 0; color: var(--plum); font-size: 1rem; font-weight: 550; line-height: 1.5; list-style: none; cursor: pointer; }
+.answers { border-top: 1px solid #9b8ca5; }
+.answer { border-bottom: 1px solid #9b8ca5; scroll-margin-top: 110px; }
+.answer summary { display: flex; align-items: center; gap: 24px; min-height: 96px; padding: 26px 32px; color: var(--plum); font: 400 clamp(20px,1.67vw,26px)/1.5 var(--font-sans); letter-spacing: -.02em; list-style: none; cursor: pointer; }
 .answer summary::-webkit-details-marker { display: none; }
-.questionNumber { flex: 0 0 1.25rem; color: var(--purple); font-size: .75rem; }
-.plus { display: grid; place-items: center; flex: 0 0 28px; height: 28px; margin-left: auto; border-radius: 50%; background: var(--mist); color: var(--purple); }
-.plus svg:last-child { display: none; }
-.answer[open] .plus { background: var(--purple); color: #fff; }
-.answer[open] .plus svg:first-child { display: none; }
-.answer[open] .plus svg:last-child { display: inline-block; }
+.plus { display: grid; place-items: center; flex: 0 0 24px; height: 24px; margin-left: auto; color: var(--plum); }
+.plus svg { width: 24px; height: 24px; }
+.answer[open] .plus { transform: rotate(45deg); }
 .answer summary:active { color: var(--purple); }
-.answerBody { padding: 0 2.75rem 1.5rem 2.25rem; color: var(--muted); font-size: 1rem; line-height: 1.75; }
+.answerBody { max-width: 680px; padding: 0 32px 36px; color: #51465c; font-size: 16px; line-height: 1.9; }
 .answerBody p { margin: 0; }
 .answerBody p + p { margin-top: 1rem; }
 .answerBody a { color: var(--purple); text-decoration: underline; text-underline-offset: 3px; }
 .section :is(a,summary):focus-visible { outline: 3px solid var(--purple); outline-offset: 4px; }
-@media(max-width:760px) { .answerLayout { grid-template-columns: 1fr; gap: 2rem; } .heading h2 br { display: none; } .intro { max-width: 30rem; margin-top: 1rem; } .questionNumber { display: none; } .answerBody { padding-left: 0; padding-right: 0; } }
-
+@media(max-width:760px) {
+  .heading { margin-bottom: 32px; }
+  .heading h2 { font-size: 30px; max-width: 320px; }
+  .answer summary { min-height: 84px; padding: 22px 0; gap: 20px; font-size: 19px; line-height: 1.45; }
+  .answerBody { padding: 0 0 26px; font-size: 15px; line-height: 1.8; }
+  .contact { font-size: 13px; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .plus { transition: background .2s, color .2s; }
-  .answer[open] .answerBody { animation: answerReveal .2s cubic-bezier(0,0,.2,1) both; }
+  .plus { transition: transform .25s cubic-bezier(.22,1,.36,1); }
+  .answer[open] .answerBody { animation: answerReveal .25s cubic-bezier(0,0,.2,1) both; }
 }
 @keyframes answerReveal { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }

@@ -15,7 +15,7 @@ const menus = [
     { label: "Land · Capital · Communities", href: "/#about", description: "The belief behind our work." },
   ] },
   { label: "Our people", links: [
-    { label: "People behind the businesses", href: "/#member-stories", description: "Meet the people in our cooperative." },
+    { label: "Meet our members", href: "/members/", description: "Meet the people in our cooperative." },
     { label: "Business directory", href: "/#business-directory", description: "Explore member-owned enterprises." },
     { label: "Chicago business sectors", href: "/#businesses", description: "Eight sectors. Shared possibilities." },
   ] },
@@ -25,7 +25,7 @@ const menus = [
     { label: "Community projects", href: "/#community-projects", description: "Local roots. Lasting connections." },
   ] },
   { label: "Get involved", links: [
-    { label: "How to get involved", href: "/#get-involved", description: "Bring what you know." },
+    { label: "How to get involved", href: "/join", description: "Bring what you know." },
     { label: "Membership & partnerships", href: "/join", description: "Find your next step with WisConnect." },
     { label: "Your questions, answered", href: "/#faq", description: "What happens next." },
     { label: "Contact WisConnect", href: "/contact", description: "Start a conversation." },

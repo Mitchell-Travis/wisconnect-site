@@ -4,22 +4,20 @@ import { SiteHeader } from './site-header';
 import { SiteFooter } from './site-footer';
 import { FooterSocials } from './footer-socials';
 import Icon from "./site-icon";
-import { ParticipationSteps } from './section-entrance';
 import { useHomepageMotion } from './homepage-motion';
 
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { animate, motion, MotionConfig, useInView } from 'motion/react';
-import { accountAvailable } from './account-api';
+import { motion, MotionConfig, useInView } from 'motion/react';
 import { assetPath } from './assets';
 import styles from './page.module.css';
 import type { BusinessDirectoryHandle } from './business-directory';
-import { businesses, CooperativeOverview, BusinessDirectory, CommunityProjects, MemberStories } from './wisconnect-content';
+import { businesses, CooperativeOverview, BusinessDirectory, CommunityProjects } from './wisconnect-content';
 import { CooperativeIntroduction } from './cooperative-introduction';
 import refresh from './homepage-refresh.module.css';
 import { WhatWisConnectDoes } from './what-wisconnect-does';
-import { NextStep } from './next-step';
-import { FrequentlyAskedQuestions } from './frequently-asked-questions';
+import { HomeClosing } from './home-closing';
+import { BusinessSectors } from './business-sectors-gallery';
 import { VisionaryCard } from './visionary-card';
 import { memberProfiles } from './member-profiles';
 import { MemberProfileContent } from './member-profile-content';
@@ -133,32 +131,6 @@ const backgroundAssets = {
   '--textile-background': `url("${assetPath('royal-purple-gold-textile.webp')}")`
 } as CSSProperties;
 
-function useScrollEdges(ref:RefObject<HTMLElement|null>){
-  const [edges,setEdges]=useState({start:true,end:false});
-  useEffect(()=>{
-    const track=ref.current;
-    if(!track)return;
-    const update=()=>{
-      const start=track.scrollLeft<=2;
-      const end=track.scrollLeft+track.clientWidth>=track.scrollWidth-2;
-      setEdges(previous=>previous.start===start&&previous.end===end?previous:{start,end});
-    };
-    const observer=new ResizeObserver(update);
-    observer.observe(track);
-    track.addEventListener('scroll',update,{passive:true});
-    update();
-    return()=>{observer.disconnect();track.removeEventListener('scroll',update)};
-  },[ref]);
-  return edges;
-}
-
-function browseCards(track:HTMLElement|null,direction:number|'start'|'end'){
-  if(!track?.firstElementChild)return;
-  const step=track.firstElementChild.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap);
-  const left=direction==='start'?0:direction==='end'?track.scrollWidth:track.scrollLeft+direction*step;
-  track.scrollTo({left,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-}
-
 export default function Home(){
   const mainRef=useRef<HTMLElement>(null);
   const businessDirectory=useRef<BusinessDirectoryHandle>(null);
@@ -171,8 +143,6 @@ export default function Home(){
     return()=>media.removeEventListener('change',update);
   },[]);
   useHomepageMotion(mainRef,reducedMotion);
-  const [directIntroductions,setDirectIntroductions]=useState(false);
-  useEffect(()=>setDirectIntroductions(accountAvailable()),[]);
   const [beliefPillar,setBeliefPillar]=useState(0);
   const [mobileBelief,setMobileBelief]=useState('land');
   const beliefStack=useRef<HTMLDivElement>(null);
@@ -259,40 +229,6 @@ export default function Home(){
     window.addEventListener('resize',align);
     return()=>window.removeEventListener('resize',align);
   },[activeStory]);
-  const enterpriseTrack=useRef<HTMLUListElement>(null);
-  const enterpriseEdges=useScrollEdges(enterpriseTrack);
-  const enterpriseMotion=useRef<ReturnType<typeof animate>|null>(null);
-  const enterpriseDestination=useRef(0);
-  const enterpriseDrag=useRef<{x:number;left:number;moved:boolean;lastX:number;lastTime:number;velocity:number}|null>(null);
-  function stopEnterpriseSlide(){
-    enterpriseMotion.current?.stop();
-    enterpriseMotion.current=null;
-    enterpriseTrack.current?.style.removeProperty('scroll-snap-type');
-  }
-  function scrollEnterpriseTo(left:number){
-    const track=enterpriseTrack.current;
-    if(!track)return;
-    stopEnterpriseSlide();
-    const target=Math.max(0,Math.min(track.scrollWidth-track.clientWidth,left));
-    enterpriseDestination.current=target;
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){track.scrollTo({left:target,behavior:'instant'});return;}
-    track.style.scrollSnapType='none';
-    enterpriseMotion.current=animate(track.scrollLeft,target,{duration:.65,ease:[0,0,.2,1],onUpdate:value=>{track.scrollLeft=value;},onComplete:()=>{enterpriseMotion.current=null;track.style.removeProperty('scroll-snap-type');}});
-  }
-  function slideEnterprise(direction:number|'start'|'end'){
-    const track=enterpriseTrack.current;
-    if(!track?.firstElementChild)return;
-    const step=track.firstElementChild.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap);
-    const current=enterpriseMotion.current?enterpriseDestination.current:track.scrollLeft;
-    scrollEnterpriseTo(direction==='start'?0:direction==='end'?track.scrollWidth:(Math.round(current/step)+direction)*step);
-  }
-  useEffect(()=>{
-    const media=window.matchMedia('(prefers-reduced-motion: reduce)');
-    const finish=()=>{if(media.matches&&enterpriseMotion.current){stopEnterpriseSlide();enterpriseTrack.current?.scrollTo({left:enterpriseDestination.current,behavior:'instant'});}};
-    window.addEventListener('resize',stopEnterpriseSlide);
-    media.addEventListener('change',finish);
-    return()=>{stopEnterpriseSlide();window.removeEventListener('resize',stopEnterpriseSlide);media.removeEventListener('change',finish);};
-  },[]);
   const profileDialog=useRef<HTMLDialogElement>(null);
   function closeProfile(){
     const dialog=profileDialog.current;
@@ -418,65 +354,10 @@ export default function Home(){
       </article>)}
     </div></section>
 
-    <section id="businesses" className={`section ${styles.enterprises}`} aria-labelledby="enterprises-title"><div className="shell"><div className="section-heading split-heading"><div><p className="eyebrow">Business sectors · Chicago</p><h2 id="enterprises-title" data-section-headline>Different businesses. Common ground.</h2></div><p>Eight sectors in the Chicago vision, from coffee and shared kitchens to child care and design.</p></div>
-      <div className={styles.enterpriseControls}>
-        <p>Explore {sectors.length} Chicago sectors</p>
-        <button type="button" aria-label="Previous enterprise" aria-controls="enterprise-cards" disabled={enterpriseEdges.start} onClick={()=>slideEnterprise(-1)}><ArrowDownIcon/></button>
-        <button type="button" aria-label="Next enterprise" aria-controls="enterprise-cards" disabled={enterpriseEdges.end} onClick={()=>slideEnterprise(1)}><ArrowDownIcon/></button>
-      </div>
-      <ul id="enterprise-cards" data-motion-stagger ref={enterpriseTrack} className={styles.enterpriseTrack} tabIndex={0} aria-label="Member enterprise sectors, scroll to browse"
-        onWheel={stopEnterpriseSlide}
-        onPointerDown={event=>{
-          stopEnterpriseSlide();
-          enterpriseDrag.current=null;
-          if(event.pointerType==='mouse'&&event.button===0)enterpriseDrag.current={x:event.clientX,left:event.currentTarget.scrollLeft,moved:false,lastX:event.clientX,lastTime:performance.now(),velocity:0};
-        }}
-        onPointerMove={event=>{
-          const drag=enterpriseDrag.current;
-          if(!drag||event.buttons!==1)return;
-          const distance=event.clientX-drag.x;
-          if(!drag.moved&&Math.abs(distance)<6)return;
-          drag.moved=true;
-          event.preventDefault();
-          event.currentTarget.setPointerCapture(event.pointerId);
-          event.currentTarget.dataset.dragging='true';
-          event.currentTarget.style.scrollSnapType='none';
-          const now=performance.now();
-          drag.velocity=(event.clientX-drag.lastX)/Math.max(1,now-drag.lastTime);
-          drag.lastX=event.clientX;drag.lastTime=now;
-          event.currentTarget.scrollLeft=drag.left-distance;
-        }}
-        onPointerUp={event=>{
-          const drag=enterpriseDrag.current;
-          if(!drag?.moved)return;
-          delete event.currentTarget.dataset.dragging;
-          const step=event.currentTarget.firstElementChild!.getBoundingClientRect().width+parseFloat(getComputedStyle(event.currentTarget).columnGap);
-          const momentum=performance.now()-drag.lastTime<100?Math.max(-step,Math.min(step,drag.velocity*180)):0;
-          scrollEnterpriseTo(Math.round((event.currentTarget.scrollLeft-momentum)/step)*step);
-        }}
-        onPointerCancel={event=>{enterpriseDrag.current=null;delete event.currentTarget.dataset.dragging;stopEnterpriseSlide();}}
-        onClickCapture={event=>{if(enterpriseDrag.current?.moved){event.preventDefault();event.stopPropagation();enterpriseDrag.current=null;}}}
-        onDragStart={event=>event.preventDefault()}
-        onKeyDown={event=>{
-          enterpriseDrag.current=null;
-          if(event.target!==event.currentTarget)return;
-          if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();slideEnterprise(event.key==='ArrowLeft'?-1:1)}
-          if(event.key==='Home'||event.key==='End'){event.preventDefault();slideEnterprise(event.key==='Home'?'start':'end')}
-        }}>
-        {sectors.map((sector,index)=>{
-          const business=businesses.find(item=>item.id===sectorBusinessIds[sector]);
-          const CardLink=business?'a':Link;
-          const action=business?`View ${business.id==='bunnyland'?'Bunnyland':business.name}`:'Ask about this sector';
-          return <li id={`enterprise-${index}`} className={styles.enterpriseCard} key={sector}>
-          <CardLink className={styles.enterpriseLink} href={business?`#business-${business.id}`:`/contact?sector=${encodeURIComponent(sector)}`} aria-label={`${sector} — ${action}`}>
-            <div className={styles.enterpriseImage} data-reveal-media>{sectorStories[sector].image && <img src={assetPath(sectorStories[sector].image!)} sizes="(max-width: 620px) 90vw, (max-width: 980px) 45vw, 340px" style={{objectPosition:sectorStories[sector].position}} alt={sectorStories[sector].alt} loading="lazy" decoding="async" draggable={false}/>}<h3>{sector}</h3></div>
-            <p>{sectorStories[sector].description}</p>
-            <span className={styles.enterpriseCta}>{action} <ArrowDownIcon/></span>
-          </CardLink>
-        </li>})}
-      </ul>
-      <p className={styles.contentNote}>Photos feature Momentum Coffee, Bunnyland, Exquisite, ILAVA and BDavis Designs. Other sector photographs are still to come.</p>
-    </div></section>
+    <BusinessSectors items={sectors.map(sector=>{
+      const business=businesses.find(item=>item.id===sectorBusinessIds[sector]);
+      return {sector,...sectorStories[sector],businessId:business?.id,href:business?`/businesses/${business.id}/`:`/contact?sector=${encodeURIComponent(sector)}`,action:business?`View ${business.id==='bunnyland'?'Bunnyland':business.name}`:'Ask about this sector'};
+    })}/>
 
     {showUnfinishedSections && <section id="programs" className={`section ${styles.contentSection}`} aria-labelledby="programs-title"><div className="shell">
       <div className="section-heading split-heading"><div><p className="eyebrow">Programs & activities</p><h2 id="programs-title" data-section-headline>Ways to learn. Reasons to connect.</h2></div><p>Ideas raised for regular engagement with Black women business owners. These activities are proposed; no schedule or registration is confirmed.</p></div>
@@ -539,7 +420,6 @@ export default function Home(){
       </div>
     </section>
 
-    <MemberStories onBusiness={(id,trigger)=>businessDirectory.current?.open(id,trigger)} onMember={image=>{const index=memberProfiles.findIndex(member=>member.image===image);if(index>=0)setSelectedMember(index);}}/>
 
     {showUnfinishedSections && <section id="stories" data-divider="background" className="section stories-section" aria-labelledby="stories-title"><div className="shell">
       <div className={styles.storiesHeader}>
@@ -591,33 +471,7 @@ export default function Home(){
       <div className={styles.contentGrid}>{['Members & their work','Events & programs','Community moments'].map(label=><figure className={styles.galleryPlaceholder} key={label}><div aria-hidden="true">Photo to come</div><figcaption><strong>{label}</strong><span>Awaiting approved photography</span></figcaption></figure>)}</div>
     </div></section>}
 
-    <section id="get-involved" data-divider="background" className={styles.getInvolved} aria-labelledby="get-involved-title"><div className={styles.involvementFrame} data-content-rail>
-      <div className={styles.involvementComposition}>
-        <div className={styles.involvementVisual}>
-          <p className={styles.involvementEyebrow}>How to get involved</p>
-          <div className={styles.involvementHeadline}>
-            <h2 id="get-involved-title" data-section-headline>Start with<br/>what you <em>bring.</em></h2>
-            <p data-section-description>Your business. Your knowledge.<br/>Your place in what comes next.</p>
-          </div>
-        </div>
-        <div className={styles.involvementPanel}>
-          <p className={styles.involvementKicker}>Three steps to a conversation</p>
-          <ParticipationSteps className={styles.introductionSteps}>
-            <li><span className={styles.introductionNumber} aria-hidden="true">01</span><div><h3>Answer five questions.</h3><p>Tell us about you, your work and what you’d like to contribute.</p></div></li>
-            <li><span className={styles.introductionNumber} aria-hidden="true">02</span><div><h3>{directIntroductions ? 'Review & submit.' : 'Review & email.'}</h3><p>{directIntroductions ? 'Review your answers, then submit them. Nothing sends automatically.' : 'Review your answers, then send the draft from your email app.'}</p></div></li>
-            <li><span className={styles.introductionNumber} aria-hidden="true">03</span><div><h3>Talk with the team.</h3><p>Discuss eligibility, fees and what comes next.</p></div></li>
-          </ParticipationSteps>
-          <div className={styles.involvementAction}>
-            <Link className={styles.involvementButton} href="/join">Introduce yourself <ArrowUpRightIcon/></Link>
-            <p>An introduction does not confirm membership. Eligibility, terms and opportunities are still being finalized.</p>
-          </div>
-        </div>
-      </div>
-    </div></section>
-
-    <FrequentlyAskedQuestions/>
-
-    <NextStep/>
+    <HomeClosing/>
 
     {showUnfinishedSections && <section id="contact-info" data-divider="background" className={`section ${styles.contentSection}`} aria-labelledby="contact-info-title"><div className="shell">
       <div className="section-heading split-heading"><div><p className="eyebrow">Contact & connect</p><h2 id="contact-info-title" data-section-headline>Start with a conversation.</h2></div><p>Get in touch about membership, partnerships, business listings or a general question.</p></div>
@@ -629,7 +483,7 @@ export default function Home(){
     {showUnfinishedSections ? <footer className="site-footer"><div className="shell footer-grid">
       <div className="footer-brand"><img className={styles.footerLogo} src={assetPath('wisconnect-logo-approved-320.webp')} alt="WisConnect" width="320" height="218" loading="lazy" decoding="async"/><p>Land · Capital · Communities</p><FooterSocials/></div>
       <div><strong>Explore WisConnect</strong><a href="#purpose">Mission &amp; vision</a><a href="#about">The cooperative model</a><a href="#members">Meet our members</a><a href="#businesses">Chicago business sectors</a><a href="#business-directory">Business directory</a><a href="#impact">Impact &amp; connections</a></div>
-      <div><strong>Get involved</strong><a href="#get-involved">How to get involved</a><Link href="/join">Membership interest</Link><a href="#join">Partnerships &amp; conversation</a><a href="#faq">Your questions, answered</a><a href="#programs">Programs &amp; activities</a><a href="#resources">Resources</a><a href="#community-work">Community work</a></div>
+      <div><strong>Get involved</strong><Link href="/join">How to get involved</Link><Link href="/join">Membership interest</Link><a href="#join">Partnerships &amp; conversation</a><a href="#faq">Your questions, answered</a><a href="#programs">Programs &amp; activities</a><a href="#resources">Resources</a><a href="#community-work">Community work</a></div>
       <div><strong>Keep in touch</strong><Link href="/contact">Contact WisConnect</Link><a href="mailto:hello@wisconnect.co">hello@wisconnect.co</a><Link href="/login">Member sign in</Link><a href="#languages">Language availability</a><a href="#stories">Stories</a><a href="#news">News</a><a href="#events">Events</a><a href="#gallery">Gallery</a><a href="#contact-info">Contact &amp; social channels</a></div>
     </div><div className="shell footer-bottom"><span>© 2026 WisConnect</span><Link href="/terms">Terms &amp; Conditions</Link></div></footer> : <SiteFooter home/>}
   </main></div></MotionConfig>

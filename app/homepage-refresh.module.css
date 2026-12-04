@@ -38,17 +38,26 @@
     #edf7ff;
 }
 /* One invitation canvas, including signup, that continues into the footer. */
-.home[data-home-system][data-home-edition] main > :global(#join) {
+.home[data-home-system][data-home-edition] main :global(#join) {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
   background:
     linear-gradient(180deg, transparent 65%, #f2edff 100%),
     radial-gradient(ellipse at 8% 30%, rgb(247 229 177 / 34%), transparent 55%),
     radial-gradient(ellipse at 85% 55%, rgb(199 197 255 / 40%), transparent 60%),
-    linear-gradient(180deg, #fff, #f2edff);
+    linear-gradient(180deg, #f2edff, #f2edff);
+}
+.home[data-home-system][data-home-edition] :global([data-home-closing] > #faq) { position: relative; z-index: 2; width: 100%; margin: 0; padding: 88px 0 96px; border: 0; border-radius: 0 0 90px 90px; background: #fff; }
+@media(max-width:760px) {
+  .home[data-home-system][data-home-edition] :global([data-home-closing] > #faq) { padding: 60px 0 64px; border-radius: 0 0 40px 40px; }
 }
 .home[data-home-system][data-home-edition] main > :global(#purpose) { padding-block: 100px 36px; }
 .home[data-home-system][data-home-edition] main > :global(#what-we-do) { padding-block: 72px 64px; }
 .home[data-home-system][data-home-edition] main > :global(:is(#business-directory,#members,#impact,#faq)) { padding-block: 64px; }
 .home[data-home-system][data-home-edition] main > :global(#get-involved) { padding-block: 48px; }
+.home[data-home-system][data-home-edition] main > :global(#businesses[data-sector-gallery]) { padding: 0; background: #fff; }
 /* Square's industry section: full-width black canvas, inset square photo panels. */
 .home[data-home-system][data-home-edition] main > :global(#community-projects) { padding-block: 72px 80px; }
 .home[data-home-system][data-home-edition] :global(#community-projects > .shell) {
@@ -66,6 +75,7 @@
   color: #fff;
 }
 .home[data-home-system][data-home-edition] main > :global(.site-footer) { width: 100%; max-width: none; margin: 0; border: 0; border-radius: 0; padding-top: 56px; background: #f2edff; color: var(--plum); }
+.home[data-home-system][data-home-edition] main > :global(.site-footer[data-home-footer=false]) { background: #fff; }
 .home[data-home-system][data-home-edition] :global(.footer-brand p),
 .home[data-home-system][data-home-edition] :global(.footer-grid > div:not(:first-child) a),
 .home[data-home-system][data-home-edition] :global(.footer-bottom),

@@ -34,18 +34,21 @@
 .fallbackImage { object-position: var(--scene-position, center); }
 .wingCollage { position: absolute; left: 50%; top: calc((100% - var(--wing-size) * .7) * .5); transform: translateX(-50%); width: var(--wing-size); aspect-ratio: 10 / 7; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); opacity: var(--collage-opacity); }
 .staticMark { position: relative; }
-.wingCollage,.staticMark { isolation: isolate; background: repeating-linear-gradient(125deg,transparent 0 22px,rgb(255 248 217 / 25%) 22px 23px),linear-gradient(135deg,#dfbd70,#b98832 55%,#edce88); }
-/* Tilted photographic prints overlap on a gold paper backing inside the W. */
-.wingTile { position: absolute; overflow: hidden; width: 17%; height: 34%; top: 10%; left: 5%; padding: clamp(2px,.4vw,6px); background: #fffaf0; box-shadow: 0 7px 18px rgb(41 24 51 / 24%); transform: rotate(-6deg); }
+/* Edge-to-edge portrait mosaic: adjoining tiles cover the entire W mask. */
+.wingCollage,.staticMark { isolation: isolate; }
+.wingTile { position: absolute; overflow: hidden; width: 24.1%; height: 35.1%; top: 8%; left: 4%; }
 .wingTile img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.wingTile:nth-child(2) { width: 16%; height: 31%; left: 19%; top: 14%; transform: rotate(7deg); }
-.wingTile:nth-child(3) { width: 16%; height: 31%; left: 65%; top: 14%; transform: rotate(-7deg); }
-.wingTile:nth-child(4) { left: 78%; transform: rotate(6deg); }
-.wingTile:nth-child(5) { width: 21%; height: 31%; left: 39.5%; top: 29%; transform: rotate(-3deg); }
-.wingTile:nth-child(6) { width: 25%; height: 31%; left: 11%; top: 42%; transform: rotate(6deg); }
-.wingTile:nth-child(7) { width: 25%; height: 31%; left: 64%; top: 42%; transform: rotate(-6deg); }
-.wingTile:nth-child(8) { width: 23%; height: 31%; left: 20%; top: 65%; transform: rotate(-8deg); }
-.wingTile:nth-child(9) { width: 23%; height: 31%; left: 57%; top: 65%; transform: rotate(8deg); }
+.wingTile:nth-child(2) { width: 17.1%; height: 29.1%; left: 21%; top: 14%; }
+.wingTile:nth-child(3) { width: 14.1%; height: 29.1%; left: 65%; top: 14%; z-index: 1; }
+.wingTile:nth-child(4) { left: 72%; }
+.wingTile:nth-child(5) { width: 24.1%; height: 40.1%; left: 38%; top: 25%; }
+.wingTile:nth-child(6) { width: 15.1%; height: 22.1%; left: 10%; top: 43%; }
+.wingTile:nth-child(7) { width: 29%; height: 22.1%; left: 62%; top: 43%; }
+.wingTile:nth-child(8) { width: 35.1%; height: 30%; left: 15%; top: 65%; }
+.wingTile:nth-child(9) { width: 35%; height: 30%; left: 50%; top: 65%; }
+.wingTile:nth-child(7) img { object-position: center top; }
+.wingTile:nth-child(10) { width: 13.1%; height: 22.1%; left: 25%; top: 43%; }
+.wingTile:nth-child(10) img { object-position: center 15%; transform: scale(1.35); transform-origin: center 15%; }
 .journey[data-expanded=true] .wingCollage { display: none; }
 .journey[data-motion=on] .veil { display: block; position: absolute; inset: 0; background: linear-gradient(90deg,rgba(25,12,37,.88),rgba(25,12,37,.35) 78%),linear-gradient(0deg,rgba(25,12,37,.72),transparent 28%); opacity: var(--veil-opacity); }
 .journey[data-motion=on] .opening { position: absolute; inset: 0; padding-top: max(86px,10svh); pointer-events: none; opacity: var(--opening-opacity); }

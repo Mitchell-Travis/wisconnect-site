@@ -3,11 +3,12 @@ export const sectors = ['Coffee shops','Day care','Shared kitchens','Food & Beve
 export type Sector = (typeof sectors)[number];
 
 // Only confirmed matches from the supplied Chicago business descriptions.
-// Catering, apparel production and a Liberia juice business do not establish
-// a Chicago restaurant, clothing store, screen printer or juice bar listing.
+// Catering belongs to Food & Beverages; this does not imply a restaurant.
+// Apparel production and a Liberia juice business do not establish
+// a Chicago clothing store, screen printer or juice bar listing.
 export const sectorBusinessIds: Partial<Record<Sector, string>> = {
   'Coffee shops': 'momentum',
   'Day care': 'bunnyland',
   'Shared kitchens': 'exquisite-kitchen',
-  'Food & Beverages': 'momentum',
+  'Food & Beverages': 'exquisite-catering',
 };

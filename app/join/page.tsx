@@ -141,8 +141,16 @@ export default function JoinPage(){
             {invalidFields.length>0&&<div ref={summary} className={styles.errorSummary} role="alert" tabIndex={-1}><strong>Check these details.</strong><ul>{invalidFields.map(key=><li key={key}><a href={'#'+(key==='name'?'full-name':key)} onClick={event=>{event.preventDefault();document.getElementById(key==='name'?'full-name':key)?.focus();}}>{fieldLabels[key]}: {errors[key]}</a></li>)}</ul></div>}
             {step===0&&<>
               <button className={`${styles.primaryAction} ${styles.startAction}`} type="submit">Introduce yourself<ArrowIcon/></button>
-              <p className={styles.deliveryNote}>{direct ? 'Five questions. Review your answers, then submit your introduction. No account needed.' : 'Five questions. Review your answers, then send by email. No account needed.'}</p>
-              <details className={styles.membershipDetails}><summary>What happens next?</summary><p>Your introduction starts a conversation with WisConnect. Membership is subject to eligibility, review and the cooperative’s onboarding process.</p></details>
+              <p className={styles.deliveryNote}>No account needed to introduce yourself.</p>
+              <section className={styles.introductionGuide} aria-labelledby="introduction-guide-title">
+                <h2 id="introduction-guide-title">Three steps to a conversation</h2>
+                <ol>
+                  <li><span aria-hidden="true">01</span><div><h3>Answer five questions.</h3><p>Tell us about you, your work and what you’d like to contribute.</p></div></li>
+                  <li><span aria-hidden="true">02</span><div><h3>{direct?'Review & submit.':'Review & email.'}</h3><p>{direct?'Review your answers, then submit them. Nothing sends automatically.':'Review your answers, then send the draft from your email app.'}</p></div></li>
+                  <li><span aria-hidden="true">03</span><div><h3>Talk with the team.</h3><p>Discuss eligibility, fees and what comes next.</p></div></li>
+                </ol>
+                <p className={styles.guideNote}>An introduction does not confirm membership. Eligibility, terms and opportunities are still being finalized.</p>
+              </section>
             </>}
 
             {step===1&&<div className={styles.fields}>

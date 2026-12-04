@@ -20,6 +20,7 @@ const wingImages=[
   {src:'tiffany-studio-800.webp',width:800,height:800},
   {src:'kailyn-studio-800.webp',width:800,height:800},
   {src:'sikola-studio-800.webp',width:800,height:800},
+  {src:'rahel-studio-800.webp',width:800,height:1120},
 ];
 function WingPortraits(){
   return wingImages.map(image=><div className={styles.wingTile} key={image.src}><img src={assetPath(image.src)} srcSet={`${assetPath(image.src.replace('-800','-320'))} 320w, ${assetPath(image.src.replace('-800','-480'))} 480w, ${assetPath(image.src)} 800w`} sizes="25vw" width={image.width} height={image.height} alt="" loading="lazy"/></div>);

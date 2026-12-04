@@ -16,14 +16,31 @@ export function useHomepageMotion(ref: RefObject<HTMLElement | null>, reduced: b
     if (!root || reduced !== false) return;
     const entrances = new Map<HTMLElement, gsap.core.Animation>();
     const excluded = '#top, dialog, [hidden], [data-scene-copy], #about, #member-stories';
+    const closingCover = (element: HTMLElement) => element.closest('#join')?.closest('[data-home-closing]')?.querySelector<HTMLElement>('#faq');
     const upcoming = (element: HTMLElement) => !element.closest(excluded)
       && element.getClientRects().length > 0
-      && element.getBoundingClientRect().top > window.innerHeight * .9;
+      && (element.getBoundingClientRect().top > window.innerHeight * .9
+        || (closingCover(element)?.getBoundingClientRect().bottom ?? -Infinity) > element.getBoundingClientRect().top);
     const select = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector)).filter(upcoming);
     // Clamp to the available scroll range so even the last footer row appears.
-    const trigger = (element: HTMLElement) => ({ trigger: element, start: 'clamp(top 90%)', once: true });
+    const trigger = (element: HTMLElement) => {
+      const cover = closingCover(element);
+      const invitation = element.closest<HTMLElement>('#join');
+      if (!cover || !invitation) return { trigger: element, start: 'clamp(top 90%)', once: true };
+      return { trigger: cover, once: true, start: () => {
+        // The invitation sits behind the FAQ. Viewport intersection alone starts
+        // its entrances while they are covered, so wait for the FAQ edge too.
+        let offset = 0;
+        for (let node: HTMLElement | null = element; node && node !== invitation; node = node.offsetParent as HTMLElement | null) offset += node.offsetTop;
+        const pinnedTop = window.innerHeight - invitation.offsetHeight - (parseFloat(getComputedStyle(invitation).bottom) || 0);
+        const coverBottom = cover.getBoundingClientRect().bottom + window.scrollY;
+        const uncovered = coverBottom - (pinnedTop + offset + Math.min(element.offsetHeight * .2, 32));
+        const inView = coverBottom + offset - window.innerHeight * .9;
+        return `clamp(${Math.max(uncovered, inView)})`;
+      } };
+    };
 
-    for (const heading of select('h2[data-section-headline]')) {
+    for (const heading of select('h2[data-section-headline], h2[data-motion-headline]')) {
       const readable = heading.innerText.replace(/\s+/g, ' ').trim();
       const split = SplitText.create(heading, { type: 'words', mask: 'words', aria: 'auto' });
       heading.setAttribute('aria-label', readable);

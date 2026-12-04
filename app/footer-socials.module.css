@@ -1,4 +1,6 @@
 .icons { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin: 22px 0 0; padding: 0; }
 .icons li { margin: 0; padding: 0; }
-.icons span { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgb(86 53 120 / 22%); border-radius: 50%; color: var(--purple); }
+.icons span, .icons a { display: grid; place-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid rgb(86 53 120 / 22%); border-radius: 50%; color: var(--purple); }
+.icons a:hover { background: rgb(86 53 120 / 9%); border-color: var(--purple); }
+.icons a:focus-visible { outline: 2px solid var(--purple); outline-offset: 4px; }
 .icons svg { width: 20px; height: 20px; }

@@ -24,7 +24,13 @@ export function BusinessBackLink({id,className}:{id:string;className?:string}){
     if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     try{
       const saved=JSON.parse(sessionStorage.getItem(returnKey)??'null');
-      if(saved?.id===id&&Date.now()-saved.at<3600000&&history.length>1){event.preventDefault();router.back();}
+      if(saved?.id===id&&Date.now()-saved.at<3600000&&history.length>1){
+        event.preventDefault();
+        // Let the sector gallery restore its own vertical and horizontal position;
+        // browser history scroll restoration can race its responsive sticky layout.
+        if(saved.source?.startsWith('sector-link-')&&saved.url?.startsWith('/')&&!saved.url.startsWith('//'))router.push(saved.url,{scroll:false});
+        else router.back();
+      }
     }catch{}
   }}><Icon kind="arrowLeft" size={17}/> Back to businesses</Link>;
 }
