@@ -26,7 +26,7 @@ Project: [honest-communication](https://railway.com/project/e093ac8d-c0d6-4bc4-8
 - New API service `api`: `abdb1e6a-6a15-4353-8309-922cc0eb5919`, staged only.
 - No separate staging environment exists yet. The separate WISCONNECT workspace is empty. The other project, `motivated-perception`, has unrelated pending work; leave it intact.
 
-Production patch `6e2eabf0-3711-4ba3-af1e-3a88fa870259` holds the website/API preparation. **It has not been applied.** It lacks a verified email sender/key and a published API source revision. Do not accept it as a complete deployment yet.
+Production patch `6e2eabf0-3711-4ba3-af1e-3a88fa870259` holds the website/API preparation. **It has not been applied.** Both services have a pinned source revision from [draft PR #2](https://github.com/Mitchell-Travis/wisconnect-site/pull/2) staged; update both pins together after any code revision. Verified email sender/key and the launch checks below are still missing. Do not accept it as a complete deployment yet.
 
 ## Implemented locally
 
@@ -65,7 +65,7 @@ A random gateway secret is staged on the API; the website references it through 
 - Gateway checks passed for client-IP/secret isolation, body limits, routing, cookies, invalid hosts/origins and blocked redirects.
 - The built Next server, private gateway, FastAPI and disposable database passed an end-to-end login/session/form/logout check using simulated Railway edge headers. This was local HTTP testing, not a live TLS or mailbox-delivery check.
 - Hosted build with `https://wisconnect.coop`, TypeScript and the existing GitHub Pages export passed. CI now includes the hosted checks and uses PostgreSQL 18 to match Railway; the hosted CI/container run remains to be verified.
-- Docker is not installed locally, so the API image must be built and checked in the hosting/CI environment.
+- Docker is not installed locally; the backend CI job now builds the API image after its regression checks. Live networking/runtime verification remains separate.
 
 The existing local database references `0014_application_acknowledgments`, absent from this checkout (whose head is `0013_official_business_websites`). Local startup's migration command refused to continue; no revision was reset or stamped. A private backup was saved at `.local/backups/20261204T222352113045Z.dump`. Tests used their own schemas. Resolve the missing migration source before using that local database as a deployment/import source; do not copy local records to Railway as a workaround.
 

@@ -87,3 +87,5 @@ jobs:
         run: .venv/bin/python -m alembic -c backend/alembic.ini upgrade head
       - name: Check security and admin workflows
         run: .venv/bin/python -m backend.check_all
+      - name: Build hosted API container
+        run: docker build --file backend/Dockerfile --tag wisconnect-api:check .
