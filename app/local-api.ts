@@ -3,11 +3,11 @@ const mobileOrigin = process.env.NEXT_PUBLIC_LAN_ORIGIN || '';
 const hostedOrigin = process.env.NEXT_PUBLIC_APP_ORIGIN || '';
 
 export function hostedApiAvailable() {
-  return typeof window !== 'undefined' && Boolean(hostedOrigin) && window.location.origin === hostedOrigin;
+  return process.env.NEXT_PUBLIC_ONLINE_SERVICES !== 'disabled' && typeof window !== 'undefined' && Boolean(hostedOrigin) && window.location.origin === hostedOrigin;
 }
 
 export function localApiAvailable() {
-  return typeof window !== 'undefined' && !process.env.NEXT_PUBLIC_BASE_PATH &&
+  return process.env.NEXT_PUBLIC_ONLINE_SERVICES !== 'disabled' && typeof window !== 'undefined' && !process.env.NEXT_PUBLIC_BASE_PATH &&
     (hostedApiAvailable() || window.location.origin === 'http://localhost:3000' || Boolean(mobileOrigin && window.location.origin === mobileOrigin));
 }
 

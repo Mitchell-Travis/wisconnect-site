@@ -7,6 +7,10 @@ const PRIVATE_HEADERS = {
 };
 
 export function gatewayConfig(env = process.env) {
+  if (env.WISCONNECT_ONLINE_SERVICES && !['enabled', 'disabled'].includes(env.WISCONNECT_ONLINE_SERVICES)) {
+    throw Error('WISCONNECT_ONLINE_SERVICES must be enabled or disabled.');
+  }
+  if (env.WISCONNECT_ONLINE_SERVICES === 'disabled') return null;
   const origin = env.NEXT_PUBLIC_APP_ORIGIN;
   if (!origin) return null; // Public-site-only build; API paths remain unavailable.
   const publicUrl = new URL(origin);

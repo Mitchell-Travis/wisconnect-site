@@ -1,11 +1,9 @@
 import Link from 'next/link';
 import EntryHeader from '../entry-header';
 import styles from './page.module.css';
+import { publicMetadata } from '../seo';
 
-export const metadata = {
-  title: 'Terms & Conditions | WisConnect',
-  description: 'Current terms and form-handling information for WisConnect website visitors.'
-};
+export const metadata = publicMetadata('/terms/', 'Terms & Conditions | WisConnect', 'Current terms and form-handling information for WisConnect website visitors.');
 
 export default function TermsPage(){
   return <main className={styles.page}>

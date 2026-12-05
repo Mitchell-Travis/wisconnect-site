@@ -22,12 +22,15 @@ const config = gatewayConfig({ NEXT_PUBLIC_APP_ORIGIN: origin,
   WISCONNECT_API_URL: `http://127.0.0.1:${upstream.address().port}`,
   WISCONNECT_GATEWAY_SECRET: 'synthetic-test-secret-not-for-deployment' });
 const gateway = createServer(createGateway(config, (_req, res) => {res.writeHead(200); res.end('page');}));
+const publicOnly = createServer(createGateway(gatewayConfig({ NEXT_PUBLIC_APP_ORIGIN: origin, WISCONNECT_ONLINE_SERVICES: 'disabled' }), (_req, res) => {res.writeHead(200); res.end('page');}));
 gateway.listen(0, '127.0.0.1');
 await once(gateway, 'listening');
+publicOnly.listen(0, '127.0.0.1');
+await once(publicOnly, 'listening');
 
-function send(path, {method = 'GET', body = '', headers = {}} = {}) {
+function send(path, {method = 'GET', body = '', headers = {}, port = gateway.address().port} = {}) {
   return new Promise((resolve, reject) => {
-    const req = request({host:'127.0.0.1',port:gateway.address().port,path,method,
+    const req = request({host:'127.0.0.1',port,path,method,
       headers:{host:'staging.example.test','x-real-ip':'203.0.113.7',origin,
         'x-wisconnect-request':'1', 'content-type':'application/json', ...headers}}, res => {
       let data=''; res.on('data', c => data+=c); res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,body:data}));
@@ -36,6 +39,12 @@ function send(path, {method = 'GET', body = '', headers = {}} = {}) {
   });
 }
 try {
+  const before = received.length;
+  for (const path of ['/auth/login', '/_api/contact', '/_api/introductions', '/_api/newsletter/subscribe']) {
+    assert.equal((await send(path, {method: 'POST', body: '{}', port: publicOnly.address().port})).status, 503);
+  }
+  assert.equal((await send('/', {port: publicOnly.address().port})).status, 200);
+  assert.equal(received.length, before, 'Public-only mode must never contact the private API.');
   assert.throws(()=>gatewayConfig({...process.env, NEXT_PUBLIC_APP_ORIGIN:'http://unsafe.test'}));
   let result=await send('/auth/login/',{method:'POST',body:'{}',headers:{
     'x-wisconnect-gateway':'forged','x-wisconnect-client-ip':'198.51.100.9',
@@ -62,6 +71,6 @@ try {
   assert.equal((await send('/healthz')).status,200);
   console.log('PASS: gateway origin/host/IP boundaries, secret isolation, body bounds, cookies, routing and redirects.');
 } finally {
-  gateway.closeAllConnections(); upstream.closeAllConnections();
-  await Promise.all([new Promise(r=>gateway.close(r)),new Promise(r=>upstream.close(r))]);
+  gateway.closeAllConnections(); upstream.closeAllConnections(); publicOnly.closeAllConnections();
+  await Promise.all([new Promise(r=>gateway.close(r)),new Promise(r=>upstream.close(r)),new Promise(r=>publicOnly.close(r))]);
 }
