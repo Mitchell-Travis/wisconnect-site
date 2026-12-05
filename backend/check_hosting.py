@@ -70,8 +70,8 @@ def main():
             db.commit()
         with socket.socket() as sock:
             sock.bind(('127.0.0.1',0)); port=sock.getsockname()[1]
-        server=subprocess.Popen([sys.executable,'-m','uvicorn','backend.app.main:app',
-            '--host','127.0.0.1','--port',str(port),'--no-proxy-headers','--no-access-log'],
+        env['PORT'] = str(port)
+        server=subprocess.Popen([sys.executable,'-m','backend.serve'],
             env=env,stdout=log,stderr=log)
 
         def request(path,body=None,headers=None,method=None):
@@ -92,6 +92,13 @@ def main():
                 if request('/health')[0]==200: break
             except URLError: time.sleep(.1)
         else: raise AssertionError('Hosted test API did not start.')
+        from http.client import HTTPConnection
+        ipv6 = HTTPConnection('::1', port, timeout=10)
+        try:
+            ipv6.request('GET', '/health', headers={'Host': 'healthcheck.railway.app'})
+            assert ipv6.getresponse().status == 200
+        finally:
+            ipv6.close()
         assert request('/docs')[0]==404
         assert request('/auth/me',headers={'X-Wisconnect-Gateway':''})[0]==403
         assert request('/auth/me',headers={'X-Wisconnect-Gateway':'forged','X-Forwarded-For':'127.0.0.1'})[0]==403

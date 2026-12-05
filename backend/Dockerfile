@@ -6,4 +6,4 @@ RUN pip install --no-cache-dir --require-hashes -r backend/requirements.lock
 COPY backend /app/backend
 RUN useradd --system --uid 10001 appuser
 USER appuser
-CMD ["sh", "-c", "exec uvicorn backend.app.main:app --host :: --port ${PORT:-8000} --no-proxy-headers --no-access-log"]
+CMD ["python", "-m", "backend.serve"]
