@@ -15,8 +15,8 @@ export function WhatWisConnectDoes() {
     <div className={styles.inner} data-content-rail>
       <header className={styles.heading} data-home-reveal>
         <div><p className={styles.eyebrow}>What we make possible</p>
-        <h2 id="what-we-do-title" data-section-headline>More possibility.<br/><em>Less going it alone.</em></h2></div>
-        <div className={styles.intro}><p data-section-description>Practical support for the business you’re building. A shared vision for what comes next.</p><Link className={styles.cta} href="/contact">Let’s talk</Link></div>
+        <h2 id="what-we-do-title" data-section-headline>More possibility.<br/><em>Less doing it alone.</em></h2></div>
+        <div className={styles.intro}><p data-section-description>Practical support for the business you’re building and the community-owned you’re sustaining. A shared vision for what comes next.</p><Link className={styles.cta} href="/contact">Let’s talk</Link></div>
       </header>
       <div className={styles.solutions}>
         <div className={styles.visual} aria-hidden="true">
@@ -30,8 +30,8 @@ export function WhatWisConnectDoes() {
             <div id={`support-detail-${index}`} className={styles.detail} role="region" aria-labelledby={`support-trigger-${index}`} aria-hidden={active!==index} inert={active!==index}>
               <div className={styles.detailClip}><div className={styles.detailBody}>
               <p className={styles.description}>{area.description}</p>
-              <ul>{area.points.map(point=><li key={point}>{point}</li>)}</ul>
-              <Link className={styles.detailLink} href={`/contact/?support=${area.id}`}>Ask about {area.name.toLowerCase()} <Icon kind="arrow" size={18}/></Link>
+              {area.points.length>0&&<ul>{area.points.map(point=><li key={point}>{point}</li>)}</ul>}
+              <Link className={styles.detailLink} href={area.href}>{area.action} <Icon kind="arrow" size={18}/></Link>
               <img className={styles.mobileImage} src={assetPath(photos[index])} alt="" width="640" height="640" loading="lazy"/>
               </div></div>
             </div>

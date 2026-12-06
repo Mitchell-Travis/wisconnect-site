@@ -43,7 +43,7 @@ const navigationMenus = [
   ]},
   {...allNavigationMenus[2],groups:[
     {title:'Places & connections',links:[{label:'Our wider connections',description:'The network and its developing relationships.',href:'#impact'}]},
-    {title:'The work',links:[{label:'Services & support',description:'Professional expertise, commercial space and trade.',href:'#what-we-do'},{label:'Community projects',description:'The Wisdom Connection Initiative and Liberia focus.',href:'#community-projects'}]}
+    {title:'The work',links:[{label:'Marketplace',description:'Explore Member-Subscriber access.',href:'/marketplace/'},{label:'Services & support',description:'Professional expertise, commercial space and trade.',href:'#what-we-do'},{label:'Community projects',description:'The Wisdom Connection Initiative and Liberia focus.',href:'#community-projects'}]}
   ]},
   allNavigationMenus[4]
 ];

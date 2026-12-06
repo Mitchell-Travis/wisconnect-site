@@ -1,0 +1,11 @@
+.main { width: min(1200px,calc(100% - 96px)); margin: 0 auto; padding: 80px 0 96px; color: var(--plum); }
+.eyebrow { margin: 0 0 24px; font-size: 14px; color: var(--purple); }
+.main h1 { max-width: 860px; margin: 0 0 28px; font: 400 clamp(40px,5vw,68px)/1.08 var(--font-display); letter-spacing: -.035em; }
+.lede { max-width: 720px; font-size: 20px; line-height: 1.6; color: var(--muted); }
+.access { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; padding: 48px 0; margin-top: 48px; border-block: 1px solid var(--line); scroll-margin-top: 110px; }
+.main h2 { margin: 0 0 20px; font: 400 clamp(26px,2.7vw,36px)/1.15 var(--font-display); }
+.access p,.next p { margin: 0; max-width: 640px; color: var(--muted); font-size: 17px; line-height: 1.7; }
+.next { margin-top: 48px; }
+.next a { display: inline-flex; align-items: center; min-height: 48px; margin-top: 24px; padding: 12px 24px; border-radius: 999px; background: var(--purple); color: #fff; font-size: 16px; }
+.next a:focus-visible { outline: 3px solid var(--purple); outline-offset: 5px; }
+@media(max-width:760px) { .main { width: calc(100% - 40px); padding-block: 48px 64px; } .access { grid-template-columns: 1fr; gap: 32px; margin-top: 32px; padding-block: 32px; } .next a { border-radius: 24px; } }

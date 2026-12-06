@@ -4,7 +4,7 @@ import { PublicSiteShell } from '../public-site-shell';
 import { publicMetadata } from '../seo';
 import styles from './page.module.css';
 
-export const metadata = publicMetadata('/about/', 'About WisConnect | Our Mission & Vision', 'Meet WisConnect, a holding cooperative connecting Black women entrepreneurs across Africa and the diaspora through shared knowledge, relationships and a vision for community ownership.');
+export const metadata = publicMetadata('/about/', 'About WisConnect | Our Mission & Vision', 'Meet WisConnect, a holding cooperative connecting Black women entrepreneurs across Africa and the diaspora through shared knowledge, collective resources, business and working relationships and a vision for community ownership.');
 
 export default function AboutPage() {
   return <PublicSiteShell>

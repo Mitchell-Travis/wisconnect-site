@@ -9,8 +9,8 @@ export function CooperativeIntroduction({ full = false }: { full?: boolean }) {
       <div className={styles.copy} data-home-reveal>
         <p className={styles.eyebrow}>Independent businesses. Collective ambition.</p>
         <Heading id="purpose-title" data-section-headline>Your strengths.<br/>Our shared <em>future.</em></Heading>
-        <p className={styles.lede} data-section-description>{full ? 'WisConnect brings Black women entrepreneurs and visionaries together across Africa and the diaspora.' : 'We connect Black women-led businesses through shared knowledge, relationships and a vision for community ownership.'}</p>
-        {full && <p className={styles.description}>A holding cooperative built around shared knowledge, business relationships and a long-term vision for community-owned assets.</p>}
+        <p className={styles.lede} data-section-description>{full ? 'WisConnect brings Black women entrepreneurs and visionaries together across Africa and the diaspora.' : 'We connect Black women-led businesses through shared knowledge, collective resources, business and working relationships and a vision for community ownership.'}</p>
+        {full && <p className={styles.description}>A holding cooperative built around shared knowledge, collective resources, business and working relationships and a long-term vision for community-owned assets.</p>}
         {!full && <Link className={styles.link} href="/about/">Get to know the cooperative</Link>}
       </div>
       <figure className={styles.image} data-reveal-media>
