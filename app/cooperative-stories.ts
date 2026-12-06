@@ -94,8 +94,7 @@ export const cooperativeStories:CooperativeStory[]=[
   },
 ];
 
-// Keep the four Square-style project cards intact. Featured stories share the
-// same reader and static routes, without needing to join that card stack.
+// All homepage stories share the RECO feature, reader and dedicated routes.
 export const recoStory:CooperativeStory={
   id:'renewable-energy-cooperative',featured:true,featureLabel:'A WisConnect subsidiary',
   title:'Renewable Energy Cooperative (RECO)',place:'Chicago',location:'Roseland, Chicago',
@@ -111,4 +110,4 @@ export const recoStory:CooperativeStory={
   source:{label:'Read the NPQ feature',url:'https://nonprofitquarterly.org/how-a-renewable-energy-cooperative-is-bringing-economic-justice-and-community-to-chicagos-south-side/'},
 };
 export const allCooperativeStories=[recoStory,...cooperativeStories];
-export const featuredStories=allCooperativeStories.filter(story=>story.featured);
+export const featuredStories=allCooperativeStories;
