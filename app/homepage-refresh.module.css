@@ -62,7 +62,7 @@
 .home[data-home-system][data-home-edition] main > :global(#community-projects) { padding-block: 72px 80px; }
 .home[data-home-system][data-home-edition] :global(#community-projects > .shell) {
   width: calc(100% - 40px);
-  max-width: 1560px;
+  max-width: none;
   background: transparent;
   border-radius: 0;
   padding: 0;

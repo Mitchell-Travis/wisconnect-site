@@ -1,5 +1,5 @@
 /* Split editorial feature, with image-led colors and automatic story progress. */
-.feature { position: relative; display: grid; grid-template-areas: 'copy media' 'nav media'; grid-template-columns: minmax(0,42fr) minmax(0,58fr); grid-template-rows: 1fr auto; gap: 32px; width: calc(100% + 40px); min-height: clamp(540px,65svh,660px); margin: 0 -20px; padding: 32px; background: var(--story-color,#563578); color: #fff; transition: background-color 1s ease; }
+.feature { position: relative; display: grid; grid-template-areas: 'copy media' 'nav media'; grid-template-columns: minmax(0,42fr) minmax(0,58fr); grid-template-rows: 1fr auto; gap: 32px; width: calc(100% + 40px); min-height: max(620px,calc(100svh - 60px)); margin: 0 -20px; padding: 32px; background: var(--story-color,#563578); color: #fff; transition: background-color 1s ease; }
 .copy { grid-area: copy; align-self: center; min-width: 0; padding-left: clamp(0px,5vw,96px); }
 .copyInner { animation: feature-copy .5s ease-out; }
 .eyebrow { margin: 0 0 20px; color: rgb(255 255 255 / 80%); font-size: 16px; line-height: 1.3; }
