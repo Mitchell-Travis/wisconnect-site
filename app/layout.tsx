@@ -8,7 +8,10 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   metadataBase: new URL(SITE_ORIGIN),
   robots: { index: SEARCH_ENABLED, follow: SEARCH_ENABLED },
-  icons: { icon: { url: assetPath("logo-symbol.webp"), type: "image/webp", sizes: '120x120' } }
+  icons: {
+    icon: [32, 48, 192].map(size => ({ url: assetPath(`wisconnect-footer-icon-${size}.png`), type: 'image/png', sizes: `${size}x${size}` })),
+    apple: { url: assetPath('wisconnect-footer-icon-180.png'), type: 'image/png', sizes: '180x180' },
+  }
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

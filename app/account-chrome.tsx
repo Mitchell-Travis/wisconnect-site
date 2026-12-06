@@ -10,7 +10,7 @@ import styles from "./account-chrome.module.css";
 const announcementFont = localFont({ src: "./fonts/geist-latin.woff2", weight: "100 900", display: "swap" });
 const menus = [
   { label: "About", links: [
-    { label: "Mission & vision", href: "/#purpose", description: "Connecting Africa and the diaspora." },
+    { label: "Mission & vision", href: "/about/#mission-vision", description: "Connecting Africa and the diaspora." },
     { label: "The cooperative model", href: "/#cooperative-model", description: "Own together. Build for each other." },
     { label: "Land · Capital · Communities", href: "/#about", description: "The belief behind our work." },
   ] },

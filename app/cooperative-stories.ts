@@ -83,7 +83,7 @@ export const cooperativeStories:CooperativeStory[]=[
     alt:'Five women wearing colorful designs together at MITC Studio for ILAVA’s Chicago Fashion Week presentation',position:'center 50%',
     imageLabel:'ILAVA at Chicago Fashion Week · 2026',
     imageCredit:'Chicago Fashion Week photos supplied by ILAVA in its October 2026 email.',
-    additionalImages:[{image:'ilava-chicago-fashion-week-gallery-960.webp',width:960,height:1440,alt:'Three women in colorful fashion celebrating together at MITC Studio',caption:'ILAVA and fellow women-owned brands at MITC Studio · Photo supplied by ILAVA'}],
+    additionalImages:[{image:'ilava-chicago-fashion-week-gallery-960.webp',width:960,height:1440,alt:'Three women in colorful fashion celebrating together at MITC Studio',caption:'ILAVA and fellow women-owned brands at MITC Studio'}],
     focus:'Ethical fashion · Women-owned brands · Collaboration',
     paragraphs:[
       'After debuting at LA Fashion Week in 2017, ILAVA brought its handcrafted, ethically made fashion to Chicago Fashion Week. The 2026 presentation took place at MITC Studio on Chicago’s South Side, the brand’s brick-and-mortar home.',

@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import styles from './page.module.css';
 import { assetPath } from '../assets';
 import { sectors, type Sector } from '../business-sectors';
+import { supportAreas } from '../support-areas';
 
 const emptyAnswers = { name: '', email: '', topic: 'General inquiry', message: '' };
 const labels = { name: 'Full name', email: 'Email address', message: 'Your message' };
@@ -26,6 +27,7 @@ export default function ContactForm() {
   const [ready, setReady] = useState(false);
   const [available, setAvailable] = useState(false);
   const [sector, setSector] = useState<Sector | null>(null);
+  const [support, setSupport] = useState<(typeof supportAreas)[number] | null>(null);
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState<{ reference: number; test_mode: boolean } | null>(null);
   const summary = useRef<HTMLDivElement>(null);
@@ -34,11 +36,16 @@ export default function ContactForm() {
   const submitting = useRef(false);
 
   useEffect(() => {
-    const requestedSector = new URLSearchParams(location.search).get('sector');
+    const params = new URLSearchParams(location.search);
+    const requestedSector = params.get('sector');
     const matchedSector = sectors.find(item => item === requestedSector);
+    const matchedSupport = supportAreas.find(item => item.id === params.get('support'));
     if (matchedSector) {
       setSector(matchedSector);
       setAnswers({ ...emptyAnswers, topic: 'Member enterprises', message: `Hello WisConnect, I’d like to learn more about ${matchedSector.toLowerCase()} in your Chicago network. Could you help me find a business or make an introduction?` });
+    } else if (matchedSupport) {
+      setSupport(matchedSupport);
+      setAnswers({ ...emptyAnswers, message: `Hello WisConnect, ${matchedSupport.inquiry}` });
     }
     setAvailable(localApiAvailable());
     setReady(true);
@@ -116,7 +123,7 @@ export default function ContactForm() {
 
   const invalidFields = (Object.keys(labels) as RequiredField[]).filter(key => errors[key]);
   const emailBody = `Name: ${answers.name.trim()}\nEmail: ${answers.email.trim()}\nTopic: ${answers.topic}\n\n${answers.message.trim()}`;
-  const emailHref = `mailto:hello@wisconnect.co?subject=${encodeURIComponent(sector ? `Chicago sector inquiry: ${sector}` : `WisConnect inquiry: ${answers.topic}`)}&body=${encodeURIComponent(emailBody)}`;
+  const emailHref = `mailto:hello@wisconnect.co?subject=${encodeURIComponent(sector ? `Chicago sector inquiry: ${sector}` : `WisConnect inquiry: ${support?.name ?? answers.topic}`)}&body=${encodeURIComponent(emailBody)}`;
   async function copyMessage() {
     try { await navigator.clipboard.writeText(emailBody); setCopyStatus('Copied. Paste into an email to hello@wisconnect.co.'); }
     catch { setCopyStatus('Copy is unavailable. Open the message text below to copy it.'); }
@@ -131,7 +138,7 @@ export default function ContactForm() {
   return <div className={styles.layout} data-step={receipt ? 'complete' : step}>
     {!receipt && <figure className={styles.photo}>
       <img src={assetPath('account-contact-cafe-640.webp')} srcSet={`${assetPath('account-contact-cafe-640.webp')} 640w, ${assetPath('account-contact-cafe-1200.webp')} 1200w`} sizes="(max-width: 959px) 90vw, 45vw" width="1200" height="800" alt="A woman with a laptop and phone beside a sunlit café window"/>
-      <figcaption><strong>Your next connection<br/>starts here.</strong><span>Illustrative photography · RDNE Stock project / Pexels</span></figcaption>
+      <figcaption><strong>Your next connection<br/>starts here.</strong></figcaption>
     </figure>}
     <section className={styles.content} aria-labelledby="contact-title">
     {receipt ? <div className={styles.confirmation}>
@@ -147,6 +154,7 @@ export default function ContactForm() {
         <ol>{['Your details', 'Your message', 'Review'].map((label, index) => <li key={label} aria-current={step === index ? 'step' : undefined} data-complete={step > index}>{label}</li>)}</ol>
       </nav>
       <div className={styles.intro}>
+        {support && <p className={styles.supportNote}>Your inquiry: <strong>{support.name}</strong></p>}
         <h1 id="contact-title" ref={stepHeading} tabIndex={-1}>{['Let’s start a conversation.', 'What’s on your mind?', 'Review your message.'][step]}</h1>
         <p className={styles.lede}>{['First, let us know how to reach you.', 'Share your question, idea, or opportunity.', available ? 'Check your details before sending.' : 'Check your details, then send by email.'][step]}</p>
       </div>
@@ -175,6 +183,7 @@ export default function ContactForm() {
           </div>
           <div hidden={step !== 1}>
             {sector && <p className={styles.sectorNote}>Your inquiry about {sector.toLowerCase()} in Chicago is filled in below.</p>}
+            {support && <p className={styles.supportNote}>We’ve started a message about {support.name.toLowerCase()}. Add your location and what your business needs.</p>}
             <div className={styles.fields}>
               <div className={styles.field}>
                 <label htmlFor="contact-topic">Topic</label>

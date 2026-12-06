@@ -123,7 +123,6 @@ export function BusinessSectors({items}:{items:SectorCard[]}) {
         })}
       </ul>
       <div className={styles.bottom}>
-        <p>Member business photography alongside illustrative sector images.</p>
         <div className={styles.controls} role="group" aria-label="Browse Chicago sectors"><span aria-live="off">{String(active+1).padStart(2,'0')} / {String(items.length).padStart(2,'0')}</span><button type="button" aria-label="Previous enterprise" aria-controls="enterprise-cards" disabled={atStart} onClick={()=>move(-1)}><Icon kind="arrowLeft"/></button><button type="button" aria-label="Next enterprise" aria-controls="enterprise-cards" disabled={atEnd} onClick={()=>move(1)}><Icon kind="arrow"/></button></div>
       </div>
     </div>

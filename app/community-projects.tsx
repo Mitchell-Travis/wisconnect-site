@@ -83,7 +83,6 @@ export function CommunityProjects(){
               <ProjectStoryImage story={item} eager={index===0}/>
               <span className={styles.shade} aria-hidden="true"/>
               <span className={styles.place} aria-hidden="true">{item.place}</span>
-              <span className={styles.imageLabel} aria-hidden="true">{item.imageLabel}</span>
               <span className={styles.cardTitle}>{expanded&&desktop?item.title:(cardLabels[index]??item.title)}</span>
             </button>
             <motion.div id={`project-panel-${item.id}`} className={styles.details} role="region" aria-labelledby={`project-heading-${item.id}`} aria-hidden={!expanded} inert={!expanded}

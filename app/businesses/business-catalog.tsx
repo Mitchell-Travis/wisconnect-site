@@ -57,11 +57,9 @@ export function BusinessCatalog(){
         <div className={styles.resultsHeading}><h2 id="all-businesses-title">{filtered?'Your business matches':'All businesses'}</h2><div><span role="status" aria-live="polite">{visible.length} {visible.length===1?'business':'businesses'}</span>{filtered&&<button type="button" onClick={()=>update(empty)}>Clear filters <Icon kind="close" size={14}/></button>}</div></div>
         <div className={styles.grid}>{visible.map(b=>{
           const photo=businessProfile(b).photos[0];
-          const illustrative=/illustrative/i.test(photo.credit);
           return <article className={styles.card} key={b.id}>
             <Link id={`catalog-${b.id}`} className={styles.preview} href={`/businesses/${b.id}/`} aria-label={`Meet ${b.name}`} onClick={event=>{if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)rememberBusinessReturn(b.id,event.currentTarget);}}>
               <span className={styles.frame} aria-hidden="true"><i/><i/><i/></span><img src={/^https?:\/\//.test(photo.src)?photo.src:assetPath(photo.src)} alt={photo.alt} style={{objectPosition:photo.position}} width="1200" height="675" loading="lazy" decoding="async"/>
-              {illustrative&&<span className={styles.photoNote}>Illustrative image</span>}
               <span className={styles.overlay}><span className={styles.meet}>Meet the business <Icon kind="arrow" size={17}/></span><span className={styles.previewSector}>{b.sector}</span></span>
             </Link>
             <div className={styles.caption}><h3><Link href={`/businesses/${b.id}/`} onClick={event=>{if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)rememberBusinessReturn(b.id,document.getElementById(`catalog-${b.id}`)!);}}>{b.name}</Link></h3><span className={styles.country}>{b.country}</span></div><p className={styles.location}>{b.location} · {b.sector}</p>

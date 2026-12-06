@@ -66,7 +66,7 @@ export function BusinessShowcase({businesses,autoplay=true,returnBusiness,render
           onClick={event=>{if(offset!==0)select(index);else{onExplore(business,event.currentTarget);}}}>
           <span className={styles.cardTop}><span>{business.location}</span><span className={styles.number}>{String(index+1).padStart(2,'0')} / {String(featured.length).padStart(2,'0')}</span></span>
           <strong className={styles.name}>{shortName(business)}</strong>
-          <span className={styles.picture} data-business-image>{renderImage(business)}{!['bdavis','ilava','momentum','exquisite-catering','exquisite-kitchen'].includes(business.id)&&<span className={styles.photoNote}>Illustrative image</span>}</span>
+          <span className={styles.picture} data-business-image>{renderImage(business)}</span>
           <span className={styles.cardBottom}><span>{business.sector}</span><Icon kind="arrow" size={20}/></span>
           <span className={styles.explore}>Meet the business <Icon kind="external" size={16}/></span>
         </button>;

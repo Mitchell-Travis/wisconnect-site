@@ -34,7 +34,7 @@ export function BusinessGallery({photos,name}:{photos:BusinessPhoto[];name:strin
     <div className={styles.tools}><span>{String(photos.length).padStart(2,'0')} {photos.length===1?'photograph':'photographs'}</span><button type="button" className={styles.explore} onClick={event=>open(0,event.currentTarget)}>Explore the gallery <Icon kind="external" size={16}/></button>{photos.length>1&&<div className={styles.arrows}><button type="button" aria-label="Previous photographs" onClick={()=>move(-1)}><Icon kind="arrowLeft" size={18}/></button><button type="button" aria-label="Next photographs" onClick={()=>move(1)}><Icon kind="arrow" size={18}/></button></div>}</div>
     <dialog ref={dialog} className={styles.dialog} aria-label={`${name} expanded gallery`} onCancel={event=>{event.preventDefault();setOpened(null);}}>
       <div className={styles.galleryBar}><span>{name} · Gallery</span><button type="button" aria-label="Close photo gallery" onClick={()=>setOpened(null)} autoFocus><Icon kind="close" size={22}/></button></div>
-      {photos.map((photo,index)=><figure key={photo.src} data-photo-index={index} className={styles.fullPhoto}><img src={source(photo)} alt={photo.alt} loading="lazy"/><figcaption><span>{photo.caption}</span><span>{photo.credit}</span></figcaption></figure>)}
+      {photos.map((photo,index)=><figure key={photo.src} data-photo-index={index} className={styles.fullPhoto}><img src={source(photo)} alt={photo.alt} loading="lazy"/><figcaption><span>{photo.caption}</span></figcaption></figure>)}
     </dialog>
   </section>;
 }

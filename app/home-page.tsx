@@ -258,9 +258,10 @@ export default function Home(){
           <div className={styles.heroCopy}>
             <p className={styles.heroTag}>WisConnect Cooperative</p>
             <h1 id="hero-title">{['Where Shared Vision','Becomes Shared Power'].map(line=><span key={line}>{line.split(' ').map((word,index)=><Fragment key={word}>{index>0 ? ' ' : ''}<span className={styles.heroWord}>{word}</span></Fragment>)}{' '}</span>)}</h1>
+            <p className={styles.heroIntroduction}>A cooperative connecting Black women entrepreneurs across Africa and the diaspora.</p>
             <div className={styles.heroActions}>
-              <Link className={styles.primaryAction} href="/join">Introduce yourself</Link>
-              <a className={styles.secondaryAction} href="#what-we-do">Explore our support</a>
+              <Link className={styles.primaryAction} href="/businesses/">Explore businesses</Link>
+              <Link className={styles.secondaryAction} href="/join/">Become a member</Link>
             </div>
           </div>
         </div>
@@ -443,7 +444,7 @@ export default function Home(){
         <div aria-live="polite" aria-atomic="true"><motion.p key={activeStory} initial={reducedMotion?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:.3}}><strong>{networkStories[activeStory].title}</strong> {networkStories[activeStory].description}</motion.p></div>
         <button type="button" className={styles.storyRead} onClick={()=>setSelectedStory(activeStory)} aria-haspopup="dialog">Read the story <ArrowUpRightIcon/></button>
       </div>
-      <p className={styles.storyNote}>From the WisConnect perspective · Editorial previews with stock photography</p>
+      <p className={styles.storyNote}>From the WisConnect perspective · Editorial previews</p>
     </div></section>}
     <dialog ref={storyDialog} className={styles.profileDialog} aria-labelledby="story-dialog-title" onClose={()=>setSelectedStory(null)}>
       {selectedStory!==null&&<>
@@ -451,7 +452,7 @@ export default function Home(){
         <img className={styles.storyDialogImage} src={assetPath(`story-${networkStories[selectedStory].image}-1400.webp`)} alt={networkStories[selectedStory].alt}/>
         <article className={`${styles.dialogContent} ${styles.storyArticle}`}><p className="eyebrow">{networkStories[selectedStory].category}</p><h2 id="story-dialog-title">{networkStories[selectedStory].title}</h2>
           {networkStories[selectedStory].paragraphs.map(paragraph=><p key={paragraph}>{paragraph}</p>)}
-          <p className={styles.storyCredit}>Editorial preview exploring our cooperative vision. Stock photograph by <a href={networkStories[selectedStory].source} target="_blank" rel="noreferrer">{networkStories[selectedStory].credit} / Pexels</a>; people pictured are not identified as WisConnect members.</p>
+          <p className={styles.storyCredit}>Editorial preview exploring our cooperative vision.</p>
         </article>
       </>}
     </dialog>
@@ -482,7 +483,7 @@ export default function Home(){
 
     {showUnfinishedSections ? <footer className="site-footer"><div className="shell footer-grid">
       <div className="footer-brand"><img className={styles.footerLogo} src={assetPath('wisconnect-logo-approved-320.webp')} alt="WisConnect" width="320" height="218" loading="lazy" decoding="async"/><p>Land · Capital · Communities</p><FooterSocials/></div>
-      <div><strong>Explore WisConnect</strong><a href="#purpose">Mission &amp; vision</a><a href="#about">The cooperative model</a><a href="#members">Meet our members</a><a href="#businesses">Chicago business sectors</a><a href="#business-directory">Business directory</a><a href="#impact">Impact &amp; connections</a></div>
+      <div><strong>Explore WisConnect</strong><Link href="/about/#mission-vision">Mission &amp; vision</Link><a href="#about">The cooperative model</a><a href="#members">Meet our members</a><a href="#businesses">Chicago business sectors</a><a href="#business-directory">Business directory</a><a href="#impact">Impact &amp; connections</a></div>
       <div><strong>Get involved</strong><Link href="/join">How to get involved</Link><Link href="/join">Membership interest</Link><a href="#join">Partnerships &amp; conversation</a><a href="#faq">Your questions, answered</a><a href="#programs">Programs &amp; activities</a><a href="#resources">Resources</a><a href="#community-work">Community work</a></div>
       <div><strong>Keep in touch</strong><Link href="/contact">Contact WisConnect</Link><a href="mailto:hello@wisconnect.co">hello@wisconnect.co</a><Link href="/login">Member sign in</Link><a href="#languages">Language availability</a><a href="#stories">Stories</a><a href="#news">News</a><a href="#events">Events</a><a href="#gallery">Gallery</a><a href="#contact-info">Contact &amp; social channels</a></div>
     </div><div className="shell footer-bottom"><span>© 2026 WisConnect</span><Link href="/terms">Terms &amp; Conditions</Link></div></footer> : <SiteFooter home/>}

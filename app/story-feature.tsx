@@ -66,7 +66,6 @@ export function StoryFeature(){
 
       {featuredStories.map((item,index)=><div key={item.id} className={styles.image} data-active={index===active} aria-hidden={index!==active}><ProjectStoryImage story={item}/></div>)}
       <div className={styles.imageFooter}>
-        <p className={styles.credit}>{story.imageLabel}</p>
         <StoryLink id={story.id} className={styles.storyLink} ariaLabel={`Read the story: ${story.title}`}><span>{story.id==='renewable-energy-cooperative'?'Read RECO story':story.title}</span><Icon kind="external" size={20}/></StoryLink>
         <div className={styles.controls}>{featuredStories.length>1&&<button type="button" aria-label="Previous featured story" onClick={()=>change(-1)}><Icon kind="arrowLeft" size={18}/></button>}{featuredStories.length>1&&<><span aria-live="polite">{active+1} / {featuredStories.length}</span><button type="button" aria-label="Next featured story" onClick={()=>change(1)}><Icon kind="arrow" size={18}/></button></>}</div>
       </div>
