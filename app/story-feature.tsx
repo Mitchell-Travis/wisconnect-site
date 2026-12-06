@@ -21,7 +21,6 @@ export function StoryFeature(){
   const [visible,setVisible]=useState(false);
   const [focused,setFocused]=useState(false);
   const [held,setHeld]=useState(false);
-  const [paused,setPaused]=useState(false);
   const [hovered,setHovered]=useState(false);
   const feature=useRef<HTMLElement>(null);
   const elapsed=useRef(0);
@@ -46,7 +45,7 @@ export function StoryFeature(){
     return()=>observer.disconnect();
   },[]);
   useEffect(()=>{
-    if(reduced||!visible||focused||held||reading||paused||hovered)return;
+    if(reduced||!visible||focused||held||reading||hovered)return;
     let frame=0;
     let previous=performance.now();
     const tick=(now:number)=>{
@@ -63,7 +62,7 @@ export function StoryFeature(){
     };
     frame=requestAnimationFrame(tick);
     return()=>cancelAnimationFrame(frame);
-  },[active,reduced,visible,focused,held,reading,paused,hovered]);
+  },[active,reduced,visible,focused,held,reading,hovered]);
   return <section ref={feature} id="renewable-energy-cooperative" className={styles.feature} style={{'--story-color':presentation.color} as CSSProperties} data-visible={visible} aria-label="Featured cooperative stories" aria-roledescription="carousel" onPointerEnter={event=>{if(event.pointerType==='mouse')setHovered(true);}} onPointerLeave={()=>setHovered(false)} onFocusCapture={()=>setFocused(true)} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setFocused(false);}}>
     <div className={styles.copy}>
       <div key={story.id} className={styles.copyInner}>
@@ -75,7 +74,6 @@ export function StoryFeature(){
     </div>
     <div className={styles.navigation}>
       <div className={styles.progress} aria-label="Choose a story">{featuredStories.map((item,index)=><button key={item.id} type="button" aria-label={`Show ${item.title}`} aria-current={active===index?'true':undefined} onClick={()=>select(index)}><span data-current={active===index} data-complete={index<active}/></button>)}</div>
-      {!reduced&&<button className={styles.playback} type="button" aria-label={paused?'Play stories':'Pause stories'} onClick={()=>setPaused(!paused)}><Icon kind={paused?'play':'pause'} size={16}/></button>}
     </div>
     <div className={styles.visual} onDragStart={event=>event.preventDefault()} onPointerDown={event=>{touch.current={x:event.clientX,y:event.clientY};setHeld(true);}} onPointerUp={event=>{setHeld(false);const start=touch.current;touch.current=null;if(start&&Math.abs(event.clientX-start.x)>50&&Math.abs(event.clientY-start.y)<40&&featuredStories.length>1){swiped.current=true;change(event.clientX<start.x?1:-1);}}} onPointerCancel={()=>{setHeld(false);touch.current=null;}} onPointerLeave={()=>{setHeld(false);touch.current=null;}} onClickCapture={event=>{if(swiped.current){event.preventDefault();event.stopPropagation();swiped.current=false;}}}>
 
