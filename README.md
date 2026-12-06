@@ -11,6 +11,8 @@ WisConnect is a worker-owned cooperative platform connecting women entrepreneurs
 
 ## Local setup
 
+Hosting preparation and the verified Railway inventory are recorded in [the hosting plan](docs/hosting-account-checklist.md). The launch domain is `wisconnect.coop` (Encirca). For a hosted Node server use `npm run build:hosting`, then `npm start`; the default `npm run build` remains the static export. Service settings are documented in `.env.hosting.example`. Hosted forms/accounts are implemented and locally tested; live deployment, verified email and the operational launch checks remain pending.
+
 Requirements: Node.js 22+, Python 3.13+, and Docker with Compose. On Windows, start Docker Desktop with Linux containers enabled.
 
 Install the frontend dependencies:

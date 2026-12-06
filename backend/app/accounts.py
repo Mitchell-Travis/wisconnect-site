@@ -2,6 +2,8 @@
 import logging
 import secrets
 import smtplib
+from .preview_config import HOSTED
+from .mail import send_message
 from datetime import timedelta
 from email.message import EmailMessage
 from typing import Annotated, Literal
@@ -169,21 +171,19 @@ def request_reset(data: EmailInput, request: Request, db: DB):
         message = EmailMessage()
         message["From"] = "WisConnect local test <accounts@wisconnect.test>"
         message["To"] = row.email
-        message["Subject"] = "Reset your local WisConnect password"
-        message.set_content("LOCAL TEST — captured in the local inbox only.\n\n"
+        message["Subject"] = "Reset your WisConnect password" if HOSTED else "Reset your local WisConnect password"
+        message.set_content(("" if HOSTED else "LOCAL TEST — captured in the local inbox only.\n\n") +
                             f"Choose a new password: {ORIGIN}/reset-password/#token={token}\n\n"
                             "This link expires in 30 minutes and works once. If you did not request it, ignore this message.\n")
         try:
-            with smtplib.SMTP("127.0.0.1", 1025, timeout=5) as smtp:
-                if smtp.send_message(message):
-                    raise smtplib.SMTPException("Recipient refused")
+            send_message(message)
             event(db, None, row.id, "password_reset_requested")
             db.commit()
-        except (OSError, smtplib.SMTPException):
+        except (OSError, smtplib.SMTPException, ValueError, KeyError):
             db.rollback()
             # Never disclose whether this email owns an account, including on mail failure.
-            logging.getLogger(__name__).warning("Local password-reset delivery failed; check Mailpit.")
-    return {"message": "If this email has an active account, a reset link will appear in the local test inbox. If no email arrives, check that the local mail service is running."}
+            logging.getLogger(__name__).warning("Password-reset email delivery failed.")
+    return {"message": "If this email has an active account, we’ll send a password reset link." if HOSTED else "If this email has an active account, a reset link will appear in the local test inbox. If no email arrives, check that the local mail service is running."}
 
 
 @router.post("/password-reset/confirm")

@@ -83,7 +83,7 @@ export const cooperativeStories:CooperativeStory[]=[
     alt:'Five women wearing colorful designs together at MITC Studio for ILAVA’s Chicago Fashion Week presentation',position:'center 50%',
     imageLabel:'ILAVA at Chicago Fashion Week · 2026',
     imageCredit:'Chicago Fashion Week photos supplied by ILAVA in its October 2026 email.',
-    additionalImages:[{image:'ilava-chicago-fashion-week-gallery-960.webp',width:960,height:1440,alt:'Three women in colorful fashion celebrating together at MITC Studio',caption:'ILAVA and fellow women-owned brands at MITC Studio · Photo supplied by ILAVA'}],
+    additionalImages:[{image:'ilava-chicago-fashion-week-gallery-960.webp',width:960,height:1440,alt:'Three women in colorful fashion celebrating together at MITC Studio',caption:'ILAVA and fellow women-owned brands at MITC Studio'}],
     focus:'Ethical fashion · Women-owned brands · Collaboration',
     paragraphs:[
       'After debuting at LA Fashion Week in 2017, ILAVA brought its handcrafted, ethically made fashion to Chicago Fashion Week. The 2026 presentation took place at MITC Studio on Chicago’s South Side, the brand’s brick-and-mortar home.',
@@ -94,8 +94,7 @@ export const cooperativeStories:CooperativeStory[]=[
   },
 ];
 
-// Keep the four Square-style project cards intact. Featured stories share the
-// same reader and static routes, without needing to join that card stack.
+// All homepage stories share the RECO feature, reader and dedicated routes.
 export const recoStory:CooperativeStory={
   id:'renewable-energy-cooperative',featured:true,featureLabel:'A WisConnect subsidiary',
   title:'Renewable Energy Cooperative (RECO)',place:'Chicago',location:'Roseland, Chicago',
@@ -111,4 +110,4 @@ export const recoStory:CooperativeStory={
   source:{label:'Read the NPQ feature',url:'https://nonprofitquarterly.org/how-a-renewable-energy-cooperative-is-bringing-economic-justice-and-community-to-chicagos-south-side/'},
 };
 export const allCooperativeStories=[recoStory,...cooperativeStories];
-export const featuredStories=allCooperativeStories.filter(story=>story.featured);
+export const featuredStories=allCooperativeStories;

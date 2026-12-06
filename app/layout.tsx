@@ -1,11 +1,17 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { assetPath } from "./assets";
+import { SEARCH_ENABLED, SITE_ORIGIN, SITE_DESCRIPTION } from './seo';
 
 export const metadata: Metadata = {
   title: "WisConnect | Land · Capital · Communities",
-  description: "WisConnect connects Black women business owners across Africa, the African diaspora and emerging markets to share knowledge, build business relationships and pursue shared ownership.",
-  icons: { icon: { url: assetPath("wisconnect-logo-approved.png"), type: "image/png" } }
+  description: SITE_DESCRIPTION,
+  metadataBase: new URL(SITE_ORIGIN),
+  robots: { index: SEARCH_ENABLED, follow: SEARCH_ENABLED },
+  icons: {
+    icon: [32, 48, 192].map(size => ({ url: assetPath(`wisconnect-footer-icon-${size}.png`), type: 'image/png', sizes: `${size}x${size}` })),
+    apple: { url: assetPath('wisconnect-footer-icon-180.png'), type: 'image/png', sizes: '180x180' },
+  }
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -10,7 +10,6 @@ export function StoryArticle({story}:{story:CooperativeStory}){
   return <article className={styles.article}>
     <figure className={styles.hero}>
       <ProjectStoryImage story={story} eager/>
-      <figcaption>{story.imageSource?<a href={story.imageSource} target="_blank" rel="noopener noreferrer">{story.imageCredit}</a>:story.imageCredit}</figcaption>
     </figure>
     <div className={styles.reading}>
       <p className={styles.eyebrow}>{story.featureLabel??story.place}</p>

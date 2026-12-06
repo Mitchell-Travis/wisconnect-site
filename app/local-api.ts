@@ -1,13 +1,19 @@
 // The LAN origin is baked into an explicitly requested mobile-preview build only.
 const mobileOrigin = process.env.NEXT_PUBLIC_LAN_ORIGIN || '';
+const hostedOrigin = process.env.NEXT_PUBLIC_APP_ORIGIN || '';
+
+export function hostedApiAvailable() {
+  return process.env.NEXT_PUBLIC_ONLINE_SERVICES !== 'disabled' && typeof window !== 'undefined' && Boolean(hostedOrigin) && window.location.origin === hostedOrigin;
+}
 
 export function localApiAvailable() {
-  return typeof window !== 'undefined' && !process.env.NEXT_PUBLIC_BASE_PATH &&
-    (window.location.origin === 'http://localhost:3000' || Boolean(mobileOrigin && window.location.origin === mobileOrigin));
+  return process.env.NEXT_PUBLIC_ONLINE_SERVICES !== 'disabled' && typeof window !== 'undefined' && !process.env.NEXT_PUBLIC_BASE_PATH &&
+    (hostedApiAvailable() || window.location.origin === 'http://localhost:3000' || Boolean(mobileOrigin && window.location.origin === mobileOrigin));
 }
 
 export function localApiUrl(path: string) {
-  if (!localApiAvailable()) throw new Error('This service is available in the local preview only.');
+  if (!localApiAvailable()) throw new Error('Online services are unavailable at this address.');
+  if (hostedApiAvailable()) return path.startsWith('/auth/') ? path : `/_api${path}`;
   if (window.location.origin !== 'http://localhost:3000') return path;
   // Keep browser requests same-origin; Next proxies them to the loopback API.
   // Auth stays at /auth so its HttpOnly cookie keeps the correct path.

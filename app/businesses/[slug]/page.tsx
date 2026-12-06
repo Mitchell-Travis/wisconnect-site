@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { publicMetadata } from '../../seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { businesses } from '../../businesses';
@@ -16,7 +17,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
   const {slug}=await params;
   const business=businesses.find(item=>item.id===slug);
   if(!business)notFound();
-  return {title:`${business.name} | WisConnect`,description:business.description};
+  return publicMetadata(`/businesses/${business.id}/`, `${business.name} | WisConnect`, business.description);
 }
 
 export default async function BusinessPage({params}:Props){

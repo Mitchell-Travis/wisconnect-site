@@ -14,6 +14,8 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from .auth import InquiryManager, DB, EmailInput, now, throttle
 from .models import ContactInquiry, InquiryEvent, User
+from .preview_config import HOSTED
+from .mail import send_message
 
 router = APIRouter()
 RECIPIENT = "hello@wisconnect.co"
@@ -35,6 +37,8 @@ class ContactInput(EmailInput):
 
 
 def mail_mode():
+    if HOSTED:
+        return "smtp"
     mode = os.getenv("WISCONNECT_CONTACT_MAIL_MODE", "local")
     return mode if mode in {"local", "smtp"} else "disabled"
 
@@ -50,7 +54,9 @@ def send_email(row: ContactInquiry):
         ("LOCAL TEST — captured in Mailpit; not delivered to the real mailbox.\n\n" if mode == "local" else "")
         + f"New website inquiry #{row.id}\n\nName: {row.name}\nEmail: {row.email}\nTopic: {row.topic}\n\n{row.message}\n\n"
         + "This inquiry is saved in the WisConnect administrator dashboard.\n")
-    if mode == "local":
+    if HOSTED:
+        send_message(message)
+    elif mode == "local":
         message["From"] = "WisConnect local test <contact@wisconnect.test>"
         with smtplib.SMTP("127.0.0.1", 1025, timeout=5) as smtp:
             if smtp.send_message(message):
