@@ -1780,7 +1780,7 @@
 .page[data-home-system] .header[data-scrolled=true] .brand {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 0;
   width: auto;
   min-height: 44px;
   color: var(--plum);
@@ -1789,18 +1789,18 @@
 .page[data-home-system] .header .brand img,
 .page[data-home-system] .header[data-scrolled=true] .brand img {
   display: block;
-  width: 62px;
+  width: 44px;
   height: 44px;
   max-height: none;
-  object-fit: contain;
+  object-fit: cover;
   flex-shrink: 0;
 }
 .page[data-home-system] .header .brand img.brandWordmark,
-.page[data-home-system] .header[data-scrolled=true] .brand img.brandWordmark { width: 120px; height: 40px; }
+.page[data-home-system] .header[data-scrolled=true] .brand img.brandWordmark { width: 120px; height: 40px; object-fit: contain; }
 @media(max-width:760px) {
-  .page[data-home-system] .header .brand { gap: 4px; }
+  .page[data-home-system] .header .brand { gap: 0; }
   .page[data-home-system] .header .brand img,
-  .page[data-home-system] .header[data-scrolled=true] .brand img { width: 54px; height: 38px; }
+  .page[data-home-system] .header[data-scrolled=true] .brand img { width: 38px; height: 38px; }
   .page[data-home-system] .header .brand img.brandWordmark,
   .page[data-home-system] .header[data-scrolled=true] .brand img.brandWordmark { width: 108px; height: 36px; }
 }

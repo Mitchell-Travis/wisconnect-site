@@ -54,7 +54,8 @@ export function HeroScrollTransition() {
       // Match the inset card's sticky interval, including responsive navigation height.
       scrollTrigger: { trigger: section, start: () => `clamp(top ${getComputedStyle(frame).top})`, end: 'bottom bottom', scrub: .35, invalidateOnRefresh: true },
     });
-    const primary = section.querySelectorAll(`.${styles.heroWord}, .${styles.heroTag}, .${styles.heroIntroduction}, .${styles.heroActions} a`);
+    // Keep both CTAs on the same timeline position and leave their hover transforms alone.
+    const primary = section.querySelectorAll(`.${styles.heroWord}, .${styles.heroTag}, .${styles.heroIntroduction}, .${styles.heroActions}`);
     timeline
       .fromTo(media, { scale: 1, x: 0, y: 0, clipPath: 'inset(0% 0% round 0px)' }, {
         scale,
