@@ -1,4 +1,4 @@
-export const supportPhotos = ['business-professional.webp', 'project-community-planning-640.webp', 'business-design-process.webp', 'purpose-community-640.webp'];
+export const supportPhotos = ['cooperative-story-community-640.webp', 'project-community-planning-640.webp', 'business-design-process.webp', 'purpose-community-640.webp'];
 
 export const supportAreas = [
   { id: 'marketplace', inquiry: 'I’d like to learn about your consumer-facing Member-Subscriber membership and the upcoming packages and access options.', name: 'Marketplace', title: 'Member-Subscriber access', summary: 'Consumer-facing membership with different packages and access.', description: 'Our consumer-facing Member-Subscriber subscription will offer packages with different levels of access. Package details are coming soon.', points: [], href: '/marketplace/', action: 'Explore the marketplace' },
