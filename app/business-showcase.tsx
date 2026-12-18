@@ -78,8 +78,7 @@ export function BusinessShowcase({businesses, returnBusiness, renderImage, onExp
     setActive(next);
   };
 
-  // Keep one card just outside the left edge for a seamless previous slide.
-  // The DOM order of the visible links follows the reading order on screen.
+  // The previous card sits to the left, peeking into view on phones.
   const cards = featured.slice(current).concat(featured.slice(0, current));
 
   return <div id="business-showcase" ref={root} className={styles.showcase} role="region" aria-roledescription="carousel" aria-label="Featured businesses"
@@ -103,8 +102,12 @@ export function BusinessShowcase({businesses, returnBusiness, renderImage, onExp
       }}
       onPointerDown={event => {
         swiped.current = false;
-        if (event.pointerType !== 'mouse') pointer.current = {x:event.clientX, y:event.clientY};
+        if (!event.isPrimary || event.button !== 0) return;
+        if (event.pointerType === 'mouse' && !matchMedia('(max-width: 760px)').matches) return;
+        pointer.current = {x:event.clientX, y:event.clientY};
+        (event.target as Element).setPointerCapture(event.pointerId);
       }}
+      onDragStart={event => { if (pointer.current) event.preventDefault(); }}
       onPointerCancel={() => { pointer.current = null; }}
       onPointerUp={event => {
         const start = pointer.current;

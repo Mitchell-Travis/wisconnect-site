@@ -13,7 +13,6 @@ type ReturnState = {
   directory?: DirectoryState;
   memberIndex?: number;
   panelTop?: number;
-  mapLeft?: number;
   sectorLeft?: number;
 };
 
@@ -24,7 +23,6 @@ export function rememberBusinessReturn(id: string, source: HTMLElement, director
   const businessReturn: ReturnState = {
     id, source: source.id, y: window.scrollY, directory, memberIndex,
     panelTop: panel?.scrollTop,
-    mapLeft: panel?.closest('#impact-map')?.parentElement?.scrollLeft,
     sectorLeft: source.closest('#enterprise-cards')?.scrollLeft,
   };
   history.replaceState({ ...history.state, businessReturn }, '');
@@ -67,11 +65,7 @@ export function BusinessProfileLink({id, memberIndex, children}: {id:string; mem
     const restore = () => {
       window.scrollTo({ top: saved.y, behavior: 'instant' });
       if (panel) {
-        if (saved.mapLeft !== undefined) {
-          const viewport = panel.closest('#impact-map')?.parentElement;
-          if (viewport) viewport.scrollLeft = saved.mapLeft;
-          if (!panel.open) panel.showModal();
-        }
+        if (panel.closest('#impact-map') && !panel.open) panel.showModal();
         panel.scrollTop = saved.panelTop ?? 0;
         panel.getAnimations().forEach(animation => animation.finish());
       }

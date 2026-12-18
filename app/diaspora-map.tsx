@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { assetPath } from './assets';
 import { businesses } from './businesses';
@@ -31,7 +31,15 @@ const places = [
 
 const rioMember = memberProfiles.find(member => member.image === 'priscilla');
 
-function Location({ place }: { place: typeof places[number] }) {
+function openLocation(id: string) {
+  const panel = document.getElementById('location-' + id + '-panel');
+  if (panel instanceof HTMLDialogElement) {
+    panel.showModal();
+    panel.scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
+
+function Location({ place, active, select }: { place: typeof places[number]; active: boolean; select: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const local = businesses
     .filter(business => business.country === place.country && (place.id !== 'us' || business.location.includes('Chicago')))
@@ -39,16 +47,13 @@ function Location({ place }: { place: typeof places[number] }) {
   const title = 'location-' + place.id;
 
   return <>
-    <button type="button" className={styles.marker} data-place={place.id} style={{left: place.x+'%', top: place.y+'%'}}
+    <button type="button" className={styles.marker} data-place={place.id} data-active={active} style={{left: place.x+'%', top: place.y+'%'}}
       aria-label={place.name === place.country ? place.name : place.name+', '+place.country}
       aria-haspopup="dialog" aria-controls={title+'-panel'}
-      onClick={() => {
-        dialog.current?.showModal();
-        dialog.current?.scrollTo({top: 0, behavior: 'instant'});
-      }}>
+      onClick={() => { select(); openLocation(place.id); }}>
       <span aria-hidden="true">{place.name}</span>
     </button>
-    <dialog ref={dialog} id={title+'-panel'} className={styles.panel} aria-labelledby={title}
+    <dialog ref={dialog} id={title+'-panel'} className={styles.panel} aria-labelledby={title} onClose={select}
       onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
       <div className={styles.content}>
         <button type="button" className={styles.close} aria-label="Close location" onClick={() => dialog.current?.close()}>
@@ -94,29 +99,11 @@ function Location({ place }: { place: typeof places[number] }) {
 }
 
 export function DiasporaMap() {
-  const viewport = useRef<HTMLDivElement>(null);
-  const slider = useRef<HTMLInputElement>(null);
-
-  // Native scrollbars disappear on touch devices. Keep a draggable indicator
-  // in sync with swiping, keyboard focus and orientation changes.
-  useEffect(() => {
-    const view = viewport.current!;
-    const bar = slider.current!;
-    const sync = () => { bar.value = String(view.scrollLeft); };
-    const resize = new ResizeObserver(() => {
-      const range = view.scrollWidth - view.clientWidth;
-      bar.hidden = range <= 0;
-      bar.max = String(range);
-      bar.style.setProperty('--thumb', (100 * view.clientWidth / view.scrollWidth) + '%');
-      sync();
-    });
-    resize.observe(view);
-    view.addEventListener('scroll', sync);
-    return () => {
-      resize.disconnect();
-      view.removeEventListener('scroll', sync);
-    };
-  }, []);
+  const [index, setIndex] = useState(0);
+  const active = places[index];
+  const start = useRef<{ x: number; y: number; id: number } | null>(null);
+  const swiped = useRef(false);
+  const move = (step: number) => setIndex(current => (current + step + places.length) % places.length);
 
   return <div className={styles.section} id="global-reach">
     <header className={styles.heading}>
@@ -125,15 +112,43 @@ export function DiasporaMap() {
       <div className={styles.line}><p data-section-description>Rooted in Chicago and Liberia, with developing connections in Brazil, Ghana and Vietnam.</p></div>
       <Link data-ui="button" className={styles.join} href="/join/">Explore membership</Link>
     </header>
-    <div ref={viewport} className={styles.viewport}>
+    <div className={styles.explorer}
+      onPointerDown={event => {
+        swiped.current = false;
+        const target = event.target as HTMLElement;
+        if (!event.isPrimary || target.closest('dialog') || event.currentTarget.clientWidth >= 850) return;
+        start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+        target.setPointerCapture(event.pointerId);
+      }}
+      onPointerCancel={() => { start.current = null; }}
+      onPointerUp={event => {
+        const touch = start.current;
+        start.current = null;
+        if (!touch || touch.id !== event.pointerId) return;
+        const dx = event.clientX - touch.x;
+        if (Math.abs(dx) < 32 || Math.abs(dx) <= Math.abs(event.clientY - touch.y)) return;
+        swiped.current = true;
+        move(dx < 0 ? 1 : -1);
+      }}
+      onClickCapture={event => {
+        if (swiped.current && event.detail) event.stopPropagation();
+      }}>
       <div id="impact-map" className={styles.map} role="group" aria-label="Explore locations across the diaspora">
         <img src={assetPath('impact-world.svg')} width="1000" height="480" loading="lazy" alt=""/>
-        {places.map(place => <Location key={place.id} place={place}/>)}
+        {places.map((place, i) => <Location key={place.id} place={place} active={index === i} select={() => setIndex(i)}/>)}
+      </div>
+      <div className={styles.controls} role="group" aria-label="Browse map locations">
+        <button type="button" className={styles.step} aria-label="Previous location" onClick={() => move(-1)}><Icon kind="arrowLeft"/></button>
+        <div aria-live="polite" aria-atomic="true">
+          <button type="button" className={styles.selection} aria-haspopup="dialog" aria-controls={'location-' + active.id + '-panel'}
+            onClick={() => openLocation(active.id)}>
+            <span>{active.name} <Icon kind="external" size={16}/></span>
+            {active.label}
+          </button>
+        </div>
+        <button type="button" className={styles.step} aria-label="Next location" onClick={() => move(1)}><Icon kind="arrow"/></button>
+        <p>Swipe to explore</p>
       </div>
     </div>
-    <input ref={slider} className={styles.slider} type="range" min="0" defaultValue="0" hidden
-      aria-label="Pan the world map" aria-controls="impact-map"
-      onInput={event => viewport.current?.scrollTo({left:event.currentTarget.valueAsNumber, behavior:'instant'})}/>
-    <div className={styles.hint} aria-hidden="true">Swipe to explore <Icon kind="arrow" size={18}/></div>
   </div>;
 }

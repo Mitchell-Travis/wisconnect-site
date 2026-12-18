@@ -54,9 +54,33 @@
   .showcase { --columns: 2; }
   .card[data-offset="2"] { visibility: hidden; }
 }
-@media (max-width: 659px) {
+@media (max-width: 760px) {
   .showcase,.stage[data-count="2"] { --columns: 1; --radius: 16px; }
   .card[data-offset="1"] { visibility: hidden; }
+  .stage[data-count="5"] {
+    grid-template-columns: min(72vw, 350px);
+    justify-content: center;
+    margin-inline: calc((100% - 100vw) / 2);
+    overflow: clip visible;
+    isolation: isolate;
+    user-select: none;
+  }
+  .stage[data-count="5"] .card {
+    transform: translateX(calc(var(--offset) * 69%)) scale(.76);
+    pointer-events: none;
+  }
+  .stage[data-count="5"] .card[data-offset="3"] { --offset: -2; }
+  .stage[data-count="5"] .card:is([data-offset="-1"], [data-offset="1"]) {
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .stage[data-count="5"] .card[data-offset="0"] {
+    transform: translateX(0) scale(1);
+    z-index: 1;
+    box-shadow: 0 8px 24px rgb(45 24 62 / 14%);
+    pointer-events: auto;
+  }
+  .stage[data-count="5"] .picture { aspect-ratio: 1.12; }
   .caption { padding: 18px 16px; gap: 12px; }
   .identity strong { font-size: clamp(20px, 5.6vw, 24px); }
   .avatar { width: 48px; }

@@ -22,13 +22,28 @@ async (page, site = 'http://127.0.0.1:3000/') => {
       await p.locator('#impact-map').evaluate(el => el.scrollIntoView({behavior:'instant', block:'center'}));
       await p.waitForTimeout(500);
       const rects = await pins.evaluateAll(nodes => nodes.map(el=>el.getBoundingClientRect().toJSON()));
-      assert(rects.every((r,i)=>r.width>=44 && r.height>=44 && (!i || r.left>=rects[i-1].right)), 'Separate 44px targets');
-      const slider = p.getByRole('slider', {name:'Pan the world map'});
-      assert(await slider.isVisible() === mobile, 'Pan control appears on narrower screens');
+      assert(rects.every((r,i)=>r.width>=44 && r.height>=44 && rects.slice(0,i).every(prev =>
+        r.left>=prev.right || r.right<=prev.left || r.top>=prev.bottom || r.bottom<=prev.top)), 'Separate 44px targets');
+      const world = await p.locator('#impact-map > img').boundingBox();
+      assert(world.x>=0 && world.x+world.width<=width, 'Show the full world without panning');
+      const controls = p.getByRole('group', {name:'Browse map locations'});
+      assert(await controls.isVisible() === mobile, 'Location controls only on narrow maps');
       if (mobile) {
-        await slider.press('End');
-        assert(await pins.last().evaluate(el=>el.getBoundingClientRect().right<=innerWidth), 'Pan east to Vietnam');
-        await slider.press('Home');
+        const initial = await pins.evaluateAll(nodes=>nodes.findIndex(node=>node.dataset.active==='true'));
+        for (const step of [1,-1]) {
+          const x=world.x+world.width/2, y=world.y+world.height*.24;
+          await p.mouse.move(x,y);
+          await p.mouse.down();
+          await p.mouse.move(x-step*90,y,{steps:6});
+          await p.mouse.up();
+          const expected = places[step===1 ? (initial+1)%places.length : initial];
+          await controls.getByRole('button',{name:new RegExp(expected)}).waitFor({timeout:1500});
+          assert(!await panel.count(),'Swiping should not open a location');
+        }
+        await controls.locator('[aria-haspopup="dialog"]').tap();
+        await panel.waitFor({timeout:2000});
+        assert(await panel.locator('h3').innerText()===places[initial], 'Open highlighted location');
+        await panel.getByRole('button',{name:'Close location'}).tap();
       }
       for (const [i,name] of places.entries()) {
         const pin = pins.nth(i);

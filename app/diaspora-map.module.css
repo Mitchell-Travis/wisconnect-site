@@ -12,23 +12,9 @@
 .line h2 { --type-heading: clamp(34px, 4.5vw, 68px); --tracking-heading: -.035em; }
 .heading .join { margin-top: 24px; color: white; background: var(--plum); --control-padding: 12px 26px; }
 .heading .join:hover { background: var(--purple); }
-.viewport { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-.slider:not([hidden]) {
-  display: block;
-  appearance: none;
-  width: 100%;
-  height: 44px;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  background: linear-gradient(#f2edf5, #f2edf5) center / 100% 12px no-repeat;
-  cursor: grab;
-  accent-color: var(--pin);
-}
-.slider:active { cursor: grabbing; }
-.slider::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: 12px; border-radius: 12px; background: var(--pin); }
-.slider::-moz-range-thumb { width: var(--thumb); height: 12px; border: 0; border-radius: 12px; background: var(--pin); }
-.map { position: relative; min-width: 850px; }
+.explorer { container: explorer / inline-size; }
+.controls { display: none; }
+.map { position: relative; }
 .map::before {
   content: ''; position: absolute; inset: 0; opacity: .22;
   background: url('../public/assets/impact-world.svg') center / 100% 100% no-repeat;
@@ -83,8 +69,36 @@
   .marker:hover::before { background: var(--active); scale: 1.2; }
   .marker:hover span { opacity: 1; }
 }
-.hint { display: none; }
-.slider:not([hidden]) + .hint { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--active); font-size: 14px; }
+@container explorer (width < 850px) {
+  .map, .controls { touch-action: pan-y pinch-zoom; user-select: none; }
+  .marker::before { width: clamp(11px, 3.5cqi, 17px); box-shadow: 0 0 0 1px white; }
+  .marker[data-active=true]::before {
+    background: var(--active);
+    box-shadow: 0 0 0 1.5px #fff, 0 0 0 6px rgb(128 83 159 / 23%);
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+    align-items: center;
+    max-width: 360px;
+    margin: 18px auto 0;
+    text-align: center;
+    color: var(--plum);
+  }
+  .controls button { cursor: pointer; }
+  .step { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #f4eff8; color: var(--active); }
+  .selection { display: grid; width: 100%; place-items: center; gap: 4px; padding: 6px 0; font-size: 14px; color: #645c69; }
+  .selection span { display: flex; gap: 6px; align-items: center; color: var(--plum); font-size: 21px; letter-spacing: -.025em; }
+  .controls p { grid-column: 1 / -1; margin: 12px 0 0; font-size: 14px; color: #645c69; }
+  /* Stack the two adjacent touch areas vertically and keep their visible
+     dots close to the coast. The full-width map needs no horizontal pan. */
+  .marker[data-place=liberia], .marker[data-place=ghana] { --offset: 0px; }
+  .marker[data-place=liberia] { margin-top: 22px; }
+  .marker[data-place=ghana] { margin-top: -22px; }
+  .marker[data-place=liberia]::before { translate: 0 -16px; }
+  .marker[data-place=ghana]::before { translate: 0 16px; }
+  .marker[data-place=brazil] { --offset: min(0px, 11.8cqi - 46px); }
+}
 
 :global(html):has(.panel[open]) { overflow: hidden; }
 .panel {
