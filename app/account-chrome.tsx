@@ -87,7 +87,7 @@ export function AccountHeader({ skipTarget = "access-title", skipLabel = "Skip t
                 {menu.label}<Icon kind="chevronDown" size={16}/>
               </button>
               <div className={styles.dropdown} id={`login-nav-links-${index}`} aria-labelledby={`login-nav-trigger-${index}`} hidden={activeMenu !== index}>
-                {menu.links.map(link => <Link href={link.href} key={link.href} onClick={close}><strong>{link.label}</strong><span>{link.description}</span></Link>)}
+                {menu.links.map(link => <Link href={link.href} key={link.label} onClick={close}><strong>{link.label}</strong><span>{link.description}</span></Link>)}
               </div>
             </div>)}
           </nav>
