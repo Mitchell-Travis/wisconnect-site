@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { assetPath } from './assets';
+import { avifAssetPath } from './avif-assets';
 import { businesses } from './businesses';
 import { BusinessProfileLink } from './business-return';
 import { businessProfile } from './business-profiles';
@@ -70,7 +71,10 @@ function Location({ place, active, select }: { place: typeof places[number]; act
             {local.map(({business, photo}) => (
               <li key={business.id}>
                 <BusinessProfileLink id={business.id}>
-                  <img src={assetPath(photo.src)} alt={photo.alt} loading="lazy" style={{objectPosition:photo.position}}/>
+                  <picture>
+                    {avifAssetPath(photo.src) && <source type="image/avif" srcSet={avifAssetPath(photo.src)}/>}
+                    <img src={assetPath(photo.src)} alt={photo.alt} loading="lazy" style={{objectPosition:photo.position}}/>
+                  </picture>
                   <span>{business.name}<Icon kind="arrow" size={18}/></span>
                   <small>{business.sector}</small>
                 </BusinessProfileLink>
@@ -78,7 +82,10 @@ function Location({ place, active, select }: { place: typeof places[number]; act
             ))}
           </ul>}
           {'image' in place && <figure className={styles.city}>
-            <img src={assetPath('map-'+place.image+'.jpg')} alt={place.caption} loading="lazy"/>
+            <picture>
+              <source type="image/avif" srcSet={avifAssetPath('map-'+place.image+'.jpg')}/>
+              <img src={assetPath('map-'+place.image+'.jpg')} alt={place.caption} loading="lazy"/>
+            </picture>
             <figcaption>{place.caption}</figcaption>
           </figure>}
           {place.id === 'brazil' && rioMember && <Link className={styles.member}

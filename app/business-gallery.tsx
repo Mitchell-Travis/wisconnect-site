@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { assetPath } from './assets';
+import { avifAssetPath } from './avif-assets';
 import Icon from './site-icon';
 import type { BusinessPhoto } from './business-profiles';
 import styles from './business-gallery.module.css';
@@ -48,7 +49,10 @@ export function BusinessGallery({ photos, name }: { photos: BusinessPhoto[]; nam
           rail.current?.querySelectorAll('button')[next]?.focus();
         }}
         onClick={event => { trigger.current = event.currentTarget; setOpened(index); }}>
-        <img src={source(photo)} alt={photo.alt} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} style={{ objectPosition: photo.position }}/>
+        <picture>
+          {avifAssetPath(photo.src) && <source type="image/avif" srcSet={avifAssetPath(photo.src)}/>}
+          <img src={source(photo)} alt={photo.alt} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} style={{ objectPosition: photo.position }}/>
+        </picture>
         <span className={styles.caption}>{photos.length === 1 ? 'View photo' : `${index + 1} / ${photos.length} photos`}</span>
       </button>)}
     </div>
@@ -59,7 +63,10 @@ export function BusinessGallery({ photos, name }: { photos: BusinessPhoto[]; nam
     <dialog ref={dialog} className={styles.dialog} aria-label={name + ' expanded gallery'} onCancel={event => { event.preventDefault(); setOpened(null); }}>
       <div className={styles.galleryBar}><span>{name} · Gallery</span><button type="button" aria-label="Close photo gallery" onClick={() => setOpened(null)} autoFocus><Icon kind="close" size={22}/></button></div>
       {opened !== null && photos.map((photo, index) => <figure key={photo.src} data-photo-index={index} className={styles.fullPhoto}>
-        <img src={source(photo)} alt={photo.alt} loading="lazy"/>
+        <picture>
+          {avifAssetPath(photo.src) && <source type="image/avif" srcSet={avifAssetPath(photo.src)}/>}
+          <img src={source(photo)} alt={photo.alt} loading="lazy"/>
+        </picture>
         <figcaption><span>{photo.caption}</span><span>{photo.credit}</span></figcaption>
       </figure>)}
     </dialog>

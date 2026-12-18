@@ -1642,10 +1642,10 @@
 .page[data-home-system] .secondaryAction:hover { background: #fff; color: var(--plum); }
 .page[data-home-system] .heroStage { position: absolute; z-index: 0; inset: 0; display: block; width: 100%; height: var(--hero-card-height); margin: 0; overflow: hidden; border-radius: 24px; background: #322537; }
 .page[data-home-system] .heroStagePeople,
-.page[data-home-system] .heroStagePeople > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.page[data-home-system] .heroStagePeople > img { object-fit: cover; object-position: center 12%; opacity: 0; transition: opacity 1.1s ease-in-out; }
-.page[data-home-system] .heroStagePeople > img[data-active=true] { opacity: 1; }
-@media(prefers-reduced-motion:reduce) { .page[data-home-system] .heroStagePeople > img { transition: none; } }
+.page[data-home-system] .heroStagePeople img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.page[data-home-system] .heroStagePeople img { object-fit: cover; object-position: center 12%; opacity: 0; transition: opacity 1.1s ease-in-out; }
+.page[data-home-system] .heroStagePeople img[data-active=true] { opacity: 1; }
+@media(prefers-reduced-motion:reduce) { .page[data-home-system] .heroStagePeople img { transition: none; } }
 .page[data-home-system] .heroStageVeil { position: absolute; z-index: 1; inset: 0; background:
   linear-gradient(0deg, rgb(13 7 17 / 85%), rgb(13 7 17 / 49%) 33%, transparent 76%),
   linear-gradient(90deg, rgb(20 8 27 / 50%), transparent 76%); pointer-events: none; }
@@ -1675,7 +1675,7 @@
     animation: home-hero-mark .72s ease-in-out;
   }
   .heroFrame, .heroOpening { animation: home-hero-open 1.75s backwards; }
-  .heroStagePeople > img:first-child, .heroOpening picture { animation: home-hero-zoom 1s .76s cubic-bezier(.65,0,.2,1) backwards; }
+  .heroStagePeople > picture:first-child img, .heroOpening picture { animation: home-hero-zoom 1s .76s cubic-bezier(.65,0,.2,1) backwards; }
   .heroLine { animation: home-hero-line .85s 1.44s cubic-bezier(.2,.75,.2,1) backwards; }
   :is(.heroCopy, .heroOpening) h1 > span:nth-child(2) .heroLine { animation-delay: 1.58s; }
   .heroCopy h1 > span:nth-child(3) .heroLine { animation-delay: 1.72s; }
@@ -1734,7 +1734,7 @@
   .page[data-home-system] .heroActions { gap: 10px; margin-top: 24px; }
   .page[data-home-system] .primaryAction,
   .page[data-home-system] .secondaryAction { min-height: 46px; padding-inline: 14px; font-size: 14px; white-space: nowrap; }
-  .page[data-home-system] .heroStagePeople > img,
+  .page[data-home-system] .heroStagePeople img,
   .page[data-home-system] .heroStagePeople > video { object-position: 72% center; }
   .page[data-home-system] .heroBusinessRail { bottom: 8px; }
   .page[data-home-system] .heroBusinessGroup { gap: 32px; padding-right: 32px; }

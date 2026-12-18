@@ -12,6 +12,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react
 import Link from 'next/link';
 import { motion, MotionConfig } from 'motion/react';
 import { assetPath } from './assets';
+import { avifAssetPath } from './avif-assets';
 import styles from './page.module.css';
 import type { BusinessDirectoryHandle } from './business-directory';
 import { businesses, CooperativeOverview, BusinessDirectory, CommunityProjects } from './wisconnect-content';
@@ -300,7 +301,10 @@ export default function Home(){
           </div>
         </div>
         <figure className={styles.beliefVisual}>
-          <img src={assetPath('roseland-theatre-1240.webp')} srcSet={`${assetPath('roseland-theatre-640.webp')} 640w, ${assetPath('roseland-theatre-1240.webp')} 1240w`} sizes="(max-width: 760px) 90vw, 45vw" width="1240" height="620" loading="lazy" decoding="async" alt="Roseland Theatre, the proposed Wisdom Connection site in Chicago"/>
+          <picture>
+            <source type="image/avif" srcSet={`${assetPath('roseland-theatre-640.avif')} 640w, ${assetPath('roseland-theatre-1240.avif')} 1240w`} sizes="(max-width: 760px) 90vw, 45vw"/>
+            <img src={assetPath('roseland-theatre-1240.webp')} srcSet={`${assetPath('roseland-theatre-640.webp')} 640w, ${assetPath('roseland-theatre-1240.webp')} 1240w`} sizes="(max-width: 760px) 90vw, 45vw" width="1240" height="620" loading="lazy" decoding="async" alt="Roseland Theatre, the proposed Wisdom Connection site in Chicago"/>
+          </picture>
         </figure>
       </div>
       {cooperativeCards.map((card,index)=><article key={card.id} id={`belief-${card.id}`} className={styles.beliefCard} data-pillar={card.id} data-mobile-active={mobileBelief===card.id} aria-labelledby={`belief-${card.id}-title`}>
@@ -316,7 +320,10 @@ export default function Home(){
             <Link className={styles.beliefMobileLink} href={beliefPillars[index+1].href}>{beliefPillars[index+1].action} <Icon kind="arrow" size={18}/></Link>
           </div>
         </div>
-        <figure className={styles.beliefVisual}><img src={assetPath(card.image)} loading="lazy" decoding="async" alt={card.alt}/></figure>
+        <figure className={styles.beliefVisual}><picture>
+          {avifAssetPath(card.image) && <source type="image/avif" srcSet={avifAssetPath(card.image)}/>}
+          <img src={assetPath(card.image)} loading="lazy" decoding="async" alt={card.alt}/>
+        </picture></figure>
       </article>)}
     </div></section>
 
@@ -393,7 +400,10 @@ export default function Home(){
     <dialog ref={storyDialog} className={styles.profileDialog} aria-labelledby="story-dialog-title" onClose={()=>setSelectedStory(null)}>
       {selectedStory!==null&&<>
         <div className={styles.dialogToolbar}><span>Stories from the network</span><button type="button" className={styles.dialogClose} onClick={()=>storyDialog.current?.close()} autoFocus>Close <span aria-hidden="true"><Icon kind="close"/></span></button></div>
-        <img className={styles.storyDialogImage} src={assetPath(`story-${networkStories[selectedStory].image}-1400.webp`)} alt={networkStories[selectedStory].alt}/>
+        <picture>
+          {avifAssetPath(`story-${networkStories[selectedStory].image}-1400.webp`) && <source type="image/avif" srcSet={avifAssetPath(`story-${networkStories[selectedStory].image}-1400.webp`)}/>}
+          <img className={styles.storyDialogImage} src={assetPath(`story-${networkStories[selectedStory].image}-1400.webp`)} alt={networkStories[selectedStory].alt}/>
+        </picture>
         <article className={`${styles.dialogContent} ${styles.storyArticle}`}><p className="eyebrow">{networkStories[selectedStory].category}</p><h2 id="story-dialog-title">{networkStories[selectedStory].title}</h2>
           {networkStories[selectedStory].paragraphs.map(paragraph=><p key={paragraph}>{paragraph}</p>)}
           <p className={styles.storyCredit}>Editorial preview exploring our cooperative vision.</p>

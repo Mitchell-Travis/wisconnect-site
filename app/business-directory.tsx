@@ -20,13 +20,16 @@ const normalize=(value:string)=>value.normalize('NFKD').replace(/[\u0300-\u036f]
 function DirectoryPicture({business}:{business:PublicBusiness}) {
   if (business.id === 'bdavis' || business.id === 'ilava') {
     const design = business.id === 'bdavis';
-    const name = design ? 'bdavis-collaboration' : 'ilava-chicago-fashion-week-cover';
+    const name = design ? 'bdavis-event' : 'ilava-chicago-fashion-week-cover';
     const width = design ? 1200 : 1400;
-    return <img src={assetPath(name+'-640.webp')}
+    return <picture>
+      {design && <source type="image/avif" srcSet={`${assetPath(name+'-640.avif')} 640w, ${assetPath(name+'-1200.avif')} 1200w`} sizes="(max-width: 659px) 92vw, (max-width: 999px) 46vw, 420px"/>}
+      <img src={assetPath(name+'-640.webp')}
       srcSet={`${assetPath(name+'-640.webp')} 640w, ${assetPath(name+'-'+width+'.webp')} ${width}w`}
       sizes="(max-width: 659px) 92vw, (max-width: 999px) 46vw, 420px"
-      alt={design ? 'Women collaborating on design work at BDavis Designs' : 'ILAVA at Chicago Fashion Week'}
-      width="640" height="427" loading="lazy" decoding="async"/>;
+      alt={design ? 'Visitors at a BDavis Designs event booth' : 'ILAVA at Chicago Fashion Week'}
+      width="640" height={design ? 480 : 427} loading="lazy" decoding="async"/>
+    </picture>;
   }
   if(business.id==='momentum')return <img src={assetPath('momentum-community-960.webp')} width="960" height="720" alt="The counter and seating area inside Momentum Coffee" loading="lazy" decoding="async"/>;
   return <BusinessVisual business={business}/>;

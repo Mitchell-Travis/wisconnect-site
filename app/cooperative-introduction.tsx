@@ -14,7 +14,10 @@ export function CooperativeIntroduction({ full = false }: { full?: boolean }) {
         {!full && <Link data-ui="link" className={styles.link} href="/about/">Get to know the cooperative</Link>}
       </div>
       <figure className={styles.image} data-reveal-media>
-        <img src={assetPath('bdavis-collaboration-1200.webp')} srcSet={`${assetPath('bdavis-collaboration-640.webp')} 640w, ${assetPath('bdavis-collaboration-1200.webp')} 1200w`} sizes="(max-width: 760px) 100vw, 45vw" width="1200" height="800" alt="Women collaborating over design work at BDavis Designs" loading="lazy" decoding="async"/>
+        <picture>
+          <source type="image/avif" srcSet={`${assetPath('bdavis-three-women-640.avif')} 640w, ${assetPath('bdavis-three-women-1200.avif')} 1200w`} sizes="(max-width: 760px) 100vw, 45vw"/>
+          <img src={assetPath('bdavis-three-women-1200.webp')} srcSet={`${assetPath('bdavis-three-women-640.webp')} 640w, ${assetPath('bdavis-three-women-1200.webp')} 1200w`} sizes="(max-width: 760px) 100vw, 45vw" width="1200" height="801" alt="Three women together wearing BDavis Designs apparel" loading="lazy" decoding="async"/>
+        </picture>
         <figcaption>Ideas become possibilities when we connect.</figcaption>
       </figure>
       {full && <>
