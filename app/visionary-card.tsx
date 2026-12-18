@@ -38,7 +38,7 @@ export function VisionaryCard({ member, onReadProfile }: { member: Visionary; on
       <button ref={close} type="button" className={styles.close} aria-label={`Close bio for ${member.name}`} onClick={() => setFlipped(false)}>Close <TurnIcon/></button>
       <h3>{member.name}</h3>
       <p className={styles.bio}>{member.summary}</p>
-      <button type="button" className={styles.fullProfile} data-dialog-control onClick={event => { event.currentTarget.focus({ preventScroll: true }); onReadProfile(); }} aria-haspopup="dialog">Read full profile <span aria-hidden="true"><Icon kind="external"/></span></button>
+      <button type="button" data-ui="link" className={styles.fullProfile} data-dialog-control onClick={event => { event.currentTarget.focus({ preventScroll: true }); onReadProfile(); }} aria-haspopup="dialog">Read full profile <Icon kind="arrow" size={16}/></button>
     </div>
   </article>;
 }

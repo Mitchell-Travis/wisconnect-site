@@ -97,3 +97,8 @@
   .photo figcaption { padding: 80px 24px 20px; }
   .formActions > .primaryAction { padding-inline: 22px; }
 }
+
+.page .formActions :is(button,a) { min-height: var(--control-height); padding: var(--control-padding); font: 500 var(--type-body)/1.5 var(--font-sans); border-radius: var(--radius-control); }
+:global(body[data-type-system="square"] [data-home-system][data-home-edition]) .reviewHeading h2 { font: 500 var(--type-body)/1.5 var(--font-sans); letter-spacing: normal; }
+.page .field label { font: 500 var(--type-body)/1.5 var(--font-sans); }
+.page :is(.privacyNote,.progress > p,.progress li,.sectorNote,.emailFallback p) { font-size: var(--type-small); line-height: 1.5; }

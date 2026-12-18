@@ -18,6 +18,7 @@ export type CooperativeStory={
   imageLabel:string;
   imageCredit:string;
   imageSource?:string;
+  logo?:{image:string;alt:string};
   additionalImages?:{image:string;width:number;height:number;alt:string;caption:string}[];
   focus:string;
   paragraphs:string[];
@@ -44,20 +45,6 @@ export const cooperativeStories:CooperativeStory[]=[
       'The initiative is led by Elizabeth L. Carter, Esq., LLC and stewarded by WisConnect Holding Cooperative. The cooperative’s envisioned goods and services for Greater Roseland include a sit-down restaurant, café, shared kitchen, overnight childcare, African-sourced clothing, screen printing, a wellness and juice bar, publishing, business development and legal services.',
     ],
     links:[{label:'TCA Health',url:'https://tcahealth.org/'},{label:'Elizabeth L. Carter, Esq., LLC',url:'https://elcesq.com/'},{label:'WisConnect Holding Cooperative',url:'https://wisconnect.co/'}],
-  },
-  {
-    id:'enterprise-rooted-in-place',place:'Liberia',location:'River Cess and the wider Liberia network',status:'Areas of work',
-    title:'Enterprise rooted in place',
-    summary:'Entrepreneurs, local expertise and community assets shape the cooperative’s work in River Cess and the wider Liberia network.',
-    image:'project-local-agriculture-1400.webp',smallImage:'project-local-agriculture-640.webp',imageWidth:1400,imageHeight:933,
-    alt:'A woman tending crops in a green field',position:'center 50%',
-    imageLabel:'Illustrative imagery',imageCredit:'Illustrative photograph by Safari Consoler / Pexels; not a photograph of a WisConnect project site.',
-    imageSource:'https://www.pexels.com/photo/smiling-woman-with-basket-on-back-working-in-field-15897037/',
-    focus:'Agriculture · Professional support',
-    paragraphs:[
-      'In River Cess and the wider Liberia network, the focus is on entrepreneurs, local expertise and community assets. Agriculture, mining and business support form part of the effort to build cooperative economic opportunities.',
-      'WisConnect Cooperative Inc. in Liberia is an affiliate of the holding cooperative. Its focus includes agriculture, mining, industrial procurement, textiles and professional services, alongside consulting for construction, agriculture and food businesses.',
-    ],
   },
   {
     id:'building-bridges-in-panama',featureLabel:'Across the diaspora',place:'Panama',location:'Panama City, Panama',status:'September 2026 · International Cooperative Alliance Global Conference',
@@ -100,12 +87,12 @@ export const recoStory:CooperativeStory={
   title:'Renewable Energy Cooperative (RECO)',place:'Chicago',location:'Roseland, Chicago',
   status:'WisConnect subsidiary',focus:'Renewable energy · Community ownership',
   summary:'Renewable energy, community ownership, and opportunity in Roseland, Chicago.',
-  image:'reco-solar-illustrative-1400.webp',smallImage:'reco-solar-illustrative-640.webp',imageWidth:1400,imageHeight:1050,
-  alt:'Aerial view of solar panels and green fields; illustrative renewable-energy photography',position:'center',
-  imageLabel:'Illustrative solar imagery · Red Zeppelin / Pexels',
-  imageCredit:'Illustrative solar photography by Red Zeppelin / Pexels, photographed in Rockbeare, England. This is not a RECO project site.',
-  imageSource:'https://www.pexels.com/photo/solar-panels-on-a-green-field-4148472/',
-  // Expand only when Elizabeth’s approved description and supplied media arrive.
+  image:'Solar Panel Roof.avif',smallImage:null,imageWidth:1937,imageHeight:662,
+  alt:'Solar panels installed on the pitched roof of a building',position:'right center',
+  imageLabel:'Solar-panel roof',
+  imageCredit:'Solar-panel roof image supplied by WisConnect.',
+  logo:{image:'Wisconnect-RECO.png',alt:'Renewable Energy Cooperative (RECO) logo'},
+  // Expand the article only when approved descriptive copy arrives.
   paragraphs:['Renewable Energy Cooperative (RECO) is a WisConnect subsidiary. Its focus connects renewable energy, community ownership, and opportunity in Roseland, Chicago.'],
   source:{label:'Read the NPQ feature',url:'https://nonprofitquarterly.org/how-a-renewable-energy-cooperative-is-bringing-economic-justice-and-community-to-chicagos-south-side/'},
 };

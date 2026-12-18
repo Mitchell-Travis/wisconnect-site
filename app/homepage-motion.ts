@@ -1,6 +1,6 @@
 'use client';
 
-import type { RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -10,12 +10,21 @@ gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
 // Entrances own only static content. The hero, pinned chapters, portrait rail,
 // dialogs and changing directory results keep their own animation controllers.
-export function useHomepageMotion(ref: RefObject<HTMLElement | null>, reduced: boolean | null) {
+export function useHomepageMotion(ref: RefObject<HTMLElement | null>) {
+  const [reduced, setReduced] = useState<boolean | null>(null);
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduced(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
   useGSAP(() => {
     const root = ref.current;
     if (!root || reduced !== false) return;
     const entrances = new Map<HTMLElement, gsap.core.Animation>();
-    const excluded = '#top, dialog, [hidden], [data-scene-copy], #about, #member-stories';
+    const excluded = '#top, dialog, [hidden], #about, #member-stories, #what-we-do, #global-reach';
     const closingCover = (element: HTMLElement) => element.closest('#join')?.closest('[data-home-closing]')?.querySelector<HTMLElement>('#faq');
     const upcoming = (element: HTMLElement) => !element.closest(excluded)
       && element.getClientRects().length > 0
@@ -39,6 +48,29 @@ export function useHomepageMotion(ref: RefObject<HTMLElement | null>, reduced: b
         return `clamp(${Math.max(uncovered, inView)})`;
       } };
     };
+
+    const reach = root.querySelector<HTMLElement>('#global-reach');
+    const map = reach?.querySelector<HTMLElement>('#impact-map');
+    if (reach && map && reach.getBoundingClientRect().top > window.innerHeight * .8) {
+      const heading = reach.querySelector('header')!;
+      const copy = gsap.timeline({ scrollTrigger: { trigger: heading, start: 'clamp(top 80%)', once: true } });
+      copy.from(heading.querySelectorAll('p,h2'), {
+        yPercent: 120, duration: .72, stagger: .16, ease: 'power3.out', clearProps: 'transform',
+      }).from(heading.querySelector('a'), { opacity: 0, duration: .48, clearProps: 'opacity' }, .53);
+      entrances.set(heading, copy);
+
+      // Start in the visible part of the pannable map, even on a narrow phone.
+      const origin = () => map.parentElement!.scrollLeft + map.parentElement!.clientWidth / 2;
+      const reveal = gsap.timeline({ scrollTrigger: { trigger: map, start: 'clamp(top 86%)', once: true } });
+      reveal.fromTo(map.querySelector('img'),
+        { clipPath: () => `circle(0% at ${origin()}px 50%)` },
+        { clipPath: () => `circle(110% at ${origin()}px 50%)`, duration: 1.9, ease: 'power1.out', clearProps: 'clipPath' },
+      ).fromTo(map.querySelectorAll('[data-place]'), { opacity: 0, '--pin-scale': .35 }, {
+        opacity: 1, '--pin-scale': 1, duration: .48, stagger: { from: 'center', each: .09 },
+        ease: 'back.out(1.5)', clearProps: '--pin-scale,opacity',
+      }, .12);
+      entrances.set(map, reveal);
+    }
 
     for (const heading of select('h2[data-section-headline], h2[data-motion-headline]')) {
       const readable = heading.innerText.replace(/\s+/g, ' ').trim();
@@ -121,4 +153,5 @@ export function useHomepageMotion(ref: RefObject<HTMLElement | null>, reduced: b
       root.removeEventListener('focusin', revealFocused);
     };
   }, { scope: ref, dependencies: [reduced], revertOnUpdate: true });
+  return reduced;
 }

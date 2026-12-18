@@ -7,11 +7,11 @@ export function CooperativeIntroduction({ full = false }: { full?: boolean }) {
   return <section id="purpose" className={styles.section} aria-labelledby="purpose-title">
     <div className={styles.inner}>
       <div className={styles.copy} data-home-reveal>
-        <p className={styles.eyebrow}>Independent businesses. Collective ambition.</p>
+        <p data-type="eyebrow" className={styles.eyebrow}>Independent businesses. Collective ambition.</p>
         <Heading id="purpose-title" data-section-headline>Your strengths.<br/>Our shared <em>future.</em></Heading>
-        <p className={styles.lede} data-section-description>{full ? 'WisConnect brings Black women entrepreneurs and visionaries together across Africa and the diaspora.' : 'We connect Black women-led businesses through shared knowledge, collective resources, business and working relationships and a vision for community ownership.'}</p>
-        {full && <p className={styles.description}>A holding cooperative built around shared knowledge, collective resources, business and working relationships and a long-term vision for community-owned assets.</p>}
-        {!full && <Link className={styles.link} href="/about/">Get to know the cooperative</Link>}
+        <p data-type="lead" className={styles.lede} data-section-description>{full ? 'WisConnect brings Black women entrepreneurs and visionaries together across Africa and the diaspora.' : 'We connect Black women-led businesses through shared knowledge, resources and relationships, with a long-term vision for community ownership.'}</p>
+        {full && <p data-type="body" className={styles.description}>A holding cooperative built around shared knowledge, collective resources, business and working relationships and a long-term vision for community-owned assets.</p>}
+        {!full && <Link data-ui="link" className={styles.link} href="/about/">Get to know the cooperative</Link>}
       </div>
       <figure className={styles.image} data-reveal-media>
         <img src={assetPath('bdavis-collaboration-1200.webp')} srcSet={`${assetPath('bdavis-collaboration-640.webp')} 640w, ${assetPath('bdavis-collaboration-1200.webp')} 1200w`} sizes="(max-width: 760px) 100vw, 45vw" width="1200" height="800" alt="Women collaborating over design work at BDavis Designs" loading="lazy" decoding="async"/>

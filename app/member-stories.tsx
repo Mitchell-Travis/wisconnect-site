@@ -129,7 +129,7 @@ export function MemberStories({ onBusiness, onMember }: { onBusiness: (id: strin
         <div className={styles.heading}>
           <p className="eyebrow">People behind the businesses</p>
           <h2 id="member-stories-title" data-section-headline>Experience worth<br/><em>sharing.</em></h2>
-          <p className={styles.description} data-section-description>Meet the people in our cooperative.<br/>Select a portrait to discover their business.</p>
+          <p data-type="body" className={styles.description} data-section-description>Meet the people in our cooperative.<br/>Select a portrait to discover their business.</p>
         </div>
         <div className={styles.portraits}>
           {[0, 1, 2, 3].map(slot => {

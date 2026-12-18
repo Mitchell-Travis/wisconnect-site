@@ -134,22 +134,21 @@ export default function JoinPage(){
 
         {receipt === null && <form className={styles.form} onSubmit={continueApplication} noValidate aria-labelledby="step-title">
           <div key={step} className={styles.stepContent}>
-            <p className={styles.eyebrow}>{step===0?'Membership interest':steps[step]}</p>
+            <p data-type="eyebrow" className={styles.eyebrow}>{step===0?'Membership interest':steps[step]}</p>
             <h1 id="step-title" ref={heading} tabIndex={-1}>{titles[step]}</h1>
-            <p className={styles.description}>{direct && step===3 ? 'Check your introduction before submitting it to WisConnect.' : descriptions[step]}</p>
+            <p data-type="body" className={styles.description}>{direct && step===3 ? 'Check your introduction before submitting it to WisConnect.' : descriptions[step]}</p>
 
             {invalidFields.length>0&&<div ref={summary} className={styles.errorSummary} role="alert" tabIndex={-1}><strong>Check these details.</strong><ul>{invalidFields.map(key=><li key={key}><a href={'#'+(key==='name'?'full-name':key)} onClick={event=>{event.preventDefault();document.getElementById(key==='name'?'full-name':key)?.focus();}}>{fieldLabels[key]}: {errors[key]}</a></li>)}</ul></div>}
             {step===0&&<>
               <button className={`${styles.primaryAction} ${styles.startAction}`} type="submit">Introduce yourself<ArrowIcon/></button>
-              <p className={styles.deliveryNote}>No account needed to introduce yourself.</p>
+              <p className={styles.deliveryNote}>No account needed. Answer five questions, then {direct?'review and submit your introduction.':'review and send the draft from your email app.'}</p>
               <section className={styles.introductionGuide} aria-labelledby="introduction-guide-title">
-                <h2 id="introduction-guide-title">Three steps to a conversation</h2>
+                <h2 id="introduction-guide-title">Two ways to take part</h2>
                 <ol>
-                  <li><span aria-hidden="true">01</span><div><h3>Answer five questions.</h3><p>Tell us about you, your work and what you’d like to contribute.</p></div></li>
-                  <li><span aria-hidden="true">02</span><div><h3>{direct?'Review & submit.':'Review & email.'}</h3><p>{direct?'Review your answers, then submit them. Nothing sends automatically.':'Review your answers, then send the draft from your email app.'}</p></div></li>
-                  <li><span aria-hidden="true">03</span><div><h3>Talk with the team.</h3><p>Discuss eligibility, fees and what comes next.</p></div></li>
+                  <li><span aria-hidden="true">01</span><div><h3>Member-Owners</h3><p>Take part in the cooperative’s shared ownership and collective decisions. Membership agreements set out rights, responsibilities and financial terms.</p></div></li>
+                  <li><span aria-hidden="true">02</span><div><h3>Member-Subscribers</h3><p>Planned access to workshops, coaching and a global trade network. Subscriptions are not open yet. <Link href="/marketplace/">See planned benefits</Link>.</p></div></li>
                 </ol>
-                <p className={styles.guideNote}>An introduction does not confirm membership. Eligibility, terms and opportunities are still being finalized.</p>
+                <p className={styles.guideNote}>Ask the team about eligibility, fees and the right path for you. Membership terms are still being finalized; an introduction does not confirm membership.</p>
               </section>
             </>}
 
@@ -173,14 +172,14 @@ export default function JoinPage(){
 
             {step>0&&<div className={styles.actions}>
               <button className={styles.backButton} disabled={sending || submission.current !== null} type="button" onClick={()=>{if(editing)setAnswers(beforeEdit.current);goToStep(editing?3:step-1);}}><ArrowIcon/>{editing?'Cancel edit':'Back'}</button>
-              {step<3?<button className={styles.primaryAction} type="submit">{editing?'Save and review':step===2?'Review introduction':'Continue'}<ArrowIcon/></button>:direct?<button className={styles.primaryAction} type="submit" disabled={sending}>{sending ? 'Submitting…' : submission.current ? 'Retry submission' : 'Submit introduction'}<ArrowIcon/></button>:<a className={styles.primaryAction} href={emailUrl} onClick={()=>setPrepared(true)}>Open email draft<ArrowIcon/></a>}
+              {step<3?<button data-ui="button" className={styles.primaryAction} type="submit">{editing?'Save and review':step===2?'Review introduction':'Continue'}<ArrowIcon/></button>:direct?<button data-ui="button" className={styles.primaryAction} type="submit" disabled={sending}>{sending ? 'Submitting…' : submission.current ? 'Retry submission' : 'Submit introduction'}<ArrowIcon/></button>:<a data-ui="button" className={styles.primaryAction} href={emailUrl} onClick={()=>setPrepared(true)}>Open email draft<ArrowIcon/></a>}
             </div>}
 
             {sendError&&<div className={styles.errorSummary} role="alert"><strong>{sendError}</strong><p>{submission.current ? 'Your submitted answers are kept unchanged so a retry cannot create a duplicate.' : 'You can edit your answers before trying again.'}</p></div>}
-            {step===3&&!direct&&<div className={styles.emailFallback}><button type="button" onClick={copyApplication}>Copy introduction</button><p role="status">{copyStatus}</p><details><summary>View introduction text</summary><label htmlFor="application-text" className={styles.textLabel}>Copy this text into an email to hello@wisconnect.co.</label><textarea id="application-text" value={application} readOnly rows={9}/></details></div>}
+            {step===3&&!direct&&<div className={styles.emailFallback}><p>Using webmail? Copy your introduction and email it to hello@wisconnect.co.</p><button type="button" onClick={copyApplication}>Copy introduction</button><p role="status">{copyStatus}</p><details><summary>View introduction text</summary><label htmlFor="application-text" className={styles.textLabel}>Copy this text into an email to hello@wisconnect.co.</label><textarea id="application-text" value={application} readOnly rows={9}/></details></div>}
           </div>
         </form>}
-        {receipt !== null && <div className={styles.confirmation} role="status"><h1 id="step-title" ref={receiptHeading} tabIndex={-1}>Introduction received.</h1><p>Reference #{receipt}. Your answers have been saved for the WisConnect team to review.</p><p>This is an expression of interest, not membership approval or an account invitation. No confirmation email has been sent.</p><Link className={styles.primaryAction} href="/">Back to WisConnect<ArrowIcon/></Link></div>}
+        {receipt !== null && <div className={styles.confirmation} role="status"><h1 id="step-title" ref={receiptHeading} tabIndex={-1}>Introduction received.</h1><p>Reference #{receipt}. Your answers have been saved for the WisConnect team to review.</p><p>This is an expression of interest, not membership approval or an account invitation. No confirmation email has been sent.</p><Link data-ui="button" className={styles.primaryAction} href="/">Back to WisConnect<ArrowIcon/></Link></div>}
         <p className={styles.privacyNote}>{step===0?'Already a member? ':direct ? (receipt !== null ? 'Your introduction is visible only to WisConnect administrators. ' : 'Your answers stay in this tab until you submit them. Submitted introductions are stored for administrator review. ') : 'Your answers stay in this tab. Reloading clears them. Nothing is sent until you send the email. '}{step===0&&<><Link href="/login">Sign in</Link><span aria-hidden="true"> · </span></>} <Link href="/terms">Terms & Conditions</Link></p>
         <noscript><p>Please enable JavaScript to use the guided application, or email <a href="mailto:hello@wisconnect.co">hello@wisconnect.co</a> to introduce yourself.</p></noscript>
       </section>

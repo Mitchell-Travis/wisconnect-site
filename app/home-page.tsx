@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemberReturn } from './business-return';
 import { SiteHeader } from './site-header';
 import { SiteFooter } from './site-footer';
 import { FooterSocials } from './footer-socials';
@@ -21,6 +22,7 @@ import { BusinessSectors } from './business-sectors-gallery';
 import { VisionaryCard } from './visionary-card';
 import { memberProfiles } from './member-profiles';
 import { MemberProfileContent } from './member-profile-content';
+import { DiasporaMap } from './diaspora-map';
 import { HeroAnimation } from './hero-animation';
 import { HeroScrollTransition } from './hero-scroll-transition';
 import { sectors, sectorBusinessIds, type Sector } from './business-sectors';
@@ -57,23 +59,6 @@ const cooperativeCards = [
   {id:'capital',label:'Capital',step:'02',heading:'Give good ideas',accent:'room to grow.',description:beliefPillars[1].description,detail:beliefPillars[1].title,image:'account-join-conversation-1200.webp',alt:'Illustrative photograph of women sharing ideas around a table'},
   {id:'communities',label:'Communities',step:'03',heading:'Stronger businesses.',accent:'Stronger communities.',description:beliefPillars[2].description,detail:beliefPillars[2].title,image:'momentum-cafe-960.webp',alt:'People gathering at Momentum Coffee'}
 ] as const;
-const regions = {
-  Africa: 'Liberia · An affiliate cooperative with member businesses and a focus on local enterprise, agriculture, mining and professional support.',
-  'United States': 'Chicago · Businesses in food, child care, design and professional services, connected by a cooperative vision for Greater Roseland.',
-  'Brazil / South America': 'Brazil · Part of the wider diaspora connection vision; no local business listings or active projects are presented here.',
-  'Vietnam / Southeast Asia': 'Vietnam · A developing connection, with local business and project content to follow as the work takes shape.',
-} as const;
-
-type Region = keyof typeof regions;
-
-const impactPlaces: {region:Region;label:string;x:number;y:number;route?:string}[] = [
-  // Approximate country anchors in the map's equirectangular projection, not office locations.
-  {region:'Africa',label:'Liberia',x:474,y:220},
-  {region:'United States',label:'United States',x:228,y:129,route:'M474 220 Q355 20 228 129'},
-  {region:'Brazil / South America',label:'Brazil',x:356,y:277,route:'M474 220 Q388 167 356 277'},
-  {region:'Vietnam / Southeast Asia',label:'Vietnam',x:800,y:199,route:'M474 220 Q658 40 800 199'}
-];
-
 // Sector list supplied by Elizabeth Carter on September 26, 2026 (Chicago).
 const sectorStories: Record<Sector,{image:string|null;alt:string;position:string;description:string}> = {
   'Coffee shops': {
@@ -134,15 +119,7 @@ const backgroundAssets = {
 export default function Home(){
   const mainRef=useRef<HTMLElement>(null);
   const businessDirectory=useRef<BusinessDirectoryHandle>(null);
-  const [reducedMotion,setReducedMotion]=useState<boolean|null>(null);
-  useEffect(()=>{
-    const media=window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update=()=>setReducedMotion(media.matches);
-    update();
-    media.addEventListener('change',update);
-    return()=>media.removeEventListener('change',update);
-  },[]);
-  useHomepageMotion(mainRef,reducedMotion);
+  const reducedMotion=useHomepageMotion(mainRef);
   const [beliefPillar,setBeliefPillar]=useState(0);
   const [mobileBelief,setMobileBelief]=useState('land');
   const beliefStack=useRef<HTMLDivElement>(null);
@@ -200,14 +177,11 @@ export default function Home(){
     return()=>observer.disconnect();
   },[]);
   const [navigationBlocked,setNavigationBlocked]=useState(false);
-  const [region,setRegion]=useState<Region>('Africa');
   const [impactMetric,setImpactMetric]=useState(0);
   const [impactHover,setImpactHover]=useState<number|null>(null);
   const impactIndicator=impactHover??impactMetric;
-  const impactVisual=useRef<HTMLDivElement>(null);
-  const impactInView=useInView(impactVisual,{amount:.2});
-  const animateImpact=impactInView&&reducedMotion===false;
   const [selectedMember,setSelectedMember]=useState<number|null>(null);
+  useMemberReturn(setSelectedMember);
   function openMemberByName(name:string){
     const index=memberProfiles.findIndex(member=>member.name===name);
     if(index>=0)setSelectedMember(index);
@@ -249,19 +223,27 @@ export default function Home(){
       if(dialog?.open)dialog.close();
     };
   },[selectedMember,selectedStory]);
-  return <MotionConfig reducedMotion="user"><div className={`${styles.page} ${refresh.home}`} data-home-system data-home-edition="editorial" data-nav-scrolled={false} style={backgroundAssets} onPointerDownCapture={event=>{event.currentTarget.dataset.inputMethod='pointer';}} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))event.currentTarget.dataset.inputMethod='keyboard';}}>
+  return <MotionConfig reducedMotion="user"><div className={`${styles.page} ${refresh.home}`} data-home-system data-home-edition="editorial" data-home-type data-nav-scrolled={false} style={backgroundAssets} onPointerDownCapture={event=>{event.currentTarget.dataset.inputMethod='pointer';}} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))event.currentTarget.dataset.inputMethod='keyboard';}}>
     <SiteHeader home onMenuChange={setNavigationBlocked}/>
     <main ref={mainRef} id="main-content" tabIndex={-1} inert={navigationBlocked}>
     <section id="top" className={styles.hero} aria-labelledby="hero-title">
+      <img className={styles.heroMark} src={assetPath('wisconnect-logo-approved-320.webp')} width="320" height="218" alt=""/>
       <div className={styles.heroFrame}>
         <div className={styles.heroGrid}>
           <div className={styles.heroCopy}>
-            <p className={styles.heroTag}>WisConnect Cooperative</p>
-            <h1 id="hero-title">{['Where Shared Vision','Becomes Shared Power'].map(line=><span key={line}>{line.split(' ').map((word,index)=><Fragment key={word}>{index>0 ? ' ' : ''}<span className={styles.heroWord}>{word}</span></Fragment>)}{' '}</span>)}</h1>
-            <p className={styles.heroIntroduction}>A cooperative connecting Black women entrepreneurs across Africa and the diaspora.</p>
+            <h1 id="hero-title">
+              {['Where shared', 'vision becomes', 'shared power'].map(line=>(
+                <span key={line}>
+                  <span className={styles.heroLine}>
+                    {line.split(' ').map((word,index)=><Fragment key={word}>{index>0 ? ' ' : ''}<span className={styles.heroWord}>{word}</span></Fragment>)}
+                  </span>{' '}
+                </span>
+              ))}
+            </h1>
+            <p data-type="hero-original" className={styles.heroIntroduction}>A cooperative connecting Black women entrepreneurs across Africa and the diaspora.</p>
             <div className={styles.heroActions}>
               <Link className={styles.primaryAction} href="/businesses/">Explore businesses</Link>
-              <Link className={styles.secondaryAction} href="/join/">Become a member</Link>
+              <Link className={styles.secondaryAction} href="/join/">Explore membership</Link>
             </div>
           </div>
         </div>
@@ -297,7 +279,7 @@ export default function Home(){
         <div id="member-cards" data-motion-stagger className={styles.memberGrid} role="group" aria-label="Member profiles">
           {homepageMemberIndexes.map(index=><VisionaryCard key={memberProfiles[index].name} member={memberProfiles[index]} onReadProfile={()=>setSelectedMember(index)}/>)}
         </div>
-        <div className={styles.memberConnection}><Link className={styles.memberBrowse} href="/members/">Meet all {memberProfiles.length} members <ArrowUpRightIcon/></Link><Link className={styles.contentLink} href="/contact">Ask about an introduction <ArrowUpRightIcon/></Link></div>
+        <div className={styles.memberConnection}><Link data-ui="button" className={styles.memberBrowse} href="/members/">Meet all {memberProfiles.length} members <ArrowUpRightIcon/></Link><Link className={styles.contentLink} href="/contact">Ask about an introduction <ArrowUpRightIcon/></Link></div>
       </div>
     </section>
 
@@ -323,7 +305,7 @@ export default function Home(){
       <div id="belief-land" className={styles.beliefCard} data-pillar="land" data-mobile-active={mobileBelief==='land'}>
         <div className={styles.beliefCopy}>
           <div>
-            <p className={styles.beliefEyebrow}><span><span className={styles.beliefMobileIcon}><Icon kind="home" size={18}/></span>Land<span className={styles.beliefDesktopLabel}> · What we bring together</span></span></p>
+            <p data-type="eyebrow" className={styles.beliefEyebrow}><span><span className={styles.beliefMobileIcon}><Icon kind="home" size={18}/></span>Land<span className={styles.beliefDesktopLabel}> · What we bring together</span></span></p>
             <h2 id="belief-title" data-section-headline>A place to take root.<span>Room to grow.</span></h2>
             <p data-section-description className={styles.beliefDescription}>{beliefPillars[0].description}</p>
           </div>
@@ -331,7 +313,7 @@ export default function Home(){
             <div className={styles.beliefChoices} role="group" aria-label="Explore our cooperative belief">
               {beliefPillars.map((pillar,index)=><button key={pillar.label} type="button" aria-pressed={beliefPillar===index} aria-controls="belief-detail" onClick={()=>setBeliefPillar(index)}><span aria-hidden="true">0{index+1}</span>{pillar.label}</button>)}
             </div>
-            <div id="belief-detail" className={styles.beliefDetail} aria-live="polite" aria-atomic="true"><p><strong>{beliefPillars[beliefPillar].title}</strong> {beliefPillars[beliefPillar].description}</p></div>
+            <div id="belief-detail" className={styles.beliefDetail} aria-live="polite" aria-atomic="true">{beliefPillar===0?<p><strong>Roseland pilot.</strong> The Wisdom Connection Initiative is a proposed development in Greater Roseland, Chicago.</p>:<p><strong>{beliefPillars[beliefPillar].title}</strong> {beliefPillars[beliefPillar].description}</p>}</div>
             <div className={styles.beliefActions}><Link href="/join">Introduce yourself <ArrowUpRightIcon/></Link><a href="#belief-capital">Explore the cooperative <ArrowUpRightIcon/></a></div>
           </div>
         </div>
@@ -342,7 +324,7 @@ export default function Home(){
       {cooperativeCards.map(card=><article key={card.id} id={`belief-${card.id}`} className={styles.beliefCard} data-pillar={card.id} data-mobile-active={mobileBelief===card.id} aria-labelledby={`belief-${card.id}-title`}>
         <div className={styles.beliefCopy}>
           <div>
-            <p className={styles.beliefEyebrow}><span><span className={styles.beliefMobileIcon}><Icon kind={card.id==='capital'?'wallet':'people'} size={18}/></span><span className={styles.beliefDesktopLabel}>{card.step} · </span>{card.label}</span></p>
+            <p data-type="eyebrow" className={styles.beliefEyebrow}><span><span className={styles.beliefMobileIcon}><Icon kind={card.id==='capital'?'wallet':'people'} size={18}/></span><span className={styles.beliefDesktopLabel}>{card.step} · </span>{card.label}</span></p>
             <h3 id={`belief-${card.id}-title`} data-section-headline>{card.heading}<span>{card.accent}</span></h3>
             <p data-section-description className={styles.beliefDescription}>{card.description}</p>
           </div>
@@ -396,28 +378,7 @@ export default function Home(){
         </dl>
         <p id="impact-note" className={styles.impactNote}>Awaiting verification. Member totals, business totals, project activity and community outcomes will be published with sources and reporting dates once approved.</p>
         </>}
-        <div id="global-reach" ref={impactVisual} className={styles.impactVisual}>
-          <p className="eyebrow">Across the diaspora</p><h2 id="connections-title" data-section-headline className={styles.connectionTitle} data-home-reveal>Local roots. Diaspora connections.</h2>
-          <p data-section-description className={styles.connectionCopy}>Rooted in Chicago and Liberia, with developing connections in Brazil and Vietnam.</p>
-          <div className={styles.impactMapIntro}><span className="eyebrow">Local roots. Shared possibilities.</span><span>Explore current roots and developing connections.</span></div>
-          <svg id="impact-map" className={styles.impactMap} viewBox="0 0 1000 440" fill="none" aria-hidden="true" focusable="false">
-            <image href={assetPath('impact-world.svg')} width="1000" height="440"/>
-            {impactPlaces.filter(place=>place.route).map(place=><g key={place.region} className={styles.impactRoute} data-active={region==='Africa'||region===place.region}>
-              <path d={place.route} stroke="currentColor" strokeOpacity=".18"/>
-              <motion.path key={`${impactMetric}-${region}`} d={place.route} stroke="currentColor" strokeWidth="2" strokeLinecap="round" initial={false} animate={{pathLength:animateImpact?[0,1]:1}} transition={{duration:animateImpact?1.4:0,ease:'easeOut'}}/>
-            </g>)}
-            {impactPlaces.map((place,index)=><g key={place.region} className={styles.impactPin} data-active={region===place.region}>
-              <circle cx={place.x} cy={place.y} r="15" fill="currentColor" opacity=".12"/>
-              <motion.circle cx={place.x} cy={place.y} r="15" opacity=".35" stroke="currentColor" strokeWidth="1.5" initial={false} animate={{r:animateImpact?[6,28]:15,opacity:animateImpact?[.7,0]:.35}} transition={{duration:animateImpact?2.4:0,repeat:animateImpact?Infinity:0,delay:animateImpact?index*.35:0,ease:'easeOut'}}/>
-              <circle cx={place.x} cy={place.y} r="7" fill="currentColor" stroke="#fff" strokeWidth="2"/>
-              <text x={place.x} y={place.y+32} textAnchor="middle" fill="currentColor">{place.label}</text>
-            </g>)}
-          </svg>
-          <div className={styles.impactRegions} role="group" aria-label="Countries in the connection vision">
-            {impactPlaces.map(place=><button key={place.region} type="button" aria-pressed={region===place.region} aria-controls="impact-region-detail" onClick={()=>setRegion(place.region)}>{place.label}</button>)}
-          </div>
-          <p id="impact-region-detail" className={styles.impactRegionDetail} aria-live="polite">{regions[region]}</p>
-        </div>
+        <DiasporaMap/>
       </div>
     </section>
 
@@ -442,7 +403,7 @@ export default function Home(){
       </div>
       <div id="story-detail" className={styles.storyDetail}>
         <div aria-live="polite" aria-atomic="true"><motion.p key={activeStory} initial={reducedMotion?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:.3}}><strong>{networkStories[activeStory].title}</strong> {networkStories[activeStory].description}</motion.p></div>
-        <button type="button" className={styles.storyRead} onClick={()=>setSelectedStory(activeStory)} aria-haspopup="dialog">Read the story <ArrowUpRightIcon/></button>
+        <button type="button" data-ui="button" className={styles.storyRead} onClick={()=>setSelectedStory(activeStory)} aria-haspopup="dialog">Read the story <ArrowUpRightIcon/></button>
       </div>
       <p className={styles.storyNote}>From the WisConnect perspective · Editorial previews</p>
     </div></section>}

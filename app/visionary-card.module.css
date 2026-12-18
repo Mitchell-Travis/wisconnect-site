@@ -7,28 +7,28 @@
 .view { display: none; }
 .close svg { width: 20px; height: 20px; flex-shrink: 0; }
 .info { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; }
-.info strong { font-size: 18px; line-height: 1.35; font-weight: 600; }
-.role { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.info strong { font: 500 var(--type-card)/1.2 var(--font-sans); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.role { color: var(--muted); font-size: var(--type-small); line-height: 1.5; }
 .front:focus-visible { outline: 3px solid var(--purple); outline-offset: 4px; }
 .back { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px; background: #fff; overflow: hidden; transform: rotateY(180deg); }
 .card[data-flipped="true"] .front { transform: rotateY(-180deg); }
 .card[data-flipped="true"] .back { position: relative; transform: rotateY(0); }
-.close { display: inline-flex; justify-content: flex-end; align-items: center; gap: 6px; align-self: flex-end; min-height: 44px; margin: -8px -4px -6px 0; padding: 4px; border: 0; background: transparent; color: var(--purple); font: inherit; font-size: 12px; cursor: pointer; }
+.close { display: inline-flex; justify-content: flex-end; align-items: center; gap: 8px; align-self: flex-end; min-height: 44px; margin: -8px -4px -6px 0; padding: 4px; border: 0; background: transparent; color: var(--purple); font: 400 var(--type-small)/1.5 var(--font-sans); cursor: pointer; }
 .back h3 { margin: 0; font-family: inherit; font-size: 19px; font-weight: 500; line-height: 1.25; letter-spacing: 0; }
-.bio { flex: 1; margin: 0; font-size: 14px; line-height: 1.65; }
+.bio { flex: 1; margin: 0; font-size: var(--type-body); line-height: var(--leading-body); }
 .fullProfile { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 8px 0 0; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--purple); text-align: left; font: inherit; font-size: 12px; cursor: pointer; }
 .back button:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; border-radius: 2px; }
 @media (min-width: 761px) and (max-width: 899px) {
   .info { gap: 4px; padding-top: 10px; }
-  .info strong { font-size: 16px; }
-  .role, .location { font-size: 12px; }
+  .info strong { font-size: var(--type-card); }
+  .role, .location { font-size: var(--type-small); }
 }
 @media (max-width: 760px) {
-  .view { display: inline-flex; align-items: center; align-self: flex-start; gap: 5px; margin-top: 4px; color: var(--purple); font-size: 11px; line-height: 1.5; }
-  .view svg { width: 13px; height: 13px; }
+  .view { display: inline-flex; align-items: center; align-self: flex-start; gap: 8px; margin-top: 4px; color: var(--purple); font-size: var(--type-small); line-height: 1.5; }
+  .view svg { width: 16px; height: 16px; }
   .info { padding-top: 12px; }
-  .info strong { font-size: 16px; }
-  .role { font-size: 12px; }
+  .info strong { font-size: var(--type-card); }
+  .role { font-size: var(--type-small); }
   .back { padding: 12px; gap: 8px; }
   .back h3 { font-size: 16px; }
 }
@@ -36,7 +36,7 @@
   .front, .back { transition: none; }
 }
 
-.location { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.location { color: var(--muted); font-size: var(--type-small); line-height: 1.5; }
 
 @media(prefers-reduced-motion:no-preference) {
   .view { transition: color .2s; }

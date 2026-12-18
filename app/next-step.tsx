@@ -10,11 +10,11 @@ export function NextStep() {
     <div className={styles.inner} data-content-rail>
       <div className={styles.composition}>
         <div className={styles.statement} data-home-reveal>
-          <p className={styles.eyebrow}>Your next step. Our shared future.</p>
+          <p data-type="eyebrow" className={styles.eyebrow}>Your next step. Our shared future.</p>
           <h2 id="join-title" data-section-headline>Bring your<br/>experience.<br/><em>Shape what grows.</em></h2>
-          <p data-section-description className={styles.lede}>Your business, knowledge and ideas have a place in the conversation.</p>
-          <Link className={styles.primary} href="/join">Introduce yourself</Link>
-          <Link className={styles.secondary} href="/contact">Explore a partnership</Link>
+          <p data-section-description data-type="lead" className={styles.lede}>Your business, knowledge and ideas have a place in the conversation.</p>
+          <Link data-ui="button" className={styles.primary} href="/join">Introduce yourself</Link>
+          <Link data-ui="link" className={styles.secondary} href="/contact">Explore a partnership</Link>
         </div>
         <div className={styles.artwork} data-reveal-media aria-hidden="true">
           <img src={assetPath('next-step-gold-ribbon.png')} width="1254" height="1254" alt="" loading="lazy"/>

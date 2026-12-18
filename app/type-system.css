@@ -1,0 +1,232 @@
+/* Measured from squareup.com/us/en, 7 December 2026.
+   Square's CSS uses a 10px rem; our document keeps the accessible 16px root.
+   Cash Sans, Exact Block and Cash Sans Mono are self-hosted through next/font.
+   The source manifest is app/fonts/square-font-sources.json. */
+body[data-type-system="square"] {
+  --font-sans: var(--font-square-sans), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-square-display), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-square-mono), "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --type-display: 3.5rem;
+  --type-hero: 3.5rem;
+  --type-closing: 3rem;
+  --type-page: 2.75rem;
+  --type-heading: 2rem;
+  --type-subheading: 1.75rem;
+  --type-card: 1.25rem;
+  --type-small-heading: 1.125rem;
+  --type-lead: 1.25rem;
+  --type-body: 1rem;
+  --type-small: .875rem;
+  --type-label: .75rem;
+  --type-nav: .9375rem;
+  --leading-heading: 1.125;
+  --leading-body: 1.5;
+  --tracking-heading: -.02em;
+  --radius-control: 3.125rem;
+  --control-height: 2.875rem;
+  --control-padding: .625rem 1.25rem;
+  --type-link: 1rem;
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  font-synthesis: none;
+}
+@media (min-width: 1024px) {
+  body[data-type-system="square"] {
+    --type-display: 4.5rem;
+    --type-hero: 4.05rem;
+    --type-closing: 3.5rem;
+    --type-page: 3rem;
+    --type-heading: 2.25rem;
+  }
+}
+@media (min-width: 1280px) {
+  body[data-type-system="square"] {
+    --type-display: 5.625rem;
+    --type-hero: 5.0625rem;
+    --type-closing: 4.5rem;
+    --type-page: 3.5rem;
+    --type-heading: 2.5rem;
+    --type-subheading: 2rem;
+    --type-card: 1.5rem;
+    --type-small-heading: 1.25rem;
+    --type-lead: 1.5rem;
+  }
+}
+
+/* A shared hierarchy across public pages, independent of route CSS order. */
+body[data-type-system="square"] :where(h1,h2) { font-family: var(--font-display); font-weight: 400; }
+body[data-type-system="square"] :where(h3,h4,h5,h6) { font-family: var(--font-sans); font-weight: 500; }
+body[data-type-system="square"] [data-home-system][data-home-edition] {
+  --type-section: var(--type-heading);
+  --type-section-copy: var(--type-body);
+  --section-leading: var(--leading-heading);
+  --type-form: var(--type-heading);
+  font-family: var(--font-sans);
+}
+body[data-type-system="square"] [data-home-system][data-home-edition] main h1:not(#hero-title) {
+  font: 400 var(--type-page)/1 var(--font-display);
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+body[data-type-system="square"] [data-home-system][data-home-edition] main h2 {
+  font: 400 var(--type-heading)/var(--leading-heading) var(--font-display);
+  letter-spacing: var(--tracking-heading);
+  text-wrap: balance;
+}
+/* Exact Block's contextual and discretionary forms are part of Square's
+   heading treatment, not enabled merely by downloading the font. */
+body[data-type-system="square"] :is(h1,h2,[data-type="display"]) {
+  font-feature-settings: "liga" 1, "clig" 1, "dlig" 1, "hlig" 1, "calt" 1;
+  font-variant-ligatures: common-ligatures discretionary-ligatures historical-ligatures contextual;
+}
+body[data-type-system="square"] [data-home-system][data-home-edition] main h3 {
+  font: 500 var(--type-card)/1.2 var(--font-sans);
+  letter-spacing: -.01em;
+}
+body[data-type-system="square"] [data-home-system][data-home-edition] main :is(h1,h2,h3) em {
+  font-style: normal;
+}
+body[data-type-system="square"] [data-home-system][data-home-edition] main p:where(:not([data-type])) {
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  letter-spacing: normal;
+}
+body[data-type-system="square"] :is(button,input,select,textarea) { font-family: var(--font-sans); }
+body[data-type-system="square"] [data-home-system][data-home-edition] :is(input,select,textarea) {
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+}
+body[data-type-system="square"] [data-home-system][data-home-edition] .eyebrow,
+body[data-type-system="square"] [data-type="eyebrow"] {
+  font: 500 var(--type-label)/1.5 var(--font-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+body[data-type-system="square"] [data-type="body"] {
+  font: 400 var(--type-body)/var(--leading-body) var(--font-sans);
+  letter-spacing: normal;
+}
+body[data-type-system="square"] [data-type="lead"] {
+  font: 400 var(--type-lead)/1.2 var(--font-sans);
+  letter-spacing: -.01em;
+}
+body[data-type-system="square"] [data-ui="link"] {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  font: 500 var(--type-link)/1.5 var(--font-sans);
+  letter-spacing: normal;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .25em;
+}
+body[data-type-system="square"] :is([data-ui="button"],[data-ui="link"]) > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Explicit action hooks avoid styling filters, disclosures or whole card buttons as CTAs. */
+body[data-type-system="square"] [data-home-system][data-home-edition] [data-ui="button"],
+body[data-type-system="square"] [data-ui="button"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: var(--control-height);
+  min-width: 7.5rem;
+  max-width: 100%;
+  padding: var(--control-padding);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font: 500 var(--type-body)/1.5 var(--font-sans);
+  letter-spacing: normal;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color .2s, color .2s, scale .2s cubic-bezier(0,0,.2,1);
+}
+body[data-type-system="square"] [data-home-system][data-home-edition] [data-ui="button"][data-variant="outline"] {
+  border-color: currentColor;
+  background: transparent;
+}
+body[data-type-system="square"] [data-ui="button"]:disabled,
+body[data-type-system="square"] [data-ui="button"][aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  body[data-type-system="square"] [data-ui="button"]:not(:disabled):not([aria-disabled="true"]):hover { scale: 1.05; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  body[data-type-system="square"] [data-ui="button"]:not(:disabled):not([aria-disabled="true"]):active { scale: .95; }
+}
+body[data-type-system="square"] [data-ui="button"]:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+@media (prefers-reduced-motion:reduce) {
+  body[data-type-system="square"] [data-ui="button"] { transition: none; }
+}
+
+body[data-type-system="square"] [data-home-system][data-home-edition] .site-footer {
+  font-family: var(--font-sans);
+  font-size: var(--type-small);
+  line-height: 1.5;
+}
+body[data-type-system="square"] [data-home-system][data-home-edition] .footer-grid > div:not(:first-child) a {
+  font-size: var(--type-small);
+  line-height: 1.5;
+  font-weight: 400;
+}
+body[data-type-system="square"] [data-home-system][data-home-edition] .footer-grid > div:not(:first-child) strong {
+  font: 500 var(--type-small)/1.5 var(--font-sans);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Homepage and its story dialog (rendered in a portal outside the page).
+   Use the hero's regular sans throughout, with smaller steps for dense copy. */
+body[data-type-system="square"] [data-home-type] {
+  --font-display: var(--font-sans);
+  --font-mono: var(--font-sans);
+  --type-heading: clamp(2rem, 3.33vw, 3rem);
+  --type-closing: clamp(2.5rem, 4.5vw, 4.125rem);
+  --type-lead: 1.125rem;
+  --type-label: .875rem;
+  --type-nav: 1rem;
+  --leading-heading: 1.05;
+  --tracking-heading: -.012em;
+  --action-tracking: -.02em;
+  --action-weight: 400;
+  font-family: var(--font-sans);
+}
+@media (max-width: 760px) {
+  body[data-type-system="square"] [data-home-type] {
+    --type-heading: clamp(1.75rem, 8.5vw, 2.25rem);
+    --type-closing: clamp(2rem, 10.25vw, 3.25rem);
+    --tracking-heading: -.025em;
+  }
+}
+@media (max-width: 899px) {
+  body[data-type-system="square"] [data-home-type] { --type-lead: 1rem; }
+}
+body[data-type-system="square"] [data-home-type] :is(h1,h2,h3,[data-type="display"]) {
+  font-feature-settings: normal;
+  font-variant-ligatures: normal;
+}
+body[data-type-system="square"] [data-home-type][data-home-system] main :is(h3,summary) {
+  font-weight: 400;
+  letter-spacing: var(--tracking-heading);
+}
+body[data-type-system="square"] :is([data-home-type][data-home-system],dialog[data-home-type]) :is(.eyebrow,[data-type="eyebrow"]) {
+  font: 400 var(--type-label)/1.4 var(--font-sans);
+  letter-spacing: normal;
+  text-transform: none;
+}
+body[data-type-system="square"] [data-home-type][data-home-system] main p[data-section-description] {
+  font: 400 var(--type-lead)/1.4 var(--font-sans);
+  letter-spacing: normal;
+}
+body[data-type-system="square"] :is([data-home-type][data-home-system],dialog[data-home-type]) :is([data-ui="button"],[data-ui="link"]) {
+  font-weight: var(--action-weight);
+  letter-spacing: var(--action-tracking);
+}

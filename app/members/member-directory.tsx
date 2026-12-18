@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemberReturn } from '../business-return';
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {PublicSiteShell} from '../public-site-shell';
@@ -15,6 +16,7 @@ const normalize=(value:string)=>value.normalize('NFKD').replace(/[\u0300-\u036f]
 export function MemberDirectory(){
   const [query,setQuery]=useState('');
   const [selected,setSelected]=useState<number|null>(null);
+  useMemberReturn(setSelected);
   const dialog=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     const restore=()=>setQuery(new URLSearchParams(window.location.search).get('q')??'');
@@ -38,7 +40,7 @@ export function MemberDirectory(){
 
   return <PublicSiteShell>
     <header className={styles.intro}>
-      <p className={styles.eyebrow}>The people behind the possibility</p>
+      <p data-type="eyebrow" className={styles.eyebrow}>The people behind the possibility</p>
       <h1>Meet our members.</h1>
       <p>Different experiences. A shared belief in what we can build together.</p>
       <div className={styles.search}><Icon kind="search" size={20}/><input type="search" aria-label="Search members" placeholder="Search by name, expertise or location" value={query} onChange={event=>search(event.target.value)}/>{query&&<button type="button" aria-label="Clear member search" onClick={()=>search('')}><Icon kind="close" size={18}/></button>}</div>

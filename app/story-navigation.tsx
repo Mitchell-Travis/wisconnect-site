@@ -4,7 +4,7 @@ import {createContext,useContext,type ReactNode} from 'react';
 import Link from 'next/link';
 
 export const StoryNavigation=createContext<((id:string,source:HTMLElement)=>void)|null>(null);
-export const StoryReaderOpen=createContext(false);
+export const OpenStoryId=createContext<string|null>(null);
 
 export function StoryLink({id,children,className,ariaLabel}:{id:string;children:ReactNode;className?:string;ariaLabel?:string}){
   const open=useContext(StoryNavigation);

@@ -1,15 +1,24 @@
 'use client';
 
-import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
+import {useCallback,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {allCooperativeStories,type CooperativeStory} from './cooperative-stories';
-import {StoryNavigation,StoryReaderOpen} from './story-navigation';
+import {StoryNavigation,OpenStoryId} from './story-navigation';
+import {StoryControls} from './story-controls';
 import {StoryArticle} from './story-article';
 import styles from './story-reader.module.css';
+import Icon from './site-icon';
 
 function StorySheet({story,onClose}:{story:CooperativeStory;onClose:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
   const closing=useRef(false);
+  const open=useContext(StoryNavigation);
+  const change=(step:number)=>{
+    if(!dialog.current||closing.current)return;
+    const count=allCooperativeStories.length;
+    const index=allCooperativeStories.indexOf(story);
+    open?.(allCooperativeStories[(index+step+count)%count].id,dialog.current);
+  };
   useEffect(()=>{
     const sheet=dialog.current!;
     const overflow=document.body.style.overflow;
@@ -21,7 +30,9 @@ function StorySheet({story,onClose}:{story:CooperativeStory;onClose:()=>void}){
   useEffect(()=>{
     document.title=`${story.title} | WisConnect`;
     dialog.current?.scrollTo({top:0,behavior:'instant'});
-    dialog.current?.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});
+    if(!document.activeElement?.closest('figure')){
+      dialog.current?.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});
+    }
   },[story.id,story.title]);
   const close=async()=>{
     if(closing.current)return;
@@ -31,8 +42,11 @@ function StorySheet({story,onClose}:{story:CooperativeStory;onClose:()=>void}){
     }
     onClose();
   };
-  return createPortal(<dialog ref={dialog} className={styles.sheet} aria-labelledby={`story-title-${story.id}`} onCancel={event=>{event.preventDefault();void close();}} onClick={event=>{if(event.target===event.currentTarget)void close();}}>
-    <div className={styles.sheetContent}><button autoFocus type="button" className={styles.close} aria-label="Close story" onClick={()=>void close()}><span aria-hidden="true">×</span></button><StoryArticle story={story}/></div>
+  return createPortal(<dialog ref={dialog} data-home-type className={styles.sheet} aria-labelledby={`story-title-${story.id}`} onCancel={event=>{event.preventDefault();void close();}} onClick={event=>{if(event.target===event.currentTarget)void close();}}>
+    <div className={styles.sheetContent}>
+      <button autoFocus type="button" className={styles.close} aria-label="Close story" onClick={()=>void close()}><Icon kind="close" size={24}/></button>
+      <StoryArticle story={story} heroControls={<StoryControls onStep={change}/>}/>
+    </div>
   </dialog>,document.body);
 }
 
@@ -65,5 +79,5 @@ export function StoryReader({children}:{children:ReactNode}){
     }
     setSelected(story);
   },[]);
-  return <StoryNavigation.Provider value={open}><StoryReaderOpen.Provider value={!!selected}>{children}{selected&&<StorySheet story={selected} onClose={()=>window.history.back()}/>}</StoryReaderOpen.Provider></StoryNavigation.Provider>;
+  return <StoryNavigation.Provider value={open}><OpenStoryId.Provider value={selected?.id??null}>{children}{selected&&<StorySheet story={selected} onClose={()=>window.history.back()}/>}</OpenStoryId.Provider></StoryNavigation.Provider>;
 }

@@ -10,7 +10,7 @@ export default function TermsPage(){
     <EntryHeader/>
     <section className={styles.hero}>
       <div className={styles.rail}>
-        <p className={styles.eyebrow}>Terms & Conditions</p>
+        <p data-type="eyebrow" className={styles.eyebrow}>Terms & Conditions</p>
         <h1>Website use and form information.</h1>
         <p>This page explains how the current WisConnect website and its Contact and Join forms work today. It is not a substitute for the final legal terms or privacy policy that WisConnect may adopt later.</p>
       </div>

@@ -8,11 +8,11 @@ import { accountAvailable } from './account-api';
 import styles from './frequently-asked-questions.module.css';
 
 const questions = [
-  {id:'faq-who',title:'Who is WisConnect for?',answer:<p>Our focus is Black women entrepreneurs and visionaries across Africa and the diaspora. If you have a business, expertise or an idea to contribute, <Link href="/join">introduce yourself</Link>. The team can discuss membership eligibility and next steps with you.</p>},
+  {id:'faq-who',title:'Who is WisConnect for?',answer:<p>Our focus is Black women entrepreneurs and visionaries across Africa and the diaspora. Explore <Link href="/join">Member-Owner participation and planned Member-Subscriber access</Link>, then discuss eligibility, fees and the right path with our team.</p>},
   {id:'faq-ownership',title:'What does shared ownership mean?',answer:<p>WisConnect brings businesses into a holding cooperative, with members participating in collective decisions by consensus. The aim is to build shared value across enterprises and community assets. Membership agreements set out each member’s rights, responsibilities and financial terms.</p>},
   {id:'faq-membership',title:'How do I express interest in membership?',answer:<IntroductionAnswer/>},
   {id:'faq-contribute',title:'What can I contribute?',answer:<p>Your business experience, professional skills, mentorship, local knowledge and relationships can all be part of the conversation. Tell us what you know, what you care about and where you would like to take part.</p>},
-  {id:'faq-opportunities',title:'What opportunities are available now?',answer:<p>You can introduce yourself or <Link href="/contact">contact the team</Link> about membership and partnership ideas. Funding, program schedules and business support services are still being developed; ask WisConnect what is available for your situation.</p>},
+  {id:'faq-opportunities',title:'What opportunities are available now?',answer:<><p>You can <Link href="/businesses/">explore member businesses</Link>, read our project stories and <Link href="/join/">introduce yourself</Link> to discuss membership or partnerships.</p><p>Member-Subscriber packages, funding opportunities and program schedules are still being developed. <Link href="/marketplace/">See the planned benefits</Link> and ask the team what is available for your situation.</p></>},
   {id:'languages',title:'Is the website available in French?',answer:<><p>English is available now. French content is awaiting translation, review and an agreed launch date.</p><p lang="fr">La version française est en préparation. La date de publication reste à confirmer.</p></>},
 ];
 

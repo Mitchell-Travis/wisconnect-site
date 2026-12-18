@@ -32,6 +32,7 @@
 .introductionGuide li > span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #f0eaf6; color: var(--purple); font-size: 11px; }
 .introductionGuide h3 { margin: 0 0 5px; font: 500 15px/1.4 var(--font-sans); }
 .introductionGuide li p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.introductionGuide a { color: var(--purple); text-decoration: underline; text-underline-offset: 3px; }
 .guideNote { margin: 20px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
 .application summary { min-height: 44px; padding-block: 12px; color: var(--purple); font-size: 14px; cursor: pointer; }
 .privacyNote { margin: 20px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
@@ -98,3 +99,7 @@
   .visual figcaption { padding: 80px 24px 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .page *, .page *::before, .page *::after { animation: none !important; transition: none !important; } }
+
+.page .actions :is(button,a) { min-height: var(--control-height); padding: var(--control-padding); font: 500 var(--type-body)/1.5 var(--font-sans); border-radius: var(--radius-control); }
+.page label { font: 500 var(--type-body)/1.5 var(--font-sans); }
+.page :is(.privacyNote,.progress li,.emailFallback > p) { font-size: var(--type-small); line-height: 1.5; }

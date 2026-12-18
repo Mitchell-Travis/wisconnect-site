@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import styles from './page.module.css';
 import { assetPath } from '../assets';
 import { sectors, type Sector } from '../business-sectors';
+import { businesses } from '../businesses';
 import { supportAreas } from '../support-areas';
 
 const emptyAnswers = { name: '', email: '', topic: 'General inquiry', message: '' };
@@ -26,6 +27,7 @@ export default function ContactForm() {
   const [error, setError] = useState('');
   const [ready, setReady] = useState(false);
   const [available, setAvailable] = useState(false);
+  const [businessName, setBusinessName] = useState('');
   const [sector, setSector] = useState<Sector | null>(null);
   const [support, setSupport] = useState<(typeof supportAreas)[number] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,7 +42,11 @@ export default function ContactForm() {
     const requestedSector = params.get('sector');
     const matchedSector = sectors.find(item => item === requestedSector);
     const matchedSupport = supportAreas.find(item => item.id === params.get('support'));
-    if (matchedSector) {
+    const business = businesses.find(item => item.name === params.get('business'));
+    if (business) {
+      setBusinessName(business.name);
+      setAnswers({ ...emptyAnswers, topic: 'Member enterprises', message: `Hello WisConnect, could you introduce me to ${business.name}?` });
+    } else if (matchedSector) {
       setSector(matchedSector);
       setAnswers({ ...emptyAnswers, topic: 'Member enterprises', message: `Hello WisConnect, I’d like to learn more about ${matchedSector.toLowerCase()} in your Chicago network. Could you help me find a business or make an introduction?` });
     } else if (matchedSupport) {
@@ -154,9 +160,10 @@ export default function ContactForm() {
         <ol>{['Your details', 'Your message', 'Review'].map((label, index) => <li key={label} aria-current={step === index ? 'step' : undefined} data-complete={step > index}>{label}</li>)}</ol>
       </nav>
       <div className={styles.intro}>
+        {businessName && <p className={styles.supportNote}>Request an introduction to <strong>{businessName}</strong></p>}
         {support && <p className={styles.supportNote}>Your inquiry: <strong>{support.name}</strong></p>}
         <h1 id="contact-title" ref={stepHeading} tabIndex={-1}>{['Let’s start a conversation.', 'What’s on your mind?', 'Review your message.'][step]}</h1>
-        <p className={styles.lede}>{['First, let us know how to reach you.', 'Share your question, idea, or opportunity.', available ? 'Check your details before sending.' : 'Check your details, then send by email.'][step]}</p>
+        <p data-type="lead" className={styles.lede}>{[available ? 'First, let us know how to reach you.' : 'Answer a few questions, then review and send the draft from your email app.', 'Share your question, idea, or opportunity.', available ? 'Check your details before sending.' : 'Review your message, then open your email app to send it.'][step]}</p>
       </div>
       <form onSubmit={submit} noValidate aria-label="Contact WisConnect" aria-busy={busy}>
         {invalidFields.length > 0 && <div ref={summary} className={styles.errorSummary} role="alert" tabIndex={-1}>
@@ -205,13 +212,14 @@ export default function ContactForm() {
           </div>}
           <div className={styles.formActions}>
             {step > 0 && <button type="button" className={styles.backAction} onClick={() => goToStep(step - 1)}><Icon kind="arrow" size={16}/>Back</button>}
-            {step < 2 ? <button type="submit" className={styles.primaryAction}>{step === 0 ? 'Continue' : 'Review message'} <Icon kind="arrow" size={16}/></button>
-              : available ? <button type="submit" className={styles.primaryAction}>{busy ? 'Sending…' : 'Send message'} <Icon kind="arrow" size={16}/></button>
-              : <a className={styles.primaryAction} href={emailHref} onClick={() => setPrepared(true)}>Open email draft <Icon kind="arrow" size={16}/></a>}
+            {step < 2 ? <button type="submit" data-ui="button" className={styles.primaryAction}>{step === 0 ? 'Continue' : 'Review message'} <Icon kind="arrow" size={16}/></button>
+              : available ? <button type="submit" data-ui="button" className={styles.primaryAction}>{busy ? 'Sending…' : 'Send message'} <Icon kind="arrow" size={16}/></button>
+              : <a data-ui="button" className={styles.primaryAction} href={emailHref} onClick={() => setPrepared(true)}>Open email draft <Icon kind="arrow" size={16}/></a>}
           </div>
         </fieldset>
         {error && <p className={styles.submissionError} role="alert">{error}</p>}
         {step === 2 && !available && <div className={styles.emailFallback}>
+          <p>Using webmail? Copy your message and email it to hello@wisconnect.co.</p>
           {prepared && <p role="status">If your email app opened, press Send there. Nothing has been submitted through this website.</p>}
           <button type="button" onClick={copyMessage}>Copy message</button>
           {copyStatus && <p role="status">{copyStatus}</p>}

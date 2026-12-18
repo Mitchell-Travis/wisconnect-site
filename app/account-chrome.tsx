@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import localFont from "next/font/local";
 import { useEffect, useRef, useState } from "react";
 import { assetPath } from "./assets";
 import Icon from "./site-icon";
 import styles from "./account-chrome.module.css";
 
-const announcementFont = localFont({ src: "./fonts/geist-latin.woff2", weight: "100 900", display: "swap" });
 const menus = [
   { label: "About", links: [
     { label: "Mission & vision", href: "/about/#mission-vision", description: "Connecting Africa and the diaspora." },
@@ -63,7 +61,7 @@ export function AccountHeader({ skipTarget = "access-title", skipLabel = "Skip t
   return <>
     <a className={styles.skipLink} href={`#${skipTarget}`} onClick={event => { event.preventDefault(); document.getElementById(skipTarget)?.focus(); }}>{skipLabel}</a>
     <header ref={header} className={styles.header} data-scrolled={scrolled}>
-    {announcementOpen && <aside className={`${styles.announcement} ${announcementFont.className}`} aria-label="WisConnect announcement">
+    {announcementOpen && <aside className={styles.announcement} aria-label="WisConnect announcement">
       <div className={styles.announcementMessage}>
         <Icon kind="announcement" size={16}/>
         <p className={styles.announcementStatic}><span className={styles.announcementDesktopCopy}>Meet the people and businesses behind WisConnect.</span><span className={styles.announcementMobileCopy}>Meet the people behind WisConnect.</span>{" "}<Link className={styles.announcementLink} href="/#business-directory">Explore the directory <Icon kind="arrow" size={14}/></Link></p>

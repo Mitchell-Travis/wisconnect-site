@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 
 export const SITE_ORIGIN = 'https://wisconnect.coop';
 export const SITE_NAME = 'WisConnect';
-export const SITE_DESCRIPTION = 'WisConnect connects Black women business owners across Africa and the diaspora through business development, shared knowledge and cooperative ownership.';
+export const SITE_ALTERNATE_NAME = 'WisConnect Holding Cooperative';
+export const SITE_TITLE = 'WisConnect | Black Women-Owned Business Cooperative';
+export const SITE_DESCRIPTION = 'WisConnect is a Black women-owned holding cooperative connecting businesses across Africa and the diaspora through shared knowledge and community ownership.';
 // Keep previews and the GitHub Pages fallback out of the search index.
 export const SEARCH_ENABLED = process.env.NEXT_PUBLIC_APP_ORIGIN === SITE_ORIGIN;
 export const SHARE_IMAGE = `${SITE_ORIGIN}/assets/wisconnect-community-share.png`;
@@ -23,10 +25,14 @@ export const organizationData = {
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: SITE_NAME,
+      alternateName: SITE_ALTERNATE_NAME, inLanguage: 'en',
       publisher: { '@id': `${SITE_ORIGIN}/#organization` } },
     { '@type': 'Organization', '@id': `${SITE_ORIGIN}/#organization`, name: SITE_NAME,
+      alternateName: SITE_ALTERNATE_NAME,
       url: `${SITE_ORIGIN}/`, description: SITE_DESCRIPTION,
-      logo: `${SITE_ORIGIN}/assets/wisconnect-logo-approved.png`,
+      logo: { '@type': 'ImageObject', '@id': `${SITE_ORIGIN}/#logo`,
+        url: `${SITE_ORIGIN}/assets/wisconnect-logo-approved.png`, width: 1600, height: 1088,
+        caption: SITE_NAME },
       sameAs: ['https://www.instagram.com/_wisconnect_/', 'https://www.linkedin.com/in/wisconnect-holding-cooperative-lwca-57859944a/'] },
   ],
 };

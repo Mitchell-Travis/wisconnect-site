@@ -68,3 +68,10 @@
 }
 @media(hover:none) { .overlay { opacity: 1; justify-content: flex-end; align-items: flex-end; padding: 10px; background: transparent; } .meet { font-size: 12px; padding: 10px 14px; } .previewSector { display: none; } }
 @media(prefers-reduced-motion:reduce) { .overlay { transition: none; } }
+
+:global(body[data-type-system="square"] [data-home-system][data-home-edition]) .resultsHeading h2 { font: 500 var(--type-card)/1.2 var(--font-sans); letter-spacing: -.01em; }
+.page :is(.location,.country,.resultsHeading > div) { font-size: var(--type-small); line-height: 1.5; }
+.page .caption h3 { font: 500 var(--type-card)/1.2 var(--font-sans); }
+.page :is(.search input,.filters select,.tabs) { font-size: var(--type-body); }
+.page .meet { min-height: var(--control-height); padding: var(--control-padding); border-radius: var(--radius-control); font: 500 var(--type-body)/1.5 var(--font-sans); }
+@media(max-width:739px) { .page .filters { flex-wrap: wrap; gap: 8px 16px; } .page .toolbar { flex-wrap: wrap; } }

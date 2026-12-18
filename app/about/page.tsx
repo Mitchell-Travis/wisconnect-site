@@ -4,13 +4,13 @@ import { PublicSiteShell } from '../public-site-shell';
 import { publicMetadata } from '../seo';
 import styles from './page.module.css';
 
-export const metadata = publicMetadata('/about/', 'About WisConnect | Our Mission & Vision', 'Meet WisConnect, a holding cooperative connecting Black women entrepreneurs across Africa and the diaspora through shared knowledge, collective resources, business and working relationships and a vision for community ownership.');
+export const metadata = publicMetadata('/about/', 'About WisConnect | Our Mission & Vision', 'Learn about WisConnect Holding Cooperative, our mission and vision, and how Black women entrepreneurs build businesses and community ownership together.');
 
 export default function AboutPage() {
   return <PublicSiteShell>
     <CooperativeIntroduction full/>
     <section className={styles.model} aria-labelledby="about-model-title">
-      <p className={styles.eyebrow}>The cooperative model</p>
+      <p data-type="eyebrow" className={styles.eyebrow}>The cooperative model</p>
       <h2 id="about-model-title">Independent strengths.<br/><em>A shared structure.</em></h2>
       <div className={styles.columns}>
         <div>

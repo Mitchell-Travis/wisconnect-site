@@ -1,0 +1,23 @@
+WisConnect diaspora map
+
+World land and country outlines
+Natural Earth, public domain
+https://www.naturalearthdata.com/about/terms-of-use/
+https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson
+https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson
+The Chicago panel shows the contiguous United States. Locations are approximate.
+
+Location photographs from Wikimedia Commons, CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+
+map-rio.jpg
+Rio de Janeiro cityscape across Guanabara Bay, Brazil — Wilfredor
+https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro_cityscape_across_Guanabara_Bay,_Brazil.jpg
+
+map-hanoi.jpg
+Hoan Kiem Lake, Hanoi, Vietnam — Daderot
+https://commons.wikimedia.org/wiki/File:Hoan_Kiem_Lake_-_Hanoi,_Vietnam_-_DSC03695.JPG
+
+map-winneba.jpg
+Winneba Beach, Ghana — Adwoa Gifty
+https://commons.wikimedia.org/wiki/File:Winneba-Beach.jpg

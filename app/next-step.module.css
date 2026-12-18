@@ -22,3 +22,9 @@
   .artwork { max-width: 440px; margin-inline: auto; }
   .connection { padding: 24px 0 40px; }
 }
+:global(body[data-type-system="square"]) :global(#join) .statement :global([data-section-headline]) {
+  font: 400 var(--type-closing)/1 var(--font-display); letter-spacing: var(--tracking-heading);
+}
+:global(body[data-type-system="square"]) :global(#join) .statement :global([data-section-headline]) em { font-size: 1em; line-height: inherit; }
+.section .secondary { font: 500 var(--type-body)/1.5 var(--font-sans); }
+.section .statement .secondary { display: block; }

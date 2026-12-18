@@ -20,6 +20,11 @@ export function BusinessSectors({items}:{items:SectorCard[]}) {
   const track=useRef<HTMLUListElement>(null);
   const scroll=useRef<ScrollTrigger|null>(null);
   const restoring=useRef(false);
+  const dialog=useRef<HTMLDialogElement>(null);
+  const [inquiry,setInquiry]=useState<SectorCard|null>(null);
+  useEffect(()=>{
+    if(inquiry)dialog.current?.showModal();
+  },[inquiry]);
   const [active,setActive]=useState(0);
   const [atStart,setAtStart]=useState(true);
   const [atEnd,setAtEnd]=useState(false);
@@ -45,12 +50,13 @@ export function BusinessSectors({items}:{items:SectorCard[]}) {
       if(!list||!card)return;
       restoring.current=true;
       ScrollTrigger.refresh();
-      const target=Math.max(0,Math.min(list.scrollWidth-list.clientWidth,card.offsetLeft-parseFloat(getComputedStyle(list).paddingLeft)));
+      const saved=(event as CustomEvent<{y:number;sectorLeft:number}>).detail;
+      const target=Math.max(0,Math.min(list.scrollWidth-list.clientWidth,saved.sectorLeft));
+      window.scrollTo({top:saved.y,behavior:'instant'});
       if(scroll.current){
-        window.scrollTo({top:scroll.current.start+target,behavior:'instant'});
         scroll.current.animation?.progress(target/(list.scrollWidth-list.clientWidth));
         scroll.current.getTween()?.progress(1);
-      }else section.scrollIntoView({block:'start',behavior:'instant'});
+      }
       list.scrollLeft=target;
       source.focus({preventScroll:true});
       restoring.current=false;
@@ -63,13 +69,13 @@ export function BusinessSectors({items}:{items:SectorCard[]}) {
     const section=root.current,frame=stage.current,list=track.current;
     if(!section||!frame||!list)return;
     const media=gsap.matchMedia();
-    media.add('(min-width: 960px) and (min-height: 720px) and (prefers-reduced-motion: no-preference)',()=>{
+    media.add('(min-width: 600px) and (min-height: 580px) and (prefers-reduced-motion: no-preference)',()=>{
       section.dataset.scroll='on';
       const distance=()=>Math.max(0,list.scrollWidth-list.clientWidth);
       const measure=()=>section.style.setProperty('--sector-height',`${frame.offsetHeight+distance()}px`);
       measure();
       const tween=gsap.fromTo(list,{scrollLeft:0},{scrollLeft:distance,ease:'none',scrollTrigger:{
-        trigger:section,start:'top 76px',end:()=>`+=${distance()}`,scrub:.35,invalidateOnRefresh:true,onRefreshInit:measure,
+        trigger:section,start:()=>`top ${getComputedStyle(frame).top}`,end:()=>`+=${distance()}`,scrub:.35,invalidateOnRefresh:true,onRefreshInit:measure,
       }});
       scroll.current=tween.scrollTrigger!;
       const observer=new ResizeObserver(()=>ScrollTrigger.refresh());
@@ -98,13 +104,13 @@ export function BusinessSectors({items}:{items:SectorCard[]}) {
   return <section ref={root} id="businesses" data-sector-gallery data-divider="background" className={styles.section} aria-labelledby="enterprises-title">
     <div ref={stage} className={styles.stage}>
       <div className={styles.heading} data-motion-heading>
-        <div><p className={styles.eyebrow}>Business sectors · Chicago</p><h2 id="enterprises-title" data-motion-headline>Different businesses.<br/>Common ground.</h2></div>
-        <div className={styles.intro}><p>Eight sectors in the Chicago vision, from coffee and shared kitchens to child care and design.</p><Link href="/businesses/" className={styles.browse}>Explore all businesses <Icon kind="arrow" size={18}/></Link></div>
+        <div><p data-type="eyebrow" className={styles.eyebrow}>Business sectors · Chicago</p><h2 id="enterprises-title" data-motion-headline>Different businesses.<br/>Common ground.</h2></div>
+        <div className={styles.intro}><p data-section-description>Eight sectors in the Chicago vision, from coffee and shared kitchens to child care and design.</p><Link href="/businesses/" className={styles.browse}>Explore all businesses <Icon kind="arrow" size={18}/></Link></div>
       </div>
       <ul ref={track} id="enterprise-cards" className={styles.track} tabIndex={0} aria-label="Chicago business sectors" onScroll={update}
         onKeyDown={event=>{if(event.target!==event.currentTarget)return;if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();move(event.key==='ArrowRight'?1:-1);}if(event.key==='Home'||event.key==='End'){event.preventDefault();goTo(event.key==='Home'?0:event.currentTarget.scrollWidth);}}}
         onFocusCapture={event=>{
-          if(restoring.current)return;
+          if(restoring.current||inquiry||!event.target.matches(':focus-visible'))return;
           if(event.target===event.currentTarget)return;
           const card=(event.target as HTMLElement).closest('li');
           if(!card||!track.current)return;
@@ -112,13 +118,18 @@ export function BusinessSectors({items}:{items:SectorCard[]}) {
           if(scroll.current||box.left<view.left||box.right>view.right)goTo(list.scrollLeft+box.left-view.left-parseFloat(getComputedStyle(list).paddingLeft));
         }}>
         {items.map((item,index)=>{
+          const label=`${item.sector} — ${item.action}`;
+          const content=<>
+            <div className={styles.image} data-reveal-media>{item.image&&<img src={assetPath(item.image)} alt={item.alt} style={{objectPosition:item.position}} sizes="(max-width: 959px) 85vw, 40vw" loading="lazy" decoding="async" draggable={false}/>}</div>
+            <div className={styles.caption} data-motion-enter><h3>{item.sector}</h3><p>{item.description}</p><span className={styles.action}>{item.action}<Icon kind="arrow" size={18}/></span></div>
+          </>;
           return <li className={styles.card} key={item.sector} id={`enterprise-${index}`}>
-            <Link id={`sector-link-${index}`} href={item.href} className={styles.cardLink} aria-label={`${item.sector} — ${item.action}`} onClick={event=>{
+            {item.businessId ? <Link id={`sector-link-${index}`} href={item.href} className={styles.cardLink} aria-label={label} onClick={event=>{
               if(item.businessId&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)rememberBusinessReturn(item.businessId,event.currentTarget);
-            }}>
-              <div className={styles.image} data-reveal-media>{item.image&&<img src={assetPath(item.image)} alt={item.alt} style={{objectPosition:item.position}} sizes="(max-width: 959px) 85vw, 40vw" loading="lazy" decoding="async" draggable={false}/>}</div>
-              <div className={styles.caption} data-motion-enter><h3>{item.sector}</h3><p>{item.description}</p><span className={styles.action}>{item.action}<Icon kind="arrow" size={18}/></span></div>
-            </Link>
+            }}>{content}</Link> : <div className={styles.cardLink}>
+              {content}
+              <button type="button" id={`sector-link-${index}`} className={styles.trigger} aria-label={label} aria-haspopup="dialog" aria-controls="sector-inquiry" onClick={()=>setInquiry(item)}/>
+            </div>}
           </li>;
         })}
       </ul>
@@ -126,5 +137,15 @@ export function BusinessSectors({items}:{items:SectorCard[]}) {
         <div className={styles.controls} role="group" aria-label="Browse Chicago sectors"><span aria-live="off">{String(active+1).padStart(2,'0')} / {String(items.length).padStart(2,'0')}</span><button type="button" aria-label="Previous enterprise" aria-controls="enterprise-cards" disabled={atStart} onClick={()=>move(-1)}><Icon kind="arrowLeft"/></button><button type="button" aria-label="Next enterprise" aria-controls="enterprise-cards" disabled={atEnd} onClick={()=>move(1)}><Icon kind="arrow"/></button></div>
       </div>
     </div>
+    <dialog ref={dialog} className={styles.dialog} id="sector-inquiry" aria-labelledby="sector-name sector-title" aria-describedby="sector-message"
+      onClose={()=>setInquiry(null)} onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close();}}>
+      {inquiry&&<div className={styles.dialogBody}>
+        <button className={styles.close} type="button" aria-label="Close" onClick={()=>dialog.current?.close()}><Icon kind="close"/></button>
+        <p id="sector-name" className={styles.eyebrow} data-type="eyebrow">Chicago · {inquiry.sector}</p>
+        <h3 id="sector-title">No listings yet.</h3>
+        <p id="sector-message">Looking for a business in this sector? Tell us what you need and we’ll try to make an introduction.</p>
+        <Link className={styles.browse} href={inquiry.href} onNavigate={()=>dialog.current?.close()}>{inquiry.action} <Icon kind="arrow" size={18}/></Link>
+      </div>}
+    </dialog>
   </section>;
 }

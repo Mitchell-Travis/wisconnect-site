@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useState} from 'react';
+import {useLayoutEffect,useState} from 'react';
 import Link from 'next/link';
 import {businesses} from '../businesses';
 import {businessProfile} from '../business-profiles';
@@ -22,18 +22,19 @@ const empty:Filters={query:'',sector:'',location:''};
 export function BusinessCatalog(){
   const [filters,setFilters]=useState<Filters>(empty);
   const [navigationBlocked,setNavigationBlocked]=useState(false);
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const restore=()=>{
       const params=new URLSearchParams(window.location.search);
       setFilters({query:params.get('q')??'',sector:sectors.includes(params.get('sector')??'')?params.get('sector')!:'',location:locations.includes(params.get('location')??'')?params.get('location')!:''});
     };
     restore();window.addEventListener('popstate',restore);
     const saved=getBusinessReturn();
-    const timer=saved?.url?.split('?')[0]===window.location.pathname?setTimeout(()=>{
+    if(saved?.source.startsWith('catalog-')) window.scrollTo({top:saved.y,behavior:'instant'});
+    const frame=saved?.source.startsWith('catalog-')?requestAnimationFrame(()=>{
       const source=document.getElementById(saved.source);
-      source?.scrollIntoView({block:'center',behavior:'instant'});source?.focus({preventScroll:true});clearBusinessReturn();
-    },100):undefined;
-    return()=>{window.removeEventListener('popstate',restore);clearTimeout(timer);};
+      window.scrollTo({top:saved.y,behavior:'instant'});source?.focus({preventScroll:true});clearBusinessReturn();
+    }):undefined;
+    return()=>{window.removeEventListener('popstate',restore);if(frame!==undefined)cancelAnimationFrame(frame);};
   },[]);
   const update=(next:Filters)=>{
     setFilters(next);

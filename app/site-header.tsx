@@ -2,13 +2,11 @@
 
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import Link from 'next/link';
-import localFont from 'next/font/local';
 import Icon from './site-icon';
 import {assetPath} from './assets';
 import styles from './page.module.css';
 import menuStyles from './site-menu.module.css';
 
-const announcementFont=localFont({src:'./fonts/geist-latin.woff2',weight:'100 900',display:'swap'});
 function ArrowUpRightIcon(){return <Icon kind="external" className="inline-icon"/>;}
 const allNavigationMenus = [
   {label:'About',groups:[
@@ -81,7 +79,6 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
     document.addEventListener('keydown',dismiss);
     return()=>document.removeEventListener('keydown',dismiss);
   },[activeNav]);
-  const [announcementOpen,setAnnouncementOpen]=useState(true);
   useEffect(()=>{
     const desktop=window.matchMedia('(min-width: 960px)');
     const nav=header.current;
@@ -203,12 +200,12 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
   useEffect(()=>{onMenuChange?.(menuOpen);},[menuOpen,onMenuChange]);
   return <>
     <a className={styles.skipLink} href="#main-content">Skip to content</a>
-    {announcementOpen&&<aside className={`${styles.announcement} ${announcementFont.className}`} aria-label="WisConnect announcement">
-      <div className={styles.announcementMessage}>
-        <Icon kind="announcement" size={16}/>
-        <p className={styles.announcementStatic}><span className={styles.announcementDesktopCopy}>Meet the people and businesses behind WisConnect.</span><span className={styles.announcementMobileCopy}>Meet the people behind WisConnect.</span>{' '}<Link className={styles.announcementLink} href="/businesses/">Explore the directory <Icon kind="arrow" size={14}/></Link></p>
-      </div>
-      <button type="button" aria-label="Dismiss announcement" onClick={()=>{setAnnouncementOpen(false);header.current?.querySelector<HTMLAnchorElement>('a')?.focus({preventScroll:true});}}><Icon kind="close" size={16}/></button>
+    {home&&<aside className={styles.announcement} aria-label="WisConnect announcement" inert={menuOpen}>
+      <Link className={styles.announcementLink} href="/marketplace/">
+        <span className={styles.announcementTag}>Coming soon</span>
+        <span>Our online marketplace</span>
+        <Icon kind="arrow" size={18}/>
+      </Link>
     </aside>}
     {(activeNav!==null||menuOpen)&&<div className={styles.navBackdrop} aria-hidden="true" onPointerDown={close}/>}
     <header ref={header} className={styles.header} data-scrolled={false} data-hidden={false} data-menu-open={menuOpen} data-submenu-open={activeNav!==null}
@@ -272,7 +269,7 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
           <div className={menuStyles.actions}><Link href="/contact" onNavigate={close}>Contact us</Link><Link href="/join" onNavigate={close}>Membership <ArrowUpRightIcon/></Link></div>
         </div>
         <Link className={styles.navContact} href="/contact" onClick={close}>Contact</Link>
-        <Link className={styles.navJoin} href="/join" onClick={close}>Membership <ArrowUpRightIcon/></Link>
+        <Link data-ui="button" className={styles.navJoin} href="/join" onClick={close}>Membership</Link>
       </div>
     </header>
 

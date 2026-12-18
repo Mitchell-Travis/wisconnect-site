@@ -17,3 +17,7 @@
 .credit a { text-decoration: underline; text-underline-offset: 3px; }
 @media(max-width:959px) { .inner { width: calc(100% - 48px); gap: 32px; } .lede { font-size: 19px; } .image { aspect-ratio: .8; } }
 @media(max-width:760px) { .section { padding: 64px 0 28px; } .inner { width: calc(100% - 40px); grid-template-columns: 1fr; gap: 32px; } .copy :is(h1,h2) { font-size: clamp(44px,12vw,64px); } .eyebrow { font-size: 12px; } .image { aspect-ratio: 1.2; } .image figcaption { font-size: 25px; inset: auto 22px 22px; } .beliefs { grid-template-columns: 1fr; gap: 32px; } .credit { margin-top: -12px; } }
+
+.section .lede { font: 400 var(--type-lead)/1.2 var(--font-sans); letter-spacing: -.01em; }
+.section .description, .section .beliefs p { font: 400 var(--type-body)/1.5 var(--font-sans); }
+.section .link { font: 500 var(--type-body)/1.5 var(--font-sans); }

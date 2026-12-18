@@ -10,8 +10,6 @@
 .heading :global(.eyebrow) {
   margin-bottom: 14px;
   color: #999;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  text-transform: uppercase;
 }
 .heading :global(h2) {
   max-width: 700px;
@@ -39,8 +37,9 @@
   min-height: 44px;
   margin-top: 12px;
   color: var(--purple);
-  font-size: 14px;
-  font-weight: 550;
+  font-size: var(--type-link);
+  font-weight: 400;
+  letter-spacing: var(--action-tracking);
   text-underline-offset: 5px;
 }
 .contact:hover { color: var(--plum); }
