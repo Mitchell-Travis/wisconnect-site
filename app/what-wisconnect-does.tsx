@@ -14,14 +14,15 @@ gsap.registerPlugin(useGSAP);
 
 function SupportVisual({ index }: { index: number }) {
   const areaId = areas[index].id;
-  return <div className={styles.composition}>
-    <img
+  const image = <img
       src={assetPath(`wisconnect-${areaId}-mockup-960.avif`)}
       srcSet={`${assetPath(`wisconnect-${areaId}-mockup-480.avif`)} 480w, ${assetPath(`wisconnect-${areaId}-mockup-960.avif`)} 960w, ${assetPath(`wisconnect-${areaId}-mockup-1374.avif`)} 1374w`}
       sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 959px) calc(34.6vw - 16.608px), (max-width: 1400px) calc(34.6vw - 33.216px), 452px"
       alt="" width="1374" height="1145" loading="lazy" decoding="async"
-    />
-  </div>;
+    />;
+  return areaId === 'marketplace'
+    ? <Link href={areas[index].href} className={styles.composition} aria-label="Preview the marketplace">{image}</Link>
+    : <div className={styles.composition}>{image}</div>;
 }
 
 export function WhatWisConnectDoes() {
@@ -97,11 +98,11 @@ export function WhatWisConnectDoes() {
       <header className={styles.heading} data-home-reveal>
         <div data-support-entrance><p data-support-lift data-type="eyebrow" className={styles.eyebrow}>What we make possible</p>
         <h2 id="what-we-do-title" data-section-headline><span className={styles.titleMask}><span data-support-rise>More possibility.</span></span><span className={styles.titleMask}><em data-support-rise>Less doing it alone.</em></span></h2></div>
-        <div className={styles.intro} data-support-entrance><p data-support-lift data-section-description>Explore our plans for business support, shared spaces and connections across the diaspora.</p><div data-support-lift><Link data-ui="button" className={styles.cta} href="/contact">Let’s talk <Icon kind="arrow" size={16}/></Link></div></div>
+        <div className={styles.intro} data-support-entrance><p data-support-lift data-section-description>Practical support for the business you’re building and the community you’re sustaining. A shared vision for what comes next.</p><div data-support-lift><Link data-ui="button" className={styles.cta} href="/contact">Let’s talk <Icon kind="arrow" size={16}/></Link></div></div>
       </header>
       <div className={styles.solutions}>
           {areas.map((area,index)=><article key={area.name} className={styles.item} data-active={active===index}>
-            <div className={styles.visual} aria-hidden="true"><SupportVisual index={index}/></div>
+            <div className={styles.visual} inert={active!==index}><SupportVisual index={index}/></div>
             <div className={styles.content}>
             <h3 className={styles.itemHeading} data-support-entrance><span className={styles.divider} data-support-line aria-hidden="true"/><button id={`support-trigger-${index}`} type="button" aria-expanded={active===index} aria-controls={`support-detail-${index}`}
               onPointerMove={event=>preview(event,index)}
@@ -113,7 +114,7 @@ export function WhatWisConnectDoes() {
             </button></h3>
             <div id={`support-detail-${index}`} data-support-detail className={styles.detail} role="region" aria-labelledby={`support-trigger-${index}`} aria-hidden={active!==index} inert={active!==index}>
               <div className={styles.detailClip}><div className={styles.detailBody}>
-              <div className={styles.mobileVisual} aria-hidden="true"><SupportVisual index={index}/></div>
+              <div className={styles.mobileVisual}><SupportVisual index={index}/></div>
               <div data-support-copy={index}>
               <p data-type="body" className={styles.description}>{area.description}</p>
               {area.points.length>0&&<ul>{area.points.map(point=><li key={point}>{point}</li>)}</ul>}

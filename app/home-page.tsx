@@ -9,7 +9,7 @@ import { useHomepageMotion } from './homepage-motion';
 
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { motion, MotionConfig, useInView } from 'motion/react';
+import { motion, MotionConfig } from 'motion/react';
 import { assetPath } from './assets';
 import styles from './page.module.css';
 import type { BusinessDirectoryHandle } from './business-directory';
@@ -21,7 +21,7 @@ import { HomeClosing } from './home-closing';
 import { BusinessSectors } from './business-sectors-gallery';
 import { VisionaryCard } from './visionary-card';
 import { memberProfiles } from './member-profiles';
-import { MemberProfileContent } from './member-profile-content';
+import { MemberDialog } from './member-profile-content';
 import { DiasporaMap } from './diaspora-map';
 import { HeroAnimation } from './hero-animation';
 import { HeroScrollTransition } from './hero-scroll-transition';
@@ -29,7 +29,6 @@ import { sectors, sectorBusinessIds, type Sector } from './business-sectors';
 
 // Retain unfinished sections and their original content for a later release.
 const showUnfinishedSections = false;
-const mobilePillarDuration = 7000;
 const homepageMemberIndexes=['chipo','elizabeth-carter','tiffany','nikki'].map(image=>memberProfiles.findIndex(member=>member.image===image)).filter(index=>index>=0);
 
 const networkStories = [
@@ -51,10 +50,11 @@ const networkStories = [
   ]}
 ] as const;
 const beliefPillars = [
-  {label:'Land',title:'A place to take root.',description:'We aim to connect people and enterprises with land and commercial spaces that create room to grow.'},
-  {label:'Capital',title:'Make room for the next step.',description:'Through a community investment vehicle, we pool resources from our members and residents from the surrounding neighborhoods to raise community capital for collective use.'},
-  {label:'Communities',title:'Let business growth reach further.',description:'We aim for growth that supports families, serves neighborhoods and builds stronger local economies through local work.'}
+  {label:'Land',href:'/stories/wisdom-connection-initiative/',action:'Explore the Roseland project',title:'A place to take root.',description:'We aim to connect people and enterprises with land and commercial spaces that create room to grow.'},
+  {label:'Capital',href:'/join/',action:'Explore membership',title:'Make room for the next step.',description:'Through a community investment vehicle, we pool resources from our members and residents from the surrounding neighborhoods to raise community capital for collective use.'},
+  {label:'Communities',href:'/businesses/',action:'Meet the businesses',title:'Let business growth reach further.',description:'We aim for growth that supports families, serves neighborhoods and builds stronger local economies through local work.'}
 ] as const;
+const pillarIds = beliefPillars.map(pillar=>pillar.label.toLowerCase());
 const cooperativeCards = [
   {id:'capital',label:'Capital',step:'02',heading:'Give good ideas',accent:'room to grow.',description:beliefPillars[1].description,detail:beliefPillars[1].title,image:'account-join-conversation-1200.webp',alt:'Illustrative photograph of women sharing ideas around a table'},
   {id:'communities',label:'Communities',step:'03',heading:'Stronger businesses.',accent:'Stronger communities.',description:beliefPillars[2].description,detail:beliefPillars[2].title,image:'momentum-cafe-960.webp',alt:'People gathering at Momentum Coffee'}
@@ -123,49 +123,36 @@ export default function Home(){
   const [beliefPillar,setBeliefPillar]=useState(0);
   const [mobileBelief,setMobileBelief]=useState('land');
   const beliefStack=useRef<HTMLDivElement>(null);
-  const [mobileBeliefPaused,setMobileBeliefPaused]=useState(false);
-  const [isMobileBelief,setIsMobileBelief]=useState(false);
-  const [pageVisible,setPageVisible]=useState(true);
-  const beliefInView=useInView(beliefStack,{amount:.4});
-  // Automatic motion is mobile-only and stops when reading is interrupted.
-  const mobileBeliefPlaying=isMobileBelief&&beliefInView&&pageVisible&&!mobileBeliefPaused&&reducedMotion===false;
-  useEffect(()=>{
-    const media=window.matchMedia('(max-width: 760px)');
-    const updateViewport=()=>setIsMobileBelief(media.matches);
-    const updateVisibility=()=>setPageVisible(document.visibilityState==='visible');
-    updateViewport();
-    updateVisibility();
-    media.addEventListener('change',updateViewport);
-    document.addEventListener('visibilitychange',updateVisibility);
-    return()=>{
-      media.removeEventListener('change',updateViewport);
-      document.removeEventListener('visibilitychange',updateVisibility);
-    };
-  },[]);
-  useEffect(()=>{
-    if(!mobileBeliefPlaying)return;
-    const timer=window.setTimeout(()=>{
-      const pillars=['land','capital','communities'];
-      setMobileBelief(pillars[(pillars.indexOf(mobileBelief)+1)%pillars.length]);
-    },mobilePillarDuration);
-    return()=>window.clearTimeout(timer);
-  },[mobileBelief,mobileBeliefPlaying]);
+  const swipeStart=useRef<{x:number;y:number}|null>(null);
   function selectMobileBelief(id:string){
     setMobileBelief(id);
+    // A visitor returning from a card should find the same pillar selected.
+    window.history.replaceState(window.history.state,'',`#belief-${id}`);
   }
   useEffect(()=>{
+    if(reducedMotion===null)return;
+    let frame=0;
     const revealLinkedBelief=()=>{
-      const pillar=window.location.hash.replace('#belief-','');
-      if(!['land','capital','communities'].includes(pillar))return;
-      setMobileBelief(pillar);
-      if(window.matchMedia('(max-width: 760px)').matches){
-        requestAnimationFrame(()=>beliefStack.current?.scrollIntoView({behavior:'instant',block:'start'}));
-      }
+      cancelAnimationFrame(frame);
+      const hash=window.location.hash;
+      const pillar=hash.replace('#belief-','');
+      if(hash!=='#about'&&!pillarIds.includes(pillar))return;
+      if(hash!=='#about')setMobileBelief(pillar);
+      // The hero acquires its scroll height after hydration. Align the link
+      // with the final layout, keeping the mobile controls in view.
+      frame=requestAnimationFrame(()=>{
+        const mobile=window.matchMedia('(max-width: 760px)').matches;
+        const target=mobile||hash==='#about'?beliefStack.current:document.getElementById(hash.slice(1));
+        target?.scrollIntoView({behavior:'instant',block:'start'});
+      });
     };
     revealLinkedBelief();
     window.addEventListener('hashchange',revealLinkedBelief);
-    return()=>window.removeEventListener('hashchange',revealLinkedBelief);
-  },[]);
+    return()=>{
+      cancelAnimationFrame(frame);
+      window.removeEventListener('hashchange',revealLinkedBelief);
+    };
+  },[reducedMotion]);
   useEffect(()=>{
     const stack=beliefStack.current;
     if(!stack)return;
@@ -203,18 +190,9 @@ export default function Home(){
     window.addEventListener('resize',align);
     return()=>window.removeEventListener('resize',align);
   },[activeStory]);
-  const profileDialog=useRef<HTMLDialogElement>(null);
-  function closeProfile(){
-    const dialog=profileDialog.current;
-    if(!dialog?.open||dialog.dataset.closing)return;
-    if(reducedMotion){dialog.close();return;}
-    dialog.dataset.closing='true';
-    const exit=dialog.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(100dvh)',opacity:0}],{duration:260,easing:'cubic-bezier(.4,0,1,1)'});
-    exit.finished.then(()=>dialog.close()).catch(()=>{}).finally(()=>{delete dialog.dataset.closing;});
-  }
   useEffect(()=>{
-    if(selectedMember===null&&selectedStory===null)return;
-    const dialog=selectedStory!==null?storyDialog.current:profileDialog.current;
+    if(selectedStory===null)return;
+    const dialog=storyDialog.current;
     if(!dialog?.open)dialog?.showModal();
     const previousOverflow=document.documentElement.style.overflow;
     document.documentElement.style.overflow='hidden';
@@ -222,7 +200,7 @@ export default function Home(){
       document.documentElement.style.overflow=previousOverflow;
       if(dialog?.open)dialog.close();
     };
-  },[selectedMember,selectedStory]);
+  },[selectedStory]);
   return <MotionConfig reducedMotion="user"><div className={`${styles.page} ${refresh.home}`} data-home-system data-home-edition="editorial" data-home-type data-nav-scrolled={false} style={backgroundAssets} onPointerDownCapture={event=>{event.currentTarget.dataset.inputMethod='pointer';}} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))event.currentTarget.dataset.inputMethod='keyboard';}}>
     <SiteHeader home onMenuChange={setNavigationBlocked}/>
     <main ref={mainRef} id="main-content" tabIndex={-1} inert={navigationBlocked}>
@@ -256,13 +234,7 @@ export default function Home(){
 
     <WhatWisConnectDoes/>
 
-    <dialog className={`${styles.profileDialog} ${styles.visionarySheet}`} ref={profileDialog} aria-labelledby="profile-name" aria-describedby="profile-role" onClose={()=>setSelectedMember(null)} onCancel={event=>{event.preventDefault();closeProfile();}} onClick={event=>{
-      if(event.target!==event.currentTarget)return;
-      const bounds=event.currentTarget.getBoundingClientRect();
-      if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)closeProfile();
-    }}>
-      {selectedMember!==null&&<MemberProfileContent member={memberProfiles[selectedMember]} index={selectedMember} total={memberProfiles.length} onClose={closeProfile}/>}
-    </dialog>
+    <MemberDialog index={selectedMember} onClose={()=>setSelectedMember(null)}/>
 
     {showUnfinishedSections ? <section id="business-directory" data-divider="background" className={`section ${styles.contentSection}`} aria-labelledby="business-directory-title"><div className="shell">
       <div className="section-heading split-heading"><div><p className="eyebrow">Business directory</p><h2 id="business-directory-title" data-section-headline>Discover member-owned businesses.</h2></div><p>Meet the enterprises behind the cooperative, with approved details and a direct way to connect.</p></div>
@@ -272,40 +244,48 @@ export default function Home(){
     <section id="members" data-divider="background" className={`section ${styles.members}`} aria-labelledby="members-title">
       <div className="shell">
         <div className={styles.membersHeading} data-home-reveal>
-          <p className="eyebrow">The people behind the possibility</p>
           <h2 id="members-title" data-section-headline>Meet our members</h2>
           <p data-section-description className={styles.memberLede}>The business owners, advisers and community builders behind WisConnect.</p>
         </div>
         <div id="member-cards" data-motion-stagger className={styles.memberGrid} role="group" aria-label="Member profiles">
           {homepageMemberIndexes.map(index=><VisionaryCard key={memberProfiles[index].name} member={memberProfiles[index]} onReadProfile={()=>setSelectedMember(index)}/>)}
         </div>
-        <div className={styles.memberConnection}><Link data-ui="button" className={styles.memberBrowse} href="/members/">Meet all {memberProfiles.length} members <ArrowUpRightIcon/></Link><Link className={styles.contentLink} href="/contact">Ask about an introduction <ArrowUpRightIcon/></Link></div>
+        <div className={styles.memberConnection}><Link data-ui="button" className={styles.memberBrowse} href="/members/">Meet all {memberProfiles.length} members</Link><Link className={styles.contentLink} href="/contact">Ask about an introduction <ArrowUpRightIcon/></Link></div>
       </div>
     </section>
 
 
     <CooperativeOverview/>
 
-    <section id="about" data-divider="background" className={styles.beliefSection} aria-label="Land, capital and communities"><div id="cooperative" ref={beliefStack} className={`shell ${styles.beliefStack}`} data-mobile-pillar={mobileBelief} data-auto-playing={mobileBeliefPlaying} style={{'--pillar-duration':`${mobilePillarDuration}ms`} as CSSProperties} onFocusCapture={event=>{if(isMobileBelief&&(event.target as HTMLElement).matches(':focus-visible'))setMobileBeliefPaused(true);}} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setMobileBeliefPaused(false);}}>
-      <div className={styles.beliefMobileNav}>
-        <div className={styles.beliefNavHeading}>
-          <p>Land · Capital · Communities</p>
-        </div>
-        <div className={styles.beliefTabs} role="group" aria-label="Choose a cooperative pillar">
-          {beliefPillars.map((pillar,index)=>{
-            const id=pillar.label.toLowerCase();
-            return <button key={id} type="button" aria-pressed={mobileBelief===id} aria-controls={`belief-${id}`} onClick={()=>selectMobileBelief(id)}>
-              <span className={styles.beliefTabLabel}>{pillar.label}</span>
-              <span className={styles.beliefTabIcon}><Icon kind={index===0?'home':index===1?'wallet':'people'} size={24}/><span key={`${id}-${mobileBelief}`} className={styles.beliefTabProgress} aria-hidden="true"/></span>
-              <svg className={styles.beliefBridge} viewBox="0 0 60 24" aria-hidden="true"><path d="M16 0H44C36 7 36 12 44 17C49 20 54 22 60 24H0C6 22 11 20 16 17C24 12 24 7 16 0Z"/></svg>
-            </button>;
-          })}
-        </div>
+    <section id="about" data-divider="background" className={styles.beliefSection} aria-label="Land, capital and communities"><div id="cooperative" ref={beliefStack} className={`shell ${styles.beliefStack}`} data-mobile-pillar={mobileBelief}
+      onTouchStart={event=>{
+        const touch=event.touches[0];
+        swipeStart.current=event.touches.length===1 ? {x:touch.clientX,y:touch.clientY} : null;
+      }}
+      onTouchCancel={()=>{swipeStart.current=null;}}
+      onTouchEnd={event=>{
+        const start=swipeStart.current;
+        swipeStart.current=null;
+        if(!start||!window.matchMedia('(max-width: 760px)').matches)return;
+        const touch=event.changedTouches[0];
+        const dx=touch.clientX-start.x;
+        if(Math.abs(dx)<48||Math.abs(dx)<1.5*Math.abs(touch.clientY-start.y))return;
+        const next=pillarIds.indexOf(mobileBelief)+(dx<0?1:-1);
+        if(pillarIds[next])selectMobileBelief(pillarIds[next]);
+      }}>
+      <div className={styles.beliefTabs} role="group" aria-label="Choose a cooperative pillar">
+        {beliefPillars.map((pillar,index)=>{
+          const id=pillarIds[index];
+          return <button key={id} type="button" aria-pressed={mobileBelief===id} aria-controls={`belief-${id}`} onClick={()=>selectMobileBelief(id)}>
+            <Icon kind={index===0?'home':index===1?'wallet':'people'} size={22}/>
+            {pillar.label}
+          </button>;
+        })}
       </div>
       <div id="belief-land" className={styles.beliefCard} data-pillar="land" data-mobile-active={mobileBelief==='land'}>
         <div className={styles.beliefCopy}>
           <div>
-            <p data-type="eyebrow" className={styles.beliefEyebrow}><span><span className={styles.beliefMobileIcon}><Icon kind="home" size={18}/></span>Land<span className={styles.beliefDesktopLabel}> · What we bring together</span></span></p>
+            <p data-type="eyebrow" className={styles.beliefEyebrow}><span>Land · What we bring together</span></p>
             <h2 id="belief-title" data-section-headline>A place to take root.<span>Room to grow.</span></h2>
             <p data-section-description className={styles.beliefDescription}>{beliefPillars[0].description}</p>
           </div>
@@ -315,22 +295,24 @@ export default function Home(){
             </div>
             <div id="belief-detail" className={styles.beliefDetail} aria-live="polite" aria-atomic="true">{beliefPillar===0?<p><strong>Roseland pilot.</strong> The Wisdom Connection Initiative is a proposed development in Greater Roseland, Chicago.</p>:<p><strong>{beliefPillars[beliefPillar].title}</strong> {beliefPillars[beliefPillar].description}</p>}</div>
             <div className={styles.beliefActions}><Link href="/join">Introduce yourself <ArrowUpRightIcon/></Link><a href="#belief-capital">Explore the cooperative <ArrowUpRightIcon/></a></div>
+            <Link className={styles.beliefMobileLink} href={beliefPillars[0].href}>{beliefPillars[0].action} <Icon kind="arrow" size={18}/></Link>
           </div>
         </div>
         <figure className={styles.beliefVisual}>
           <img src={assetPath('roseland-theatre-1240.webp')} srcSet={`${assetPath('roseland-theatre-640.webp')} 640w, ${assetPath('roseland-theatre-1240.webp')} 1240w`} sizes="(max-width: 760px) 90vw, 45vw" width="1240" height="620" loading="lazy" decoding="async" alt="Roseland Theatre, the proposed Wisdom Connection site in Chicago"/>
         </figure>
       </div>
-      {cooperativeCards.map(card=><article key={card.id} id={`belief-${card.id}`} className={styles.beliefCard} data-pillar={card.id} data-mobile-active={mobileBelief===card.id} aria-labelledby={`belief-${card.id}-title`}>
+      {cooperativeCards.map((card,index)=><article key={card.id} id={`belief-${card.id}`} className={styles.beliefCard} data-pillar={card.id} data-mobile-active={mobileBelief===card.id} aria-labelledby={`belief-${card.id}-title`}>
         <div className={styles.beliefCopy}>
           <div>
-            <p data-type="eyebrow" className={styles.beliefEyebrow}><span><span className={styles.beliefMobileIcon}><Icon kind={card.id==='capital'?'wallet':'people'} size={18}/></span><span className={styles.beliefDesktopLabel}>{card.step} · </span>{card.label}</span></p>
+            <p data-type="eyebrow" className={styles.beliefEyebrow}><span>{card.step} · {card.label}</span></p>
             <h3 id={`belief-${card.id}-title`} data-section-headline>{card.heading}<span>{card.accent}</span></h3>
             <p data-section-description className={styles.beliefDescription}>{card.description}</p>
           </div>
           <div className={styles.beliefBottom}>
             <div className={styles.beliefDetail}><p><strong>{card.detail}</strong></p></div>
             <div className={styles.beliefActions}><Link href="/join">Introduce yourself <ArrowUpRightIcon/></Link><a href={card.id==='capital'?'#belief-communities':'#businesses'}>{card.id==='capital'?'Explore communities':'Explore business sectors'} <ArrowUpRightIcon/></a></div>
+            <Link className={styles.beliefMobileLink} href={beliefPillars[index+1].href}>{beliefPillars[index+1].action} <Icon kind="arrow" size={18}/></Link>
           </div>
         </div>
         <figure className={styles.beliefVisual}><img src={assetPath(card.image)} loading="lazy" decoding="async" alt={card.alt}/></figure>

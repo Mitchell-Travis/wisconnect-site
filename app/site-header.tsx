@@ -244,7 +244,9 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
         <details ref={languagePicker} className={styles.languagePicker} onToggle={event=>{if(event.currentTarget.open)setActiveNav(null);}}
           onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))event.currentTarget.open=false}}
           onKeyDown={event=>{if(event.key==='Escape'&&event.currentTarget.open){event.stopPropagation();event.currentTarget.open=false;event.currentTarget.querySelector('summary')?.focus()}}}>
-          <summary aria-label="Choose language" className={styles.languageTrigger}>EN <Icon kind="chevronDown"/></summary>
+          <summary aria-label="Choose language" className={styles.languageTrigger}>
+            <Icon kind="globe" size={20}/>EN<Icon kind="chevronDown" size={14}/>
+          </summary>
           <div className={styles.languageDropdown}>
             <p>Language</p>
             <button type="button" lang="en" aria-current="true" onClick={()=>{if(languagePicker.current){languagePicker.current.open=false;languagePicker.current.querySelector('summary')?.focus()}}}>English <span>Selected</span></button>

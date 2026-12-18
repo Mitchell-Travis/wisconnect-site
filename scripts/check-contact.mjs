@@ -78,7 +78,7 @@ try {
   assert.equal(await evaluate("document.querySelector('#contact-message').value"), 'Preview & planning\nSecond line.', 'Validation preserves answers');
   assert.equal(await evaluate("document.querySelector('#contact-topic').value"), 'Partnerships');
   assert(!await evaluate("!!document.querySelector('#contact-organization') || !!document.querySelector('#contact-country')"), 'Only necessary fields remain');
-  assert.equal(await evaluate("document.querySelector('button[type=submit]').textContent.trim()"), 'Submit');
+  assert.equal(await evaluate("document.querySelector('button[type=submit]').textContent.trim()"), 'Review message');
   await set('contact-name', '   ');
   await prepare();
   await until("document.querySelector('#contact-name').getAttribute('aria-invalid')==='true'");

@@ -65,8 +65,8 @@
 .languagePicker { order: 3; position: relative; flex-shrink: 0; margin-left: -16px; }
 .languageTrigger { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding-inline: 6px; list-style: none; color: var(--plum); font-size: 12px; font-weight: 600; cursor: pointer; }
 .languageTrigger::-webkit-details-marker { display: none; }
-.languageTrigger svg { width: 14px; height: 14px; transition: transform .2s; }
-.languagePicker[open] .languageTrigger svg { transform: rotate(180deg); }
+.languageTrigger [data-icon="chevronDown"] { transition: transform .2s; }
+.languagePicker[open] .languageTrigger [data-icon="chevronDown"] { transform: rotate(180deg); }
 .languageDropdown { position: absolute; top: calc(100% + 12px); right: 0; width: 220px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 16px 36px rgb(41 24 51 / 12%); }
 .languageDropdown p { margin: 4px 10px 8px; color: #76637c; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
 .languageDropdown button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 10px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--plum); text-align: left; font-size: 13px; cursor: pointer; }
@@ -101,33 +101,16 @@
 .heroFoot p { margin: 0; font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .14em; color: #6b5876; }
 .heroFoot a { display: inline-flex; align-items: center; gap: 18px; min-height: 44px; font-size: 13px; color: var(--plum); }
 
-/* Mammoth-inspired leadership gallery, using WisConnect portraits and colours. */
+/* Featured member portraits share the directory's spacing and card controls. */
 .page section.members { width: 100%; margin: 0; padding: var(--section-space-y) 0; background: var(--mist); scroll-margin-top: 80px; position: relative; isolation: isolate; }
-.membersHeading { max-width: 850px; margin: 0 auto 36px; text-align: center; }
-.membersHeading h2 { margin: 12px 0 20px; font-size: clamp(42px, 5.6vw, 80px); line-height: 1.06; letter-spacing: -.045em; text-wrap: balance; }
-.memberLede { max-width: 620px; margin: 0 auto; color: var(--muted); font-size: 16px; line-height: 1.7; }
-.memberHint { margin: 16px 0 0; color: var(--purple); font-size: 12px; }
-.memberGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 12px; }
+.memberLede { color: var(--muted); }
+.memberGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px,1.7vw,22px); }
 .memberConnection { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
-.memberBrowse { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 48px; padding: 12px 24px; border: 1px solid var(--purple); border-radius: 999px; color: var(--purple); font-size: 14px; }
-.memberBrowse:hover { background: var(--purple); color: #fff; }
-@media (min-width: 1200px) {
-  .page section.members { padding-block: 72px; }
-  .membersHeading { margin-bottom: 28px; }
-  .membersHeading h2 { margin: 8px 0 14px; font-size: clamp(52px, 4.4vw, 66px); }
-  .memberGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 12px; }
-  .memberConnection { margin-top: 24px; }
-}
-@media (min-width: 761px) and (max-width: 1199px) {
-  .memberGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 10px; }
-  .memberConnection { margin-top: 24px; }
-}
+.memberConnection .memberBrowse { background: var(--purple); color: #fff; }
+.memberConnection .memberBrowse:hover { background: var(--plum); }
 @media (max-width: 760px) {
-  .membersHeading { margin-bottom: 32px; }
-  .membersHeading h2 { font-size: clamp(40px, 9vw, 64px); }
-  .memberLede { font-size: 14px; }
-  .memberGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 8px; }
-  .memberConnection { text-align: left; }
+  .memberGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 26px; }
+  .memberConnection { justify-content: center; gap: 8px; }
 }
 
 /* Stripe-inspired enterprise cards; native touch scrolling and keyboard access remain. */
@@ -211,48 +194,6 @@
 .dialogContent .profileRole { margin-block: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--line); color: var(--plum); font-size: 16px; font-weight: 600; }
 .dialogContent ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 24px 0 16px; padding: 0; }
 .dialogContent li { padding: 7px 10px; border: 1px solid var(--line); color: #65516e; font-size: 11px; border-radius: 3px; }
-
-/* Stripe's spacious slide-up sheet, scoped to visionary profiles. */
-.profileDialog.visionarySheet { inset: 10dvh 0 auto; width: min(1184px, calc(100% - 64px)); max-height: 90dvh; margin: 0 auto; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 24px 80px rgb(42 27 61 / 10%); }
-.visionarySheet::backdrop { background: rgb(237 232 243 / 90%); }
-.sheetToolbar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end; height: 0; overflow: visible; }
-.sheetClose { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; margin: 24px; padding: 0; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--purple); cursor: pointer; }
-.sheetClose span { font-size: 28px; line-height: 1; }
-.sheetClose:hover { color: var(--plum); }
-.sheetHandle { display: none; }
-.sheetGrid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 24px 64px; padding: 72px; }
-.sheetIntro .eyebrow { margin: 0 0 24px; color: var(--mauve); font-size: 11px; }
-.sheetIntro h2 { margin: 0; font-size: clamp(34px, 3.5vw, 48px); line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
-.sheetRole { margin: 20px 0 0; color: var(--muted); font-size: 18px; line-height: 1.5; }
-.sheetPortrait { grid-column: 2; grid-row: 1 / 3; align-self: start; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 8px; }
-.sheetBio > p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.75; }
-.sheetBio > p + p { margin-top: 20px; }
-.sheetBio ul { display: grid; gap: 10px; margin: 28px 0; padding: 0; list-style: none; }
-.sheetBio li { display: flex; gap: 10px; align-items: baseline; color: var(--plum); font-size: 14px; }
-.sheetBio li > svg { flex: 0 0 18px; width: 18px; height: 18px; border-radius: 50%; background: #eee7f7; color: var(--purple); }
-.sheetAction { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 12px 18px; border-radius: var(--radius-control); background: var(--purple); color: #fff; font-size: 14px; font-weight: 500; }
-.sheetAction svg { width: 16px; height: 16px; }
-@media (prefers-reduced-motion: no-preference) {
-  .profileDialog.visionarySheet[open] { animation: sheet-in .45s var(--ease); }
-  .visionarySheet[open]::backdrop { animation: sheet-backdrop-in .25s ease; }
-}
-@keyframes sheet-in { from { transform: translateY(100dvh); } to { transform: translateY(0); } }
-@keyframes sheet-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
-@media (max-width: 959px) {
-  .sheetGrid { gap: 24px 32px; padding: 72px 32px 48px; }
-}
-@media (max-width: 699px) {
-  .profileDialog.visionarySheet { inset: auto 0 0; width: 100%; max-height: 95dvh; margin: 0; border-radius: 16px 16px 0 0; }
-  .sheetToolbar { height: 52px; background: rgb(255 255 255 / 96%); }
-  .sheetClose { margin: 8px 12px 0; }
-  .sheetHandle { display: block; position: absolute; top: 12px; left: calc(50% - 16px); width: 32px; height: 4px; border-radius: var(--radius-control); background: #d9cfe2; }
-  .sheetGrid { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 8px 24px max(32px, env(safe-area-inset-bottom)); }
-  .sheetIntro h2 { font-size: 34px; }
-  .sheetIntro .eyebrow { margin-bottom: 20px; font-size: 10px; }
-  .sheetRole { font-size: 16px; }
-  .sheetPortrait { grid-column: auto; grid-row: auto; max-height: 400px; aspect-ratio: 1 / 1; }
-  .sheetAction { width: 100%; }
-}
 
 @media (hover: hover) and (pointer: fine) {
   .navJoin:hover, .primaryAction:hover { background: var(--plum); transform: translateY(-2px); }
@@ -339,7 +280,7 @@
 .beliefSection { padding-block: 32px 64px; scroll-margin-top: 96px; }
 .beliefCard { --belief-ink: var(--white); --belief-body: var(--lilac); --belief-accent: var(--gold); --belief-accent-ink: var(--plum); --belief-soft: var(--lilac); --belief-soft-ink: var(--plum); scroll-margin-top: calc(var(--nav-height) + 24px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 24px; border-radius: var(--radius-card); background: linear-gradient(125deg, var(--plum), var(--purple)); color: var(--belief-ink); }
 .beliefStack { scroll-margin-top: calc(var(--nav-height) + 24px); display: grid; gap: 24px; align-items: start; }
-.beliefMobileNav, .beliefMobileIcon { display: none; }
+.beliefTabs, .beliefMobileLink { display: none; }
 .beliefCard:not([data-pillar="land"]) { --belief-ink: var(--plum); --belief-body: var(--muted); --belief-accent: var(--purple); --belief-accent-ink: var(--white); --belief-soft: var(--lilac); --belief-soft-ink: var(--plum); }
 .beliefCard[data-pillar="capital"] { background: var(--sand); }
 .beliefCard[data-pillar="communities"] { background: var(--mist); }
@@ -398,65 +339,84 @@
   .beliefCopy { padding-left: calc(var(--content-gutter) + var(--belief-bleed) - 20px); }
 }
 @media (max-width: 760px) {
-  .beliefSection { padding-block: 24px 40px; }
-  .beliefStack:global(.shell) {
-    width: calc(100% - 32px);
-    padding: 24px 12px 12px;
+  .beliefSection { padding-block: 28px 44px; }
+  .page[data-home-system][data-home-edition] .beliefStack:global(.shell) {
+    width: calc(100% - 40px);
+    gap: 16px;
+    padding: 0;
+    touch-action: pan-y pinch-zoom;
+  }
+  .beliefTabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.25fr;
+    gap: 3px;
+    padding: 4px;
+    background: #f3eff7;
+    border-radius: 20px;
+  }
+  .beliefTabs button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 2px;
+    min-height: 66px;
+    font: 500 clamp(13px,3.6vw,16px)/1.2 var(--font-sans);
+    color: var(--purple);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: color .2s, background-color .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .beliefTabs button[aria-pressed=true] { background: var(--purple); color: white; }
+  /* Stack all three panels in one cell to keep the following section still. */
+  .page[data-home-system] .beliefCard[data-pillar] {
+    --belief-ink: var(--plum);
+    --belief-body: var(--muted);
+    --belief-accent: var(--purple);
+    position: relative;
+    grid-area: 2 / 1;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto 1fr;
+    align-self: stretch;
     gap: 20px;
-    border: 1px solid rgb(86 53 120 / 8%);
-    border-radius: 32px;
-    background: radial-gradient(ellipse at 100% 100%, #e9d3ae, transparent 65%), radial-gradient(ellipse at 0% 0%, #c9b4dd, transparent 70%), #eee6f3;
+    background: #f9f7fb;
+    padding: 0;
+    border-radius: 22px;
+    overflow: hidden;
   }
-  .beliefMobileNav { display: grid; gap: 18px; }
-  .beliefNavHeading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
-  .beliefNavHeading > p { margin: 0; color: var(--purple); font-size: 10px; font-weight: 650; line-height: 1.5; text-transform: uppercase; letter-spacing: .12em; }
-  .beliefPlayback { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 12px; color: var(--purple); background: rgb(255 255 255 / 40%); font: inherit; font-size: 11px; cursor: pointer; }
-  .beliefPlayback:active { background: var(--sand); }
-  .beliefPlayback:focus-visible, .beliefTabs button:focus-visible { outline: 2px solid var(--purple); outline-offset: 5px; }
-  .beliefTabLabel { position: relative; }
-  .beliefTabs .beliefTabIcon { position: relative; isolation: isolate; }
-  .beliefTabProgress { position: absolute; bottom: 5px; left: 9px; width: 28px; height: 2px; border-radius: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left; }
-  .beliefStack[data-auto-playing=true] .beliefTabs button[aria-pressed=true] .beliefTabProgress { animation: beliefProgress var(--pillar-duration) linear forwards; }
-  .beliefBridge { position: absolute; z-index: 90; top: calc(100% - 1px); left: 50%; width: 60px; height: 24px; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity .22s ease; }
-  .beliefBridge > path { fill: var(--sand); }
-  .beliefTabs button[aria-pressed=true] .beliefBridge { opacity: 1; }
-  .beliefTabs { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; max-width: 340px; width: 100%; margin-inline: auto; }
-  .beliefTabs button { position: relative; display: flex; align-items: center; flex-direction: column; gap: 10px; padding: 0; min-width: 0; border: 0; background: none; color: #65546f; font: inherit; font-size: 11px; font-weight: 550; cursor: pointer; touch-action: manipulation; }
-  .beliefTabs button > .beliefTabIcon { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid rgb(255 255 255 / 90%); border-radius: 16px; background: #e9e1ee; box-shadow: 0 2px 4px rgb(41 24 51 / 4%); transition: background .18s, color .18s; }
-  .beliefTabs button[aria-pressed="true"] { color: var(--plum); font-weight: 700; }
-  .beliefTabs button[aria-pressed="true"] > .beliefTabIcon { color: white; background: var(--purple); border-color: var(--purple); box-shadow: 0 0 0 4px var(--sand); }
-  .beliefTabs button:active > .beliefTabIcon { background: var(--plum); color: white; }
-  .beliefCard, .beliefCard:not([data-pillar="land"]) {
-    --belief-ink: var(--plum); --belief-body: #6c6272; --belief-accent: var(--purple); --belief-accent-ink: white;
-    position: relative; top: auto; grid-area: 2 / 1; align-self: stretch; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 20px; padding: 24px; border-radius: 24px; background: var(--sand); box-shadow: 0 10px 28px rgb(62 34 78 / 7%);
+  .beliefCard[data-mobile-active=false] { visibility: hidden; pointer-events: none; }
+  .beliefCard[data-mobile-active=true] { animation: beliefAppear .26s ease-out; }
+  .beliefVisual { grid-row: 1; min-height: 0; aspect-ratio: 1.85; max-height: 260px; width: 100%; border-radius: 0; }
+  .beliefVisual img { object-position: center; }
+  .page[data-home-system] .beliefCard .beliefCopy { padding: 0 clamp(16px,5vw,28px) 16px; gap: 14px; }
+  .beliefEyebrow, .beliefChoices, .beliefDetail, .beliefActions { display: none; }
+  .page[data-home-system][data-home-edition] .beliefCard[data-pillar] :is(h2,h3)[data-section-headline] {
+    font: 400 clamp(25px,7.2vw,36px)/1.1 var(--font-sans);
+    letter-spacing: -.035em;
+    text-wrap: initial;
   }
-  /* Keep a shared footprint so changing pillars never moves the page. Hidden
-     cards stay out of keyboard navigation and the accessibility tree. */
-  .beliefCard[data-mobile-active="false"] { visibility: hidden; pointer-events: none; }
-  .beliefCard[data-mobile-active="true"] { animation: beliefAppear .18s ease-out; }
-  .beliefCopy { padding: 0; gap: 16px; }
-  .beliefEyebrow { max-width: none; margin: 0 0 18px; font-size: 12px; text-transform: none; letter-spacing: 0; }
-  .beliefEyebrow > span { display: inline-flex; align-items: center; gap: 7px; padding: 0; border-radius: 0; background: none; color: var(--purple); }
-  .beliefEyebrow::before, .beliefEyebrow::after, .beliefDesktopLabel { display: none; }
-  .beliefMobileIcon { display: inline-flex; padding: 5px; border-radius: 8px; background: #eee5f3; }
-  .beliefCopy :is(h2, h3) { font-size: clamp(29px, 7.8vw, 38px); line-height: 1.08; letter-spacing: -.035em; text-wrap: initial; }
-  .beliefCard[data-pillar="communities"] h3 { font-size: clamp(26px, 7vw, 34px); }
-  .beliefDescription { min-height: 4.8em; font-size: 14px; line-height: 1.6; margin-top: 16px; }
-  .beliefChoices, .beliefDetail { display: none; }
-  .beliefActions { margin: 0; }
-  .beliefActions a:first-child { justify-content: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; border: 0; border-radius: 0; background: none; color: var(--purple); text-decoration: underline; text-underline-offset: 6px; text-decoration-color: #bca6cb; }
-  .beliefActions a + a { display: none; }
-  .beliefVisual { min-height: 0; aspect-ratio: 4 / 3; border-radius: 16px; background: var(--lilac); }
-  .beliefVisual img { object-position: center 22%; }
+  .page[data-home-system][data-home-edition] .beliefCard p.beliefDescription {
+    max-width: none;
+    margin-top: 12px;
+    font: 400 clamp(15px,4vw,17px)/1.45 var(--font-sans);
+  }
+  .beliefMobileLink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 48px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    color: var(--purple);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .beliefMobileLink::after { content: ''; position: absolute; inset: 0; z-index: 1; }
 }
-@keyframes beliefProgress { to { transform: scaleX(1); } }
-@media (prefers-reduced-motion: reduce) { .beliefBridge { transition: none; } }
-@keyframes beliefAppear { from { opacity: .35; } to { opacity: 1; } }
-@media (max-width: 360px) {
-  .beliefStack:global(.shell) { width: calc(100% - 24px); padding-inline: 10px; }
-  .beliefCard, .beliefCard:not([data-pillar="land"]) { padding: 20px; }
-  .beliefTabs button { font-size: 10px; }
-}
+@keyframes beliefAppear { from { opacity: .45; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .page *, .page *::before, .page *::after { animation: none !important; transition: none !important; }
@@ -674,10 +634,6 @@
   .introductionSteps p { font-size: 14px; }
   .involvementButton { width: 100%; }
 }
-.profileBusinesses { margin: 28px 0; padding-block: 20px; border-block: 1px solid var(--line); }
-.profileBusinesses h3 { font-family: var(--font-sans); font-size: 13px; color: var(--muted); margin: 0 0 12px; }
-.profileBusinesses a { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--purple); font-size: 15px; }
-.profileBusinesses a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .contentNote { margin: 24px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; max-width: 760px; }
 .contentLink { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 12px; padding-block: 8px; color: var(--purple); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
 .contentLink svg { flex-shrink: 0; width: 18px; height: 18px; }
@@ -689,6 +645,13 @@
 .galleryPlaceholder figcaption span { color: var(--muted); font-size: 13px; }
 .page :global(.site-footer) a { display: inline-flex; align-items: center; min-height: 44px; }
 .page :global(.site-footer) a:focus-visible { outline-color: var(--gold); }
+.page :global(.site-footer) .footerPillars {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+.page :global(.site-footer) .footerPillars:hover { text-decoration-color: currentColor; }
 .languageDropdown .contentLink { margin: 0; padding-inline: 10px; font-size: 12px; }
 @media (max-width: 760px) {
   .contentGrid { gap: 24px; }
@@ -739,7 +702,6 @@
 
 /* Original WisConnect artwork supplied by Elizabeth, 12 October 2026. */
 .page :global(.footer-brand) .footerLogo { width: 124px; height: auto; filter: none; margin-bottom: 16px; }
-.sheetLocation { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 
 /* Homepage layout and type system. Calendly-inspired proportions, WisConnect
    fonts and palette. Section copy opts in; cards, forms and dialogs keep their
@@ -878,7 +840,6 @@
   .page[data-home-system] .navShell { width: 100%; padding-inline: var(--layout-gutter); }
   .page[data-home-system] .heroLede { font-size: 18px; }
   .page[data-home-system] .beliefStack:global(.shell) { border: 0; border-radius: var(--surface-radius); padding-bottom: 8px; }
-  .page[data-home-system] .beliefMobileNav { padding-inline: var(--surface-content-inset); }
   .page[data-home-system] .beliefCopy { padding: 0; }
 }
 @media (max-width: 360px) {
@@ -1931,6 +1892,9 @@
 :global(body[data-type-system="square"]) .page[data-home-system][data-home-edition] .navJoin:hover { background: var(--plum); }
 @media (min-width:960px) and (max-width:1279px) {
   .page[data-home-system][data-home-edition] .navigation { gap: 8px; }
+}
+@media (min-width:960px) and (max-width:1000px) {
+  .page[data-home-system][data-home-edition] .navTrigger { padding-inline: 4px; }
 }
 .page[data-home-system][data-home-edition] .sheetBio p,
 .page[data-home-system][data-home-edition] .sheetRole {

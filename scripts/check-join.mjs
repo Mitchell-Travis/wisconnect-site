@@ -34,14 +34,13 @@ async function evaluate(expression){
 async function until(expression){
   await evaluate(`new Promise((resolve,reject)=>{const start=Date.now();const check=()=>{if(${expression})resolve(true);else if(Date.now()-start>10000)reject(new Error(${JSON.stringify(expression)}));else setTimeout(check,50);};check();})`);
 }
-async function step(number){
-  await until(`document.querySelector('[data-step]').dataset.step==='${number}'`);
-  await evaluate(`Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})))`);
-  if(number)assert.equal(await evaluate(`document.querySelector('[aria-current="step"]').textContent.endsWith(${JSON.stringify(['Welcome','About you','Your contribution','Review'][number])})`),true);
-  if(number)assert(await evaluate(`document.activeElement.id==='step-title'`),'Step change moves keyboard focus to its heading');
-  assert(await evaluate(`document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('#application input, #application textarea, #application button, #application a, #application nav li')].filter(el=>el.getClientRects().length).every(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth;})`),'Controls and progress fit the viewport');
-  assert(await evaluate(`[...document.querySelectorAll('#application button, #application a')].filter(el=>el.getClientRects().length).every(el=>el.getBoundingClientRect().height>=44)`),'Controls retain touch targets');
+async function stage(name, initial=false){
+  await until(`document.querySelector('[data-stage]')?.dataset.stage==='${name}'`);
+  if(!initial)await until("document.activeElement.id==='step-title'");
+  assert(await evaluate(`document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('#application input, #application textarea, #application button, #application a, #application summary')].filter(el=>el.getClientRects().length).every(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth;})`),'Controls fit the viewport');
+  assert(await evaluate(`[...document.querySelectorAll('#application button, #application a, #application summary')].filter(el=>el.getClientRects().length).every(el=>el.getBoundingClientRect().height>=44)`),'Controls retain touch targets');
 }
+const edit = () => evaluate("document.querySelector('form button[type=button]').click()");
 async function fill(name,value){
   await evaluate(`(()=>{const input=document.querySelector('[name=${name}]');const prototype=input.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(prototype,'value').set.call(input,${JSON.stringify(value)});input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
 }
@@ -60,18 +59,14 @@ try{
     await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
     await send('Page.navigate',{url});
     await until(`document.querySelector('#step-title') && document.readyState==='complete'`);
-    await step(0);
-    assert(await evaluate(`document.querySelector('#application').textContent.includes('send by email')`),'Email delivery is disclosed before starting');
-    if(width===390||width===1440)await screenshot(`${width}-welcome`);
+    await stage('write',true);
+    assert(await evaluate(`document.querySelector('#application').textContent.includes('from your email app')`),'Email delivery is disclosed before review');
+    assert.equal(await evaluate("document.querySelectorAll('form [required]').length"),5);
+    if(width===390||width===1440)await screenshot(`${width}-write`);
     await submit();
-    await step(1);
-    if(width===390){
-      await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
-      await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
-      assert.equal(await evaluate('document.activeElement.id'),'full-name','Keyboard continues from the heading into the first field');
-    }
-    await submit();
-    assert.equal(await evaluate(`document.querySelector('[data-step]').dataset.step`),'1','Empty required fields block progression');
+    await until("document.querySelectorAll('[aria-invalid=true]').length===5 && document.activeElement.getAttribute('role')==='alert'");
+    await evaluate("document.querySelector('[role=alert] a').click()");
+    assert.equal(await evaluate('document.activeElement.id'),'full-name','Error link reaches the first field');
     await fill('name','   ');
     await fill('email','invalid');
     await fill('location','Monrovia, Liberia');
@@ -81,39 +76,34 @@ try{
     await submit();
     assert(await evaluate(`document.querySelector('[name=name]').getAttribute('aria-invalid')==='true'`),'Whitespace-only answers are rejected');
     await fill('name','Amina & Joël');
-    if(width===390){
-      await evaluate(`document.querySelector('[name=name]').focus()`);
-      await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
-      await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-    }else await submit();
-    await step(2);
     await fill('expertise','I run a textile business & teach design.');
     await fill('contribution','   ');
     await submit();
     assert(await evaluate(`document.querySelector('[name=contribution]').getAttribute('aria-invalid')==='true'`),'Contribution requires meaningful text');
     await fill('contribution','Mentorship, local connections, and practical skills.');
-    await evaluate(`document.querySelector('form button[type=button]').click()`);
-    await step(1);
-    assert.equal(await evaluate(`document.querySelector('[name=name]').value`),'Amina & Joël','Back preserves personal details');
-    if(width===390||width===1440)await screenshot(`${width}-details`);
-    await submit();
-    await step(2);
-    assert.equal(await evaluate(`document.querySelector('[name=expertise]').value`),'I run a textile business & teach design.','Forward preserves contribution');
-    await submit();
-    await step(3);
-    assert.equal(await evaluate(`document.querySelectorAll('dd').length`),5,'Review includes all five fields');
-    await evaluate(`document.querySelector('[aria-label="Edit your personal details"]').click()`);
-    await step(1);
+    if(width===390){
+      await evaluate(`document.querySelector('[name=name]').focus()`);
+      await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
+      await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+    }else await submit();
+    await stage('review');
+    assert.equal(await evaluate("document.querySelectorAll('dd').length"),5,'Review includes all five fields');
+    await edit();
+    await stage('write');
+    assert.equal(await evaluate("document.querySelector('[name=name]').value"),'Amina & Joël','Edit preserves personal details');
+    assert.equal(await evaluate("document.querySelector('[name=expertise]').value"),'I run a textile business & teach design.','Edit preserves contribution');
+    await fill('name','Discard this edit');
+    await evaluate("document.querySelector('form button[type=button]').click()");
+    await stage('review');
+    assert.equal(await evaluate("document.querySelector('dd').textContent"),'Amina & Joël','Cancel restores prior answers');
+    await edit();
+    await stage('write');
     await fill('name','Amina & Joël Updated');
-    assert.equal(await evaluate(`document.querySelector('button[type=submit]').textContent`),'Save and review');
-    await submit();
-    await step(3);
-    assert.equal(await evaluate(`document.querySelector('dd').textContent`),'Amina & Joël Updated');
-    await evaluate(`document.querySelector('[aria-label="Edit your contribution"]').click()`);
-    await step(2);
+    assert.equal(await evaluate("document.querySelector('button[type=submit]').textContent.trim()"),'Save and review');
     await fill('contribution','Mentorship & introductions\nAcross communities.');
     await submit();
-    await step(3);
+    await stage('review');
+    assert.equal(await evaluate("document.querySelector('dd').textContent"),'Amina & Joël Updated');
     const email=await evaluate(`document.querySelector('form a[href^="mailto:"]').href`);
     const parsed=new URL(email);
     assert.equal(parsed.pathname,'hello@wisconnect.co');
@@ -136,8 +126,8 @@ try{
     console.log(`PASS ${width}px: all steps, validation, focus, retained answers, edits, review and encoded email handoff`);
   }
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
-  await evaluate(`document.querySelector('[aria-label="Edit your personal details"]').click()`);
-  await step(1);
+  await edit();
+  await stage('write');
   assert.equal(await evaluate(`getComputedStyle(document.querySelector('#step-title').parentElement).animationName`),'none','Reduced motion disables step transitions');
   await send('Emulation.setEmulatedMedia',{features:[]});
   assert.deepEqual(errors,[],'No browser or hydration errors');
