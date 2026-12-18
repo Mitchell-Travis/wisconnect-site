@@ -11,6 +11,10 @@ export function localApiAvailable() {
     (hostedApiAvailable() || window.location.origin === 'http://localhost:3000' || Boolean(mobileOrigin && window.location.origin === mobileOrigin));
 }
 
+export function fullApiAvailable() {
+  return process.env.NEXT_PUBLIC_ONLINE_SERVICES !== 'forms' && localApiAvailable();
+}
+
 export function localApiUrl(path: string) {
   if (!localApiAvailable()) throw new Error('Online services are unavailable at this address.');
   if (hostedApiAvailable()) return path.startsWith('/auth/') ? path : `/_api${path}`;

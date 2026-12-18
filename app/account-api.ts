@@ -1,5 +1,5 @@
-import { localApiAvailable, localApiUrl, requestSignal } from './local-api';
-export const accountAvailable = localApiAvailable;
+import { fullApiAvailable, localApiUrl, requestSignal } from './local-api';
+export const accountAvailable = fullApiAvailable;
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }

@@ -18,9 +18,14 @@ const upstream = createServer(async (req, res) => {
 upstream.listen(0, '127.0.0.1');
 await once(upstream, 'listening');
 const origin = 'https://staging.example.test';
-const config = gatewayConfig({ NEXT_PUBLIC_APP_ORIGIN: origin,
+const environment = { NEXT_PUBLIC_APP_ORIGIN: origin,
   WISCONNECT_API_URL: `http://127.0.0.1:${upstream.address().port}`,
-  WISCONNECT_GATEWAY_SECRET: 'synthetic-test-secret-not-for-deployment' });
+  WISCONNECT_GATEWAY_SECRET: 'synthetic-test-secret-not-for-deployment' };
+const config = gatewayConfig(environment);
+const forms = createServer(createGateway(gatewayConfig({...environment, WISCONNECT_ONLINE_SERVICES: 'forms'}),
+  (_req, res) => res.end('page')));
+forms.listen(0, '127.0.0.1');
+await once(forms, 'listening');
 const gateway = createServer(createGateway(config, (_req, res) => {res.writeHead(200); res.end('page');}));
 const publicOnly = createServer(createGateway(gatewayConfig({ NEXT_PUBLIC_APP_ORIGIN: origin, WISCONNECT_ONLINE_SERVICES: 'disabled' }), (_req, res) => {res.writeHead(200); res.end('page');}));
 gateway.listen(0, '127.0.0.1');
@@ -69,8 +74,30 @@ try {
   assert.equal(received.length,count);
   assert.equal((await send('/auth/redirect')).status,502);
   assert.equal((await send('/healthz')).status,200);
+  assert.throws(() => gatewayConfig({...environment, WISCONNECT_ONLINE_SERVICES: 'typo'}));
+  const port = forms.address().port;
+  for (const path of ['/contact', '/introductions', '/newsletter/subscribe', '/newsletter/confirm', '/newsletter/unsubscribe']) {
+    assert.equal((await send('/_api' + path, {method: 'POST', body: '{}', port})).status, 200);
+    assert.equal(received.at(-1).url, path);
+  }
+  const afterForms = received.length;
+  for (const path of ['/auth/login', '/auth/me', '/_api/auth/applications', '/_api/newsletter/export', '/_api/businesses']) {
+    for (const method of ['GET', 'POST']) {
+      const response = await send(path, {port, method});
+      assert.equal(response.status, 503);
+      assert.equal(response.headers['cache-control'], 'no-store');
+    }
+  }
+  assert.equal((await send('/_api/contact', {port})).status, 503);
+  assert.equal((await send('/_api/introductions', {port, method: 'PATCH'})).status, 503);
+  assert.equal((await send('/_api/contact', {port, method: 'POST', headers: {origin: 'https://other.test'}})).status, 403);
+  assert.equal((await send('/', {port})).status, 200);
+  assert.equal(received.length, afterForms);
+  console.log('PASS: forms-only mode forwards only the five public POST endpoints.');
   console.log('PASS: gateway origin/host/IP boundaries, secret isolation, body bounds, cookies, routing and redirects.');
 } finally {
+  forms.closeAllConnections();
+  await new Promise(resolve => forms.close(resolve));
   gateway.closeAllConnections(); upstream.closeAllConnections(); publicOnly.closeAllConnections();
   await Promise.all([new Promise(r=>gateway.close(r)),new Promise(r=>upstream.close(r)),new Promise(r=>publicOnly.close(r))]);
 }

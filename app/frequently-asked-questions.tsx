@@ -4,7 +4,7 @@ import Icon from "./site-icon";
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { accountAvailable } from './account-api';
+import { localApiAvailable } from './local-api';
 import styles from './frequently-asked-questions.module.css';
 
 const questions = [
@@ -59,6 +59,6 @@ export function FrequentlyAskedQuestions(){
 }
 
 function IntroductionAnswer(){
-  const [direct,setDirect]=useState(false);useEffect(()=>setDirect(accountAvailable()),[]);
+  const [direct,setDirect]=useState(false);useEffect(()=>setDirect(localApiAvailable()),[]);
   return <p>Complete the <Link href="/join">five-question introduction</Link>, review your answers and {direct ? 'submit them for the team to review' : 'send the prepared draft from your own email app'}. Completing the form does not send it automatically or make you a member.</p>;
 }

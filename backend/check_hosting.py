@@ -6,8 +6,7 @@ import socket
 import subprocess
 import sys
 import tempfile
-import time
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from uuid import uuid4
 from email.message import EmailMessage
@@ -17,6 +16,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
+from .check_support import wait_for_server
 from .app.auth import password_hash
 from .app.database import DATABASE_URL
 from .app.models import User
@@ -87,11 +87,7 @@ def main():
                 data=response.read()
                 return response.status, data, response.headers
 
-        for _ in range(100):
-            try:
-                if request('/health')[0]==200: break
-            except URLError: time.sleep(.1)
-        else: raise AssertionError('Hosted test API did not start.')
+        wait_for_server(server, lambda: request('/health')[0])
         from http.client import HTTPConnection
         ipv6 = HTTPConnection('::1', port, timeout=10)
         try:
@@ -133,11 +129,7 @@ def main():
             server.terminate(); server.wait(timeout=10)
             env.update(WISCONNECT_PUBLIC_ORIGIN=public_origin, WISCONNECT_API_HOST='127.0.0.1')
             server=subprocess.Popen(server.args,env=env,stdout=log,stderr=log)
-            for _ in range(100):
-                try:
-                    if request('/health',headers={'Host':'127.0.0.1'})[0]==200: break
-                except URLError: time.sleep(.1)
-            else: raise AssertionError('API did not restart for the website check.')
+            wait_for_server(server, lambda: request('/health',headers={'Host':'127.0.0.1'})[0])
             with socket.socket() as sock:
                 sock.bind(('127.0.0.1',0)); web_port=sock.getsockname()[1]
             web_env=dict(os.environ, NEXT_PUBLIC_APP_ORIGIN=public_origin,
@@ -151,11 +143,7 @@ def main():
                 try: response=urlopen(req,timeout=10)
                 except HTTPError as error: response=error
                 with response: return response.status,response.read(),response.headers
-            for _ in range(100):
-                try:
-                    if web_request('/healthz')[0]==200: break
-                except URLError: time.sleep(.1)
-            else: raise AssertionError('Hosted website did not start.')
+            wait_for_server(web, lambda: web_request('/healthz')[0])
             assert web_request('/')[0]==200
             status,response_body,headers=web_request('/auth/login',credentials)
             assert status==200, (status, response_body.decode())

@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { rememberBusinessReturn, getBusinessReturn, clearBusinessReturn } from './business-return';
 import { assetPath } from './assets';
 import { businesses as fallbackBusinesses, publicBusinessListings, type PublicBusiness } from './businesses';
-import { localApiAvailable, localApiUrl, requestSignal } from './local-api';
+import { fullApiAvailable, localApiUrl, requestSignal } from './local-api';
 import styles from './business-directory.module.css';
 import { BusinessShowcase, featuredBusinessIds } from './business-showcase';
 
@@ -55,7 +55,7 @@ export function BusinessDirectory({ref}:{ref?:Ref<BusinessDirectoryHandle>}){
   const businesses=records ?? [];
   const currentPreviewIds=[...businesses.filter(b=>previewIds.includes(b.id)),...businesses.filter(b=>!previewIds.includes(b.id))].slice(0,4).map(b=>b.id);
   useEffect(()=>{
-    if(!localApiAvailable())return;
+    if(!fullApiAvailable())return;
     const controller=new AbortController();const pending=requestSignal(controller.signal);
     (async()=>{
       const items:PublicBusiness[]=[];let cursor:number|null=0;

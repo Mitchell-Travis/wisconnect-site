@@ -6,10 +6,9 @@ import socket
 import subprocess
 import sys
 import tempfile
-import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
@@ -17,6 +16,7 @@ from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
+from .check_support import wait_for_server
 from .app.access import CAPABILITIES
 from .app.auth import digest, now, password_hash
 from .app.database import DATABASE_URL
@@ -66,11 +66,7 @@ def main():
                 raw = response.read().decode("utf-8-sig")
                 return response.status, json.loads(raw) if raw and response.headers.get("Content-Type","").startswith("application/json") else raw, response.headers
 
-        for _ in range(100):
-            try:
-                if request("/health")[0] == 200: break
-            except URLError: time.sleep(.1)
-        else: raise AssertionError("API did not start")
+        wait_for_server(process, lambda: request("/health")[0])
         routes = {"businesses.edit": ["/businesses", "/businesses/options", "/businesses/owners", "/businesses/1", "/businesses/1/activity"],
                   "applications.review": ["/applications", "/applications/reviewers", f"/applications/{application_id}", f"/applications/{application_id}/activity"],
                   "inquiries.manage": ["/contact-inquiries", "/contact-inquiries/assignees", f"/contact-inquiries/{inquiry_id}", f"/contact-inquiries/{inquiry_id}/activity"],

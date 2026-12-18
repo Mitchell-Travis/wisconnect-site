@@ -1,12 +1,12 @@
 "use client";
 
 import Icon from "../site-icon";
-import { newRequestId } from '../local-api';
+import { localApiAvailable, newRequestId } from '../local-api';
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import Link from 'next/link';
 import { AnswerReview, FormActions, FormNote, InquiryPage } from '../inquiry-form';
-import { accountAvailable, ApiError } from '../account-api';
+import { ApiError } from '../account-api';
 import { submitIntroduction } from './introduction-api';
 import styles from '../inquiry-form.module.css';
 
@@ -22,7 +22,7 @@ export default function JoinPage(){
   const [receipt,setReceipt]=useState<number | null>(null);
   const submission=useRef<{id: string; answers: typeof emptyAnswers} | null>(null);
   const pending=useRef(false);
-  useEffect(()=>setDirect(accountAvailable()),[]);
+  useEffect(()=>setDirect(localApiAvailable()),[]);
   async function sendIntroduction(){
     if(pending.current || receipt !== null)return;
     pending.current=true;setSending(true);setSendError('');

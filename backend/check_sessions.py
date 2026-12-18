@@ -6,16 +6,16 @@ import socket
 import subprocess
 import sys
 import tempfile
-import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from sqlalchemy import create_engine, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
+from .check_support import wait_for_server
 from .app.auth import COOKIE, digest, now, password_hash
 from .app.database import DATABASE_URL
 from .app.models import AccountEvent, LoginSession
@@ -85,11 +85,7 @@ def main():
                 raw = response.read()
                 return response.status, json.loads(raw) if raw else None, response.headers
 
-        for _ in range(100):
-            try:
-                if request("/health")[0] == 200: break
-            except URLError: time.sleep(.1)
-        else: raise AssertionError("API failed to start")
+        wait_for_server(process, lambda: request("/health")[0])
         assert request("/auth/sessions", key=None)[0] == 401
         assert request(key="idle")[0] == 401 and request(key="expired")[0] == 401
         data = request("/auth/sessions")[1]

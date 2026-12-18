@@ -8,10 +8,9 @@ import socket
 import subprocess
 import sys
 import tempfile
-import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from unittest.mock import patch
 from uuid import uuid4
@@ -21,7 +20,8 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 from starlette.requests import Request as AppRequest
 
-from .app import contact
+from .check_support import wait_for_server
+from .app import contact, rate_limits
 from .app.auth import DUMMY_HASH, digest, now
 from .app.database import DATABASE_URL
 from .app.models import ContactInquiry, LoginSession, User
@@ -86,14 +86,7 @@ def main():
                 data = response.read()
                 return response.status, json.loads(data) if data else None
 
-        for _ in range(100):
-            try:
-                if request("/health")[0] == 200:
-                    break
-            except URLError:
-                time.sleep(.1)
-        else:
-            raise AssertionError("Contact test API did not start")
+        wait_for_server(process, lambda: request("/health")[0])
 
         payload = {"submission_id": str(uuid4()), "name": "  Test visitor  ", "email": email,
                    "message": "First line & collaboration.\nSecond line 🟣"}
@@ -125,7 +118,9 @@ def main():
         # Persist first even when SMTP fails; an administrator can retry.
         failed_payload = contact.ContactInput(**{**payload, "submission_id": str(uuid4()),
                                                  "topic": "Marketplace waitlist", "message": "SMTP failure test " + suffix})
-        with patch.dict(os.environ, {"WISCONNECT_CONTACT_MAIL_MODE": "local"}):
+        # The in-process call must count retries in this test's schema too.
+        with patch.dict(os.environ, {"WISCONNECT_CONTACT_MAIL_MODE": "local"}), \
+                patch.object(rate_limits, "rate_limit_engine", engine):
             with Session(engine) as db, patch.object(contact, "send_email", side_effect=OSError("test")):
                 receipt = contact.submit_contact(failed_payload, AppRequest({"type": "http", "client": ("127.0.0.1", 1)}), db)
                 failed_id = receipt["reference"]

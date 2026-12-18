@@ -1,5 +1,9 @@
 import { isIP } from 'node:net';
 
+const FORM_PATHS = new Set([
+  '/contact', '/introductions', '/newsletter/subscribe', '/newsletter/confirm', '/newsletter/unsubscribe',
+]);
+
 const PRIVATE_HEADERS = {
   'cache-control': 'no-store',
   'referrer-policy': 'no-referrer',
@@ -7,8 +11,8 @@ const PRIVATE_HEADERS = {
 };
 
 export function gatewayConfig(env = process.env) {
-  if (env.WISCONNECT_ONLINE_SERVICES && !['enabled', 'disabled'].includes(env.WISCONNECT_ONLINE_SERVICES)) {
-    throw Error('WISCONNECT_ONLINE_SERVICES must be enabled or disabled.');
+  if (env.WISCONNECT_ONLINE_SERVICES && !['enabled', 'forms', 'disabled'].includes(env.WISCONNECT_ONLINE_SERVICES)) {
+    throw Error('WISCONNECT_ONLINE_SERVICES must be enabled, forms or disabled.');
   }
   if (env.WISCONNECT_ONLINE_SERVICES === 'disabled') return null;
   const origin = env.NEXT_PUBLIC_APP_ORIGIN;
@@ -24,7 +28,7 @@ export function gatewayConfig(env = process.env) {
   }
   const secret = env.WISCONNECT_GATEWAY_SECRET || '';
   if (secret.length < 32) throw Error('Configure the shared gateway secret.');
-  return { origin, host: publicUrl.host, upstream, secret };
+  return { origin, host: publicUrl.host, upstream, secret, formsOnly: env.WISCONNECT_ONLINE_SERVICES === 'forms' };
 }
 
 function fail(res, status, detail) {
@@ -68,6 +72,9 @@ export function createGateway(config, handlePage) {
       return fail(res, 400, 'Invalid API path.');
     }
     const path = rawPath.replace(/^\/_api/, '').replace(/\/$/, '');
+    if (config.formsOnly && (req.method !== 'POST' || !FORM_PATHS.has(path))) {
+      return fail(res, 503, 'This service is unavailable.');
+    }
     if (!(path.startsWith('/auth/') || ['/contact', '/introductions', '/businesses'].includes(path)
           || path.startsWith('/newsletter/'))) return fail(res, 404, 'Not found.');
     const limit = path.startsWith('/auth/businesses') ? 32768

@@ -1,8 +1,8 @@
-import { localApiUrl, requestSignal } from '../local-api';
-import { accountAvailable, ApiError } from '../account-api';
+import { localApiAvailable, localApiUrl, requestSignal } from '../local-api';
+import { ApiError } from '../account-api';
 
 export async function submitIntroduction(body: object) {
-  if (!accountAvailable()) throw new Error('Use the email option to send your introduction.');
+  if (!localApiAvailable()) throw new Error('Use the email option to send your introduction.');
   const pending = requestSignal();
   try {
     const response = await fetch(localApiUrl('/introductions'), {

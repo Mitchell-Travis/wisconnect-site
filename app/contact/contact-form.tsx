@@ -3,7 +3,8 @@
 import Icon from "../site-icon";
 
 import Link from 'next/link';
-import { localApiAvailable, localApiUrl, newRequestId } from '../local-api';
+import { localApiAvailable, localApiUrl } from '../local-api';
+import { useContactSubmission } from '../use-contact-submission';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import styles from '../inquiry-form.module.css';
 import { AnswerReview, FormActions, FormNote, InquiryPage } from '../inquiry-form';
@@ -30,7 +31,7 @@ export default function ContactForm() {
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState<{ reference: number; test_mode: boolean } | null>(null);
   const summary = useRef<HTMLDivElement>(null);
-  const submission = useRef('');
+  const submission = useContactSubmission();
   const submitting = useRef(false);
 
   useEffect(() => {
@@ -57,7 +58,6 @@ export default function ContactForm() {
     setAnswers(previous => ({ ...previous, [name]: value }));
     setErrors(previous => ({ ...previous, [name]: undefined }));
     setError('');
-    submission.current = '';
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -85,11 +85,10 @@ export default function ContactForm() {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 35000);
     try {
-      submission.current ||= newRequestId();
       const response = await fetch(localApiUrl('/contact'), {
         method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
         headers: { 'Content-Type': 'application/json', 'X-WisConnect-Request': '1' },
-        body: JSON.stringify({ ...answers, submission_id: submission.current }),
+        body: submission.body(answers),
         signal: controller.signal,
       });
       const result = await response.json();
@@ -99,7 +98,7 @@ export default function ContactForm() {
       if (result.received !== true || typeof result.reference !== 'number') throw new Error('We couldn’t confirm receipt. Please try again.');
       setReceipt(result);
       setAnswers(emptyAnswers);
-      submission.current = '';
+      submission.clear();
     } catch (reason) {
       setError(reason instanceof Error && reason.name !== 'AbortError' && !(reason instanceof TypeError)
         ? reason.message : 'We couldn’t confirm receipt. Your answers are still here. Please try again, or email hello@wisconnect.co.');

@@ -9,7 +9,7 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from fastapi import HTTPException
@@ -17,6 +17,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
 
+from .check_support import wait_for_server
 from .app.database import DATABASE_URL
 from .app.rate_limits import bucket_key, throttle
 
@@ -116,14 +117,7 @@ def main():
                 port = sock.getsockname()[1]
             ports.append(port)
             processes.append(subprocess.Popen([sys.executable, "-m", "uvicorn", "backend.app.main:app", "--host", "127.0.0.1", "--port", str(port), "--no-access-log", "--no-proxy-headers"], env=env, stdout=log, stderr=log))
-            for _ in range(100):
-                try:
-                    if request(port, "/health")[0] == 200:
-                        break
-                except URLError:
-                    time.sleep(.1)
-            else:
-                raise AssertionError("Isolated API did not start")
+            wait_for_server(processes[-1], lambda: request(port, "/health")[0])
         assert [request(port)[0] for port in ports] == [401, 401]
         with engine.begin() as connection:
             key = bucket_key("read-ip:127.0.0.1", 60)

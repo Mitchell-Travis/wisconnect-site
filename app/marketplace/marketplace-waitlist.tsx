@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { localApiAvailable, localApiUrl, newRequestId, requestSignal } from '../local-api';
+import { localApiAvailable, localApiUrl, requestSignal } from '../local-api';
+import { useContactSubmission } from '../use-contact-submission';
 import styles from './page.module.css';
 
 const topic = 'Marketplace waitlist';
@@ -15,7 +16,7 @@ export function MarketplaceWaitlist() {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [copyNote, setCopyNote] = useState('');
-  const request = useRef('');
+  const submission = useContactSubmission();
   const feedback = useRef<HTMLDivElement>(null);
   useEffect(() => setOnline(localApiAvailable()), []);
   useEffect(() => { feedback.current?.focus(); }, [stage]);
@@ -31,11 +32,10 @@ export function MarketplaceWaitlist() {
     setStage('sending');
     const pending = requestSignal(undefined, 35000);
     try {
-      request.current ||= newRequestId();
       const response = await fetch(localApiUrl('/contact'), {
         method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
         headers: { 'Content-Type': 'application/json', 'X-WisConnect-Request': '1' },
-        body: JSON.stringify({ name: name.trim(), email: email.trim(), topic, message, submission_id: request.current }),
+        body: submission.body({ name, email, topic, message }),
         signal: pending.signal,
       });
       const data = await response.json();
@@ -45,7 +45,7 @@ export function MarketplaceWaitlist() {
       setStage(data.test_mode ? 'test' : 'received');
       setName('');
       setEmail('');
-      request.current = '';
+      submission.clear();
     } catch {
       setError('We couldn’t confirm your request. Try again or send it by email.');
       setStage('form');
@@ -87,7 +87,7 @@ export function MarketplaceWaitlist() {
 
   const busy = stage === 'sending';
   return <form className={styles.signup} method="post" aria-label="Marketplace waitlist" onSubmit={submit}
-    onChange={() => { request.current = ''; setError(''); }}>
+    onChange={() => setError('')}>
     <label>Name
       <input autoComplete="name" name="name" placeholder="Your name" required maxLength={120} pattern={'.*\\S.*'}
         value={name} onChange={event => setName(event.target.value)} disabled={busy}/>

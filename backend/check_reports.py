@@ -8,10 +8,9 @@ import socket
 import subprocess
 import sys
 import tempfile
-import time
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
@@ -21,6 +20,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from .check_support import wait_for_server
 from .app.auth import DUMMY_HASH, digest, now
 from .app.database import DATABASE_URL
 from .app.models import Business, BusinessEvent, ContactInquiry, Introduction, LoginSession, User
@@ -77,11 +77,7 @@ def main():
                 raw = response.read().decode("utf-8-sig")
                 return response.status, json.loads(raw) if response.headers.get("Content-Type", "").startswith("application/json") else raw, response.headers
 
-        for _ in range(100):
-            try:
-                if request("/health")[0] == 200: break
-            except URLError: time.sleep(.1)
-        else: raise AssertionError("API did not start")
+        wait_for_server(process, lambda: request("/health")[0])
         params = f"?start={first}&end={last}"
         for path in ("/auth/reports", "/auth/reports/export"):
             for role, expected in ((None, 401), ("member", 403), ("inactive", 401)):

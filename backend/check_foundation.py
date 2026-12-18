@@ -7,16 +7,16 @@ import socket
 import subprocess
 import sys
 import tempfile
-import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from unittest.mock import patch
 from sqlalchemy import create_engine, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 from starlette.requests import Request as AppRequest
+from .check_support import wait_for_server
 from .app.auth import digest, now, password_hash
 from .app.accounts import request_reset
 from .app.auth import EmailInput
@@ -65,11 +65,7 @@ def main():
             except HTTPError as error: response=error
             with response:
                 raw=response.read(); return response.status,json.loads(raw) if raw else None,response.headers
-        for _ in range(100):
-            try:
-                if request('/health')[0]==200: break
-            except URLError: time.sleep(.1)
-        else: raise AssertionError('Test API did not start')
+        wait_for_server(process, lambda: request('/health')[0])
         member=f'/auth/members/{ids["member"]}'
         for path in ['/auth/profile','/auth/member-directory',member+'/profile']:
             assert request(path)[0]==401
