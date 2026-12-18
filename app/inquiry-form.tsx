@@ -1,5 +1,6 @@
 'use client';
 
+import { contactEmail } from './contact-email';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { assetPath } from './assets';
@@ -60,7 +61,7 @@ export function InquiryPage({kind, stage, title, intro, children}: {
           <MembershipGuide/>
         </details>}
         {children}
-        <noscript>To reach WisConnect, email <a href="mailto:hello@wisconnect.co">hello@wisconnect.co</a>.</noscript>
+        <noscript>To reach WisConnect, email <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.</noscript>
       </section>
       <aside className={styles.aside}>
         <div className={styles.portraits} aria-hidden="true">
@@ -101,7 +102,7 @@ export function FormActions({kind, reviewing, direct, busy, retry, edit, cancel,
   async function copyText() {
     try {
       await navigator.clipboard.writeText(text);
-      setCopyStatus('Copied. Paste it into an email to hello@wisconnect.co.');
+      setCopyStatus(`Copied. Paste it into an email to ${contactEmail}.`);
     } catch {
       setCopyStatus('Copy isn’t available here. Open the text below to copy it manually.');
     }
@@ -119,7 +120,7 @@ export function FormActions({kind, reviewing, direct, busy, retry, edit, cancel,
     </div>
     {reviewing && !direct && <div className={styles.fallback}>
       {prepared && <p role="status">Press Send in your email app to finish. Nothing has been submitted through this website.</p>}
-      <p>Using webmail? Copy your {noun} and email it to <strong>hello@wisconnect.co</strong>.</p>
+      <p>Using webmail? Copy your {noun} and email it to <strong>{contactEmail}</strong>.</p>
       <button type="button" onClick={copyText}>Copy {noun}</button>
       {copyStatus && <p role="status">{copyStatus}</p>}
       <details>
@@ -134,6 +135,6 @@ export function FormNote({membership=false, direct}: {membership?: boolean; dire
   if (membership && !direct) return null;
   return <div className={styles.privacy}>
     {direct && <span>{membership ? 'Submitted introductions are stored for administrator review.' : 'We use your details to respond to your inquiry.'}</span>}
-    {!membership && <span>Prefer email? <a href="mailto:hello@wisconnect.co">hello@wisconnect.co</a></span>}
+    {!membership && <span>Prefer email? <a href={`mailto:${contactEmail}`}>{contactEmail}</a></span>}
   </div>;
 }

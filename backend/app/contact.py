@@ -15,10 +15,10 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from .auth import InquiryManager, DB, EmailInput, now, throttle
 from .models import ContactInquiry, InquiryEvent, User
 from .preview_config import HOSTED
-from .mail import send_message
+from .mail import mail_mode as transport, send_message
 
 router = APIRouter()
-RECIPIENT = "hello@wisconnect.co"
+RECIPIENT = os.getenv("WISCONNECT_CONTACT_RECIPIENT", "").strip() if HOSTED else "wisconnectmedia@gmail.com"
 
 
 class ContactInput(EmailInput):
@@ -38,7 +38,7 @@ class ContactInput(EmailInput):
 
 def mail_mode():
     if HOSTED:
-        return "smtp"
+        return transport() if RECIPIENT else "dashboard"
     mode = os.getenv("WISCONNECT_CONTACT_MAIL_MODE", "local")
     return mode if mode in {"local", "smtp"} else "disabled"
 
@@ -49,7 +49,7 @@ def send_email(row: ContactInquiry):
     message["To"] = RECIPIENT
     message["Reply-To"] = row.email
     message["Subject"] = f"{'[LOCAL TEST] ' if mode == 'local' else ''}WisConnect inquiry #{row.id} — {row.topic}"
-    message["Message-ID"] = f"<contact-{row.submission_id}@wisconnect.co>"
+    message["Message-ID"] = f"<contact-{row.submission_id}@wisconnect.coop>"
     message.set_content(
         ("LOCAL TEST — captured in Mailpit; not delivered to the real mailbox.\n\n" if mode == "local" else "")
         + f"New website inquiry #{row.id}\n\nName: {row.name}\nEmail: {row.email}\nTopic: {row.topic}\n\n{row.message}\n\n"
@@ -85,9 +85,13 @@ def send_email(row: ContactInquiry):
 def notify(db, inquiry_id):
     # Save first, then serialize delivery attempts. A failed email never loses an inquiry.
     row = db.scalar(select(ContactInquiry).where(ContactInquiry.id == inquiry_id).with_for_update().execution_options(populate_existing=True))
-    if row.email_status == "sent":
+    if row.email_status in {"sent", "dashboard"}:
         return row
     row.email_mode = mail_mode()
+    if row.email_mode == "dashboard":
+        row.email_status = "dashboard"
+        db.commit()
+        return row
     try:
         send_email(row)
         row.email_status = "sent"
@@ -133,7 +137,7 @@ def submit_contact(data: ContactInput, request: Request, db: DB):
         except SQLAlchemyError:
             # Receipt is durable even if notification bookkeeping fails afterward.
             db.rollback()
-        return {"received": True, "reference": inquiry_id, "test_mode": mail_mode() != "smtp"}
+        return {"received": True, "reference": inquiry_id, "test_mode": not HOSTED and mail_mode() != "smtp"}
     except SQLAlchemyError:
         db.rollback()
         raise HTTPException(503, "We couldn’t save your message. Your answers are still here; please try again.")

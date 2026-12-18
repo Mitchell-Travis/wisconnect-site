@@ -4,6 +4,7 @@ import secrets
 import smtplib
 from .preview_config import HOSTED
 from .mail import send_message
+from .transactional import action_email
 from datetime import timedelta
 from email.message import EmailMessage
 from typing import Annotated, Literal
@@ -176,6 +177,11 @@ def request_reset(data: EmailInput, request: Request, db: DB):
                             f"Choose a new password: {ORIGIN}/reset-password/#token={token}\n\n"
                             "This link expires in 30 minutes and works once. If you did not request it, ignore this message.\n")
         try:
+            if HOSTED:
+                action_email(message, heading="Reset your password.",
+                             intro="Use this private link within 30 minutes to choose a new WisConnect password.",
+                             action="Choose a password", path=f"/reset-password/#token={token}",
+                             note="This link works once. If you didn’t request a password reset, ignore this email.")
             send_message(message)
             event(db, None, row.id, "password_reset_requested")
             db.commit()

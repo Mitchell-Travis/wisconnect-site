@@ -1,5 +1,6 @@
 'use client';
 
+import { contactEmail } from '../contact-email';
 import Icon from "../site-icon";
 
 import Link from 'next/link';
@@ -93,7 +94,7 @@ export default function ContactForm() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(response.status === 404 || response.status >= 500
-        ? 'Submissions are temporarily unavailable. Your answers are still here. Please try again, or email hello@wisconnect.co.'
+        ? `Submissions are temporarily unavailable. Your answers are still here. Please try again, or email ${contactEmail}.`
         : typeof result.detail === 'string' ? result.detail : 'We couldn’t save your message. Please try again.');
       if (result.received !== true || typeof result.reference !== 'number') throw new Error('We couldn’t confirm receipt. Please try again.');
       setReceipt(result);
@@ -101,7 +102,7 @@ export default function ContactForm() {
       submission.clear();
     } catch (reason) {
       setError(reason instanceof Error && reason.name !== 'AbortError' && !(reason instanceof TypeError)
-        ? reason.message : 'We couldn’t confirm receipt. Your answers are still here. Please try again, or email hello@wisconnect.co.');
+        ? reason.message : `We couldn’t confirm receipt. Your answers are still here. Please try again, or email ${contactEmail}.`);
     } finally {
       clearTimeout(timeout);
       submitting.current = false;
@@ -111,7 +112,7 @@ export default function ContactForm() {
 
   const invalidFields = (Object.keys(labels) as RequiredField[]).filter(key => errors[key]);
   const emailBody = `Name: ${answers.name.trim()}\nEmail: ${answers.email.trim()}\nTopic: ${answers.topic}\n\n${answers.message.trim()}`;
-  const emailHref = `mailto:hello@wisconnect.co?subject=${encodeURIComponent(sector ? `Chicago sector inquiry: ${sector}` : `WisConnect inquiry: ${support?.name ?? answers.topic}`)}&body=${encodeURIComponent(emailBody)}`;
+  const emailHref = `mailto:${contactEmail}?subject=${encodeURIComponent(sector ? `Chicago sector inquiry: ${sector}` : `WisConnect inquiry: ${support?.name ?? answers.topic}`)}&body=${encodeURIComponent(emailBody)}`;
   const fieldProps = (key: RequiredField) => ({
     id: 'contact-' + key, name: key, value: answers[key], onChange: updateAnswer, required: true,
     'aria-invalid': Boolean(errors[key]),

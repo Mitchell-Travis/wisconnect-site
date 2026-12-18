@@ -106,7 +106,7 @@ try{
     assert.equal(await evaluate("document.querySelector('dd').textContent"),'Amina & Joël Updated');
     const email=await evaluate(`document.querySelector('form a[href^="mailto:"]').href`);
     const parsed=new URL(email);
-    assert.equal(parsed.pathname,'hello@wisconnect.co');
+    assert.equal(parsed.pathname,'wisconnectmedia@gmail.com');
     assert.equal(parsed.searchParams.get('subject'),'Membership interest — Amina & Joël Updated');
     assert(parsed.searchParams.get('body').includes('Mentorship & introductions\nAcross communities.'));
     assert(parsed.searchParams.get('body').includes('Email: test+cooperative@example.com'));

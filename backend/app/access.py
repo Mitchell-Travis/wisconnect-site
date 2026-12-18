@@ -11,8 +11,11 @@ CAPABILITIES = {
 }
 
 
+STAFF_GRANTS = {key: value for key, value in CAPABILITIES.items() if key != "invitations.manage"}
+
+
 def capabilities(user):
-    return sorted(CAPABILITIES) if user.role == "admin" else sorted(set(user.capabilities or []) & CAPABILITIES.keys())
+    return sorted(CAPABILITIES) if user.role == "admin" else sorted(set(user.capabilities or []) & STAFF_GRANTS.keys())
 
 
 def allowed(user, capability):

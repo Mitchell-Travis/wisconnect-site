@@ -1,5 +1,6 @@
 "use client";
 
+import { contactEmail } from '../contact-email';
 import Icon from "../site-icon";
 import { localApiAvailable, newRequestId } from '../local-api';
 
@@ -64,7 +65,7 @@ export default function JoinPage(){
     'Business or professional expertise:',answers.expertise.trim(),'',
     'What I hope to contribute:',answers.contribution.trim()
   ].join('\n');
-  const emailUrl=`mailto:hello@wisconnect.co?subject=${encodeURIComponent(`Membership interest — ${answers.name.trim()}`)}&body=${encodeURIComponent(application)}`;
+  const emailUrl=`mailto:${contactEmail}?subject=${encodeURIComponent(`Membership interest — ${answers.name.trim()}`)}&body=${encodeURIComponent(application)}`;
 
   const invalidFields=(Object.keys(fieldLabels) as Field[]).filter(key=>errors[key]);
   const fieldProps=(key:Field)=>({

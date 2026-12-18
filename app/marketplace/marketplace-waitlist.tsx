@@ -1,5 +1,6 @@
 'use client';
 
+import { contactEmail } from '../contact-email';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { localApiAvailable, localApiUrl, requestSignal } from '../local-api';
 import { useContactSubmission } from '../use-contact-submission';
@@ -7,7 +8,7 @@ import styles from './page.module.css';
 
 const topic = 'Marketplace waitlist';
 const message = 'Please add me to the WisConnect Marketplace waitlist and email me when it opens.';
-const recipient = 'hello@wisconnect.co';
+const recipient = contactEmail;
 
 export function MarketplaceWaitlist() {
   const [online, setOnline] = useState<boolean | null>(null);

@@ -1,6 +1,4 @@
-"""Local newsletter intake. Tokens are hashed; only confirmed addresses are active.
-The existing loopback/origin boundary applies. Email is captured by Mailpit only.
-"""
+"""Double opt-in signup. Only confirmed addresses are active."""
 import secrets
 import smtplib
 from datetime import timedelta
@@ -16,6 +14,7 @@ from .auth import Admin, DB, EmailInput, TokenInput, digest, now, throttle
 from .models import NewsletterSubscriber as Subscriber
 from .preview_config import ORIGIN, HOSTED
 from .mail import send_message
+from .transactional import action_email
 
 router = APIRouter()
 CONSENT_VERSION = "newsletter-updates-2026-10-12"
@@ -50,6 +49,12 @@ def send_confirmation(email, confirmation, unsubscribe):
         "If you didn’t request this, ignore this email; you won’t be subscribed.\n\n"
         "To cancel this request or unsubscribe at any time:\n"
         f"{ORIGIN}/newsletter/#unsubscribe={unsubscribe}\n")
+    if HOSTED:
+        action_email(message, heading="Stay connected.",
+                     intro="Confirm your email to receive stories, news and opportunities from WisConnect. Open the link and choose Confirm subscription within 24 hours.",
+                     action="Confirm my email", path=f"/newsletter/#confirm={confirmation}",
+                     note="If you didn’t request updates, ignore this email. You can unsubscribe at any time.",
+                     unsubscribe=unsubscribe)
     send_message(message)
 
 

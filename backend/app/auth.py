@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from .database import engine
 from .preview_config import ORIGIN, HOSTED
 from .mail import send_message
+from .transactional import action_email
 from .rate_limits import throttle
 from .models import AccountEvent, Invitation, LoginSession, User, Introduction, IntroductionEvent
 from .access import capabilities, allowed
@@ -324,6 +325,11 @@ def issue_invitation(email, user, db, application_id=None, request_id=None, sour
         "Account access does not confirm cooperative membership.\n"
         "If you were not expecting this invitation, ignore it.\n")
     try:
+        if HOSTED:
+            action_email(message, heading="You’re invited to WisConnect.",
+                         intro="Your administrator invited you to create a WisConnect workspace account. Use this private link within 24 hours.",
+                         action="Accept invitation", path=f"/signup/#token={token}",
+                         note="This link works once. Please keep it private. Account access does not confirm cooperative membership. Ignore this email if you weren’t expecting it.")
         send_message(message)
     except (OSError, smtplib.SMTPException, ValueError, KeyError):
         db.rollback()

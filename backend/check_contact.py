@@ -149,7 +149,7 @@ def main():
             detail = mail("/message/" + item["ID"])
             if email in json.dumps(detail):
                 owned_mail.append(item["ID"])
-                assert "hello@wisconnect.co" in json.dumps(detail)
+                assert "wisconnectmedia@gmail.com" in json.dumps(detail)
         assert len(owned_mail) == 2, "Expected exactly one notification per saved submission"
 
         # SMTP config is exercised with a fake transport, never an external provider.
@@ -165,7 +165,7 @@ def main():
                 client.starttls.assert_called_once()
                 client.login.assert_called_once()
                 sent = client.send_message.call_args.args[0]
-                assert sent["To"] == "hello@wisconnect.co" and sent["Reply-To"] == email
+                assert sent["To"] == "wisconnectmedia@gmail.com" and sent["Reply-To"] == email
         print("PASS: migration, validation/origin/size, admin-only inbox, concurrent idempotency, saved-on-SMTP-failure, retry, pagination, two captured local emails and TLS configuration. No external email sent.")
     finally:
         if process:

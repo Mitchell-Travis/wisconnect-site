@@ -9,7 +9,7 @@ from pydantic import Field, StrictBool, model_validator
 from sqlalchemy import delete, func, or_, select, text
 from sqlalchemy.exc import SQLAlchemyError
 
-from .access import CAPABILITIES, capabilities
+from .access import STAFF_GRANTS, capabilities
 from .auth import Admin, DB, Input, now, password_matches, throttle
 from .models import AccountEvent, LoginSession, PasswordReset, TeamEvent, User
 
@@ -22,7 +22,7 @@ def access_state(user):
 
 def record(user):
     return {"id": user.id, "name": user.name, "email": user.email, "version": user.version,
-            **access_state(user), "effective_capabilities": capabilities(user)}
+            **access_state(user), "capabilities": [] if user.role == "admin" else capabilities(user), "effective_capabilities": capabilities(user)}
 
 
 @router.get("")
@@ -39,7 +39,7 @@ def listing(user: Admin, db: DB, q: str = Query("", max_length=100),
     total = db.scalar(select(func.count()).select_from(query.subquery()))
     return {"items": [record(row) for row in db.scalars(query.order_by(func.lower(User.name), User.id).offset((page-1)*25).limit(25))],
             "total": total, "page": page, "page_size": 25, "current_user_id": user.id,
-            "capabilities": [{"key": key, "label": value[0], "description": value[1]} for key, value in CAPABILITIES.items()]}
+            "capabilities": [{"key": key, "label": value[0], "description": value[1]} for key, value in STAFF_GRANTS.items()]}
 
 
 @router.get("/{user_id}")
@@ -54,7 +54,7 @@ def detail(user_id: int, user: Admin, db: DB):
 class ChangeInput(Input):
     role: Literal["admin", "member"]
     active: StrictBool
-    capabilities: list[str] = Field(max_length=len(CAPABILITIES))
+    capabilities: list[str] = Field(max_length=len(STAFF_GRANTS))
     version: int = Field(ge=0, strict=True)
     request_id: UUID
     password: str = Field(min_length=1, max_length=128, repr=False)
@@ -62,7 +62,7 @@ class ChangeInput(Input):
     @model_validator(mode="after")
     def valid_grants(self):
         grants = set(self.capabilities)
-        if grants - CAPABILITIES.keys() or len(grants) != len(self.capabilities):
+        if grants - STAFF_GRANTS.keys() or len(grants) != len(self.capabilities):
             raise ValueError("Choose distinct supported permissions.")
         if self.role == "admin" and grants:
             raise ValueError("Administrators already have all permissions.")
@@ -74,6 +74,8 @@ class ChangeInput(Input):
 
 @router.patch("/{user_id}")
 def change(user_id: int, data: ChangeInput, user: Admin, db: DB):
+    if data.role == "admin" and user_id != user.id:
+        raise HTTPException(403, "Additional administrators cannot be created.")
     actor_id = user.id
     throttle("team-reauth:" + str(actor_id), 5)
     # All administrator/staff changes share one transaction lock. Refresh the
