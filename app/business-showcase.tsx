@@ -1,84 +1,154 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { assetPath } from './assets';
 import type { PublicBusiness } from './businesses';
-import Icon from './site-icon';
+import { memberProfiles } from './member-profiles';
 import styles from './business-showcase.module.css';
 
-export const featuredBusinessIds=['momentum','ilava','bdavis','bunnyland','exquisite-catering'];
-const shortName=(business:PublicBusiness)=>business.id==='bunnyland'?'Bunnyland':business.id==='exquisite-catering'?'Exquisite Catering':business.name;
+export const featuredBusinessIds = ['momentum', 'ilava', 'bdavis', 'bunnyland', 'exquisite-catering'];
 
-export function BusinessShowcase({businesses,autoplay=true,returnBusiness,renderImage,onExplore}:{businesses:PublicBusiness[];autoplay?:boolean;returnBusiness?:string|null;renderImage:(business:PublicBusiness)=>ReactNode;onExplore:(business:PublicBusiness,source:HTMLButtonElement)=>void}) {
-  const featured=[...featuredBusinessIds.flatMap(id=>businesses.find(b=>b.id===id)??[]),...businesses.filter(business=>!featuredBusinessIds.includes(business.id))];
-  const [active,setActive]=useState(0);
-  const [reduced,setReduced]=useState(true);
-  const [hovered,setHovered]=useState(false);
-  const [focused,setFocused]=useState(false);
-  const [inView,setInView]=useState(false);
-  const [pageVisible,setPageVisible]=useState(true);
-  const root=useRef<HTMLDivElement>(null);
-  const pointer=useRef<{x:number;y:number}|null>(null);
-  const ignoreClick=useRef(false);
-  const picker=useRef<HTMLDivElement>(null);
-  const current=active%Math.max(1,featured.length);
-  const returnIndex=featured.findIndex(item=>item.id===returnBusiness);
-  useEffect(()=>{if(returnIndex>=0){setActive(returnIndex);}},[returnIndex]);
+type ShowcaseProps = {
+  businesses: PublicBusiness[];
+  returnBusiness: string | null;
+  renderImage: (business: PublicBusiness) => ReactNode;
+  onExplore: (business: PublicBusiness, source: HTMLAnchorElement, featuredId: string) => void;
+};
 
-  useEffect(()=>{
-    const rail=picker.current;
-    const item=rail?.children[current] as HTMLElement|undefined;
-    if(rail&&item&&rail.scrollWidth>rail.clientWidth)rail.scrollTo({left:item.offsetLeft-rail.offsetLeft-(rail.clientWidth-item.clientWidth)/2,behavior:reduced?'instant':'smooth'});
-  },[current,reduced]);
+export function BusinessShowcase({businesses, returnBusiness, renderImage, onExplore}: ShowcaseProps) {
+  const featured = featuredBusinessIds.flatMap(id => businesses.find(b => b.id === id) ?? []);
+  const count = featured.length;
+  const [active, setActive] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  const [reduced, setReduced] = useState(true);
+  const [mode, setMode] = useState<'auto' | 'step' | 'jump'>('auto');
+  const root = useRef<HTMLDivElement>(null);
+  const pointer = useRef<{x:number; y:number} | null>(null);
+  const focusFirst = useRef(false);
+  const swiped = useRef(false);
+  const current = active % Math.max(1, count);
+  const returnIndex = featured.findIndex(item => item.id === returnBusiness);
+  const autoplay = mode === 'auto' && !reduced && !hovered && !focused && inView && pageVisible && count > 1;
 
-  useEffect(()=>{
-    const query=matchMedia('(prefers-reduced-motion: reduce)');
-    const update=()=>setReduced(query.matches);
-    update();query.addEventListener('change',update);
-    const visibility=()=>setPageVisible(!document.hidden);
-    visibility();document.addEventListener('visibilitychange',visibility);
-    const observer=new IntersectionObserver(([entry])=>setInView(entry.isIntersecting&&entry.intersectionRatio>=.3),{threshold:.3});
-    if(root.current)observer.observe(root.current);
-    return()=>{query.removeEventListener('change',update);document.removeEventListener('visibilitychange',visibility);observer.disconnect();};
-  },[]);
-  useEffect(()=>{
-    if(!autoplay||reduced||hovered||focused||!inView||!pageVisible||featured.length<2)return;
-    const timer=setTimeout(()=>setActive(index=>(index+1)%featured.length),6000);
-    return()=>clearTimeout(timer);
-  },[autoplay,reduced,hovered,focused,inView,pageVisible,featured.length,active]);
+  useLayoutEffect(() => {
+    if (returnIndex >= 0) {
+      setMode('jump');
+      setActive(returnIndex);
+    }
+  }, [returnIndex]);
 
-  const select=(index:number)=>{setActive((index+featured.length)%featured.length);};
-  if(!featured.length)return null;
+  useLayoutEffect(() => {
+    if (focusFirst.current) root.current?.querySelector<HTMLAnchorElement>('[data-offset="0"]')?.focus({preventScroll:true});
+    focusFirst.current = false;
+  }, [current]);
 
-  return <div id="business-showcase" ref={root} className={styles.showcase} role="region" aria-roledescription="carousel" aria-label="Browse matching businesses"
-    onPointerEnter={event=>{if(event.pointerType==='mouse')setHovered(true);}} onPointerLeave={()=>setHovered(false)}
-    onFocusCapture={()=>setFocused(true)} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocused(false);}}>
-    <div className={styles.stage} tabIndex={0} aria-label="Business gallery. Use left and right arrow keys to browse."
-      onKeyDown={event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();event.currentTarget.focus();select(current+(event.key==='ArrowRight'?1:-1));}}}
-      onClickCapture={event=>{if(ignoreClick.current){event.preventDefault();event.stopPropagation();ignoreClick.current=false;}}}
-      onPointerDown={event=>{ignoreClick.current=false;if(event.pointerType!=='mouse')pointer.current={x:event.clientX,y:event.clientY};}}
-      onPointerCancel={()=>{pointer.current=null;}}
-      onPointerUp={event=>{const start=pointer.current;pointer.current=null;if(start&&Math.abs(event.clientX-start.x)>45&&Math.abs(event.clientX-start.x)>Math.abs(event.clientY-start.y)){event.preventDefault();ignoreClick.current=true;select(current+(event.clientX<start.x?1:-1));}}}>
-      {featured.map((business,index)=>{
-        let offset=(index-current+featured.length)%featured.length;
-        if(offset>featured.length/2)offset-=featured.length;
-        return <button id={`showcase-business-${business.id}`} key={business.id} type="button" className={styles.card} data-offset={offset} data-business={business.id} data-distant={Math.abs(offset)>2} inert={Math.abs(offset)>2} tabIndex={offset===0?0:-1}
-          aria-label={offset===0?`Explore ${business.name}`:`Show ${business.name}`}
-          onClick={event=>{if(offset!==0)select(index);else{onExplore(business,event.currentTarget);}}}>
-          <span className={styles.cardTop}><span>{business.location}</span><span className={styles.number}>{String(index+1).padStart(2,'0')} / {String(featured.length).padStart(2,'0')}</span></span>
-          <strong className={styles.name}>{shortName(business)}</strong>
-          <span className={styles.picture} data-business-image>{renderImage(business)}{!['bdavis','ilava','momentum','exquisite-catering','exquisite-kitchen'].includes(business.id)&&<span className={styles.photoNote}>Illustrative image</span>}</span>
-          <span className={styles.cardBottom}><span>{business.sector}</span><Icon kind="arrow" size={20}/></span>
-          <span className={styles.explore}>Meet the business <Icon kind="external" size={16}/></span>
-        </button>;
+  useEffect(() => {
+    const query = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduced(query.matches);
+    const visibility = () => setPageVisible(!document.hidden);
+    update();
+    visibility();
+    query.addEventListener('change', update);
+    document.addEventListener('visibilitychange', visibility);
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.intersectionRatio >= .5), {threshold:.5});
+    if (root.current) observer.observe(root.current);
+    return () => {
+      query.removeEventListener('change', update);
+      document.removeEventListener('visibilitychange', visibility);
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!autoplay) return;
+    const timer = setTimeout(() => setActive((current + 1) % count), 6000);
+    return () => clearTimeout(timer);
+  }, [autoplay, current, count]);
+
+  if (!count) return null;
+  const select = (index: number) => {
+    const next = (index + count) % count;
+    const distance = Math.abs(next - current);
+    // Only neighbors slide. Jumping across the list would move cards through each other.
+    setMode(distance === 1 || distance === count - 1 ? 'step' : 'jump');
+    setActive(next);
+  };
+
+  // The previous card sits to the left, peeking into view on phones.
+  const cards = featured.slice(current).concat(featured.slice(0, current));
+
+  return <div id="business-showcase" ref={root} className={styles.showcase} role="region" aria-roledescription="carousel" aria-label="Featured businesses"
+    onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(true); }}
+    onPointerLeave={() => setHovered(false)}
+    onFocusCapture={() => setFocused(true)}
+    onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
+    <div className={styles.stage} data-count={count} data-mode={mode}
+      onClickCapture={event => {
+        if (swiped.current && event.detail > 0) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        swiped.current = false;
+      }}
+      onKeyDown={event => {
+        if (count < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+        event.preventDefault();
+        focusFirst.current = true;
+        select(current + (event.key === 'ArrowRight' ? 1 : -1));
+      }}
+      onPointerDown={event => {
+        swiped.current = false;
+        if (!event.isPrimary || event.button !== 0) return;
+        if (event.pointerType === 'mouse' && !matchMedia('(max-width: 760px)').matches) return;
+        pointer.current = {x:event.clientX, y:event.clientY};
+        (event.target as Element).setPointerCapture(event.pointerId);
+      }}
+      onDragStart={event => { if (pointer.current) event.preventDefault(); }}
+      onPointerCancel={() => { pointer.current = null; }}
+      onPointerUp={event => {
+        const start = pointer.current;
+        pointer.current = null;
+        if (!start || count < 2) return;
+        const dx = event.clientX - start.x;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(event.clientY - start.y)) {
+          event.preventDefault();
+          // A swipe can also dispatch a click on the link under the finger.
+          swiped.current = true;
+          select(current + (dx < 0 ? 1 : -1));
+        }
+      }}>
+      {cards.map((business, index) => {
+        const member = memberProfiles.find(person => person.name === business.profile);
+        const offset = count >= 5 && index === count - 1 ? -1 : index;
+        return <Link id={`showcase-business-${business.id}`} key={business.id} className={styles.card}
+          href={`/businesses/${business.id}/`} data-offset={offset} data-business={business.id}
+          aria-label={`Explore ${business.name}, ${business.sector}, ${business.location}${member ? ', ' + member.name : ''}`}
+          onClick={event => {
+            if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+              onExplore(business, event.currentTarget, featured[current].id);
+            }
+          }}>
+          <span className={styles.picture} data-business-image>{renderImage(business)}</span>
+          <span className={styles.caption}>
+            {member && <span className={styles.avatar}>
+              <img src={assetPath(member.image+'-studio-320.webp')} alt={member.name} width="52" height="52" loading="lazy"/>
+            </span>}
+            <span className={styles.identity}>
+              <strong>{business.id === 'bunnyland' ? 'Bunnyland' : business.name}</strong>
+              <span>{business.sector}</span>
+            </span>
+          </span>
+        </Link>;
       })}
     </div>
-    <div className={styles.controls}>
-      <button type="button" aria-label="Previous featured business" disabled={featured.length<2} onClick={()=>select(current-1)}><span className={styles.back}><Icon kind="arrow" size={18}/></span></button>
-      <p aria-live={reduced||hovered||focused?'polite':'off'}>{shortName(featured[current])}<span>{current+1} / {featured.length}</span></p>
-      <button type="button" aria-label="Next featured business" disabled={featured.length<2} onClick={()=>select(current+1)}><Icon kind="arrow" size={18}/></button>
-    </div>
-    <div ref={picker} className={styles.picker} role="group" aria-label="Choose a featured business">
-      {featured.map((business,index)=><button key={business.id} type="button" aria-pressed={index===current} onClick={()=>select(index)}>{shortName(business)}</button>)}
-    </div>
+    {count > 1 && <div className={styles.picker} role="group" aria-label="Choose a featured business">
+      {featured.map((business,index) => <button key={business.id} type="button" aria-label={business.name} title={business.name}
+        aria-pressed={index === current} onClick={() => select(index)}/>)}
+      <span className="sr-only" aria-live={autoplay ? 'off' : 'polite'}>{featured[current].name}, {current + 1} of {count}</span>
+    </div>}
   </div>;
 }

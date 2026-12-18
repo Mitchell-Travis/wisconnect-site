@@ -1,9 +1,10 @@
-"""Explicit, private-network opt-in for temporary mobile testing."""
+"""Separate hosted HTTPS configuration from the opt-in local/LAN pilot."""
 import os
 from ipaddress import ip_address, ip_network
 from urllib.parse import urlsplit
 
 LOCAL_ORIGIN = 'http://localhost:3000'
+HOSTED = os.getenv('WISCONNECT_ENV') == 'production'
 LAN_ORIGIN = os.getenv('WISCONNECT_LAN_ORIGIN', '')
 LAN_NETWORK = None
 LAN_HOST = None
@@ -31,6 +32,26 @@ if LAN_ORIGIN:
     LAN_HOST, LAN_NETWORK = validate_lan(LAN_ORIGIN, os.getenv('WISCONNECT_LAN_CIDR', ''))
 
 ORIGIN = LAN_ORIGIN or LOCAL_ORIGIN
+GATEWAY_SECRET = ''
+ALLOWED_HOSTS = [LAN_HOST] if LAN_HOST else ['localhost', '127.0.0.1']
+if HOSTED:
+    if LAN_ORIGIN or os.getenv('WISCONNECT_LOCAL_AUTH') == '1':
+        raise ValueError('Hosted services cannot enable the local authentication pilot.')
+    ORIGIN = os.environ['WISCONNECT_PUBLIC_ORIGIN']
+    parsed = urlsplit(ORIGIN)
+    if (parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password
+            or parsed.path or parsed.query or parsed.fragment or parsed.port
+            or ORIGIN != f'https://{parsed.hostname}' or '.' not in parsed.hostname):
+        raise ValueError('Set one exact HTTPS public origin without a path or port.')
+    GATEWAY_SECRET = os.environ['WISCONNECT_GATEWAY_SECRET']
+    if len(GATEWAY_SECRET) < 32:
+        raise ValueError('Use a randomly generated gateway secret of at least 32 characters.')
+    api_host = os.environ['WISCONNECT_API_HOST']
+    if not api_host or any(c not in 'abcdefghijklmnopqrstuvwxyz0123456789.-' for c in api_host):
+        raise ValueError('Set the exact private API hostname.')
+    ALLOWED_HOSTS = [api_host, 'healthcheck.railway.app']
+    if not os.getenv('DATABASE_URL'):
+        raise ValueError('Hosted services require an explicit DATABASE_URL.')
 
 
 def allowed_client(host):

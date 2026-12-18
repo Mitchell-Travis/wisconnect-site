@@ -6,10 +6,9 @@ import socket
 import subprocess
 import sys
 import tempfile
-import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
@@ -17,6 +16,7 @@ from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
+from .check_support import wait_for_server
 from .app.access import CAPABILITIES
 from .app.auth import digest, now, password_hash
 from .app.database import DATABASE_URL
@@ -66,21 +66,17 @@ def main():
                 raw = response.read().decode("utf-8-sig")
                 return response.status, json.loads(raw) if raw and response.headers.get("Content-Type","").startswith("application/json") else raw, response.headers
 
-        for _ in range(100):
-            try:
-                if request("/health")[0] == 200: break
-            except URLError: time.sleep(.1)
-        else: raise AssertionError("API did not start")
+        wait_for_server(process, lambda: request("/health")[0])
         routes = {"businesses.edit": ["/businesses", "/businesses/options", "/businesses/owners", "/businesses/1", "/businesses/1/activity"],
                   "applications.review": ["/applications", "/applications/reviewers", f"/applications/{application_id}", f"/applications/{application_id}/activity"],
                   "inquiries.manage": ["/contact-inquiries", "/contact-inquiries/assignees", f"/contact-inquiries/{inquiry_id}", f"/contact-inquiries/{inquiry_id}/activity"],
                   "invitations.manage": ["/invitations"], "reports.view": ["/reports", "/reports/export"]}
         for role, permissions in grants.items():
             me = request("/auth/me",role)[1]
-            assert me["capabilities"] == sorted(permissions)
+            assert me["capabilities"] == sorted(set(permissions) - {"invitations.manage"})
             for capability, paths in routes.items():
                 for path in paths:
-                    assert request("/auth"+path,role)[0] == (200 if capability in permissions else 403), (role,path)
+                    assert request("/auth"+path,role)[0] == (200 if capability in me["capabilities"] else 403), (role,path)
             for path in ("/team",f"/team/{ids['admin']}","/member-directory","/overview","/members","/newsletter-subscribers"):
                 assert request("/auth"+path,role)[0] == 403, (role,path)
         assert request("/auth/team")[0] == 401
@@ -94,9 +90,10 @@ def main():
         # Every privileged write has a server gate independent of navigation.
         assert request('/auth/businesses/1/publication','businesses.edit',{'action':'archive','version':0,'request_id':str(uuid4())})[0] == 403
         assert request('/auth/businesses/1/publication','businesses.publish',{'action':'archive','version':0,'request_id':str(uuid4())})[0] == 200
-        for role, code in [('applications.review',403),('invitations.manage',403),('both',409)]:
+        for role, code in [('applications.review',403),('invitations.manage',403),('both',403)]:
             assert request(f'/auth/applications/{application_id}/invite',role,{'version':0,'request_id':str(uuid4())})[0] == code
-        assert request('/auth/invitations','invitations.manage',{'email':'member@example.test'})[0] == 409
+        assert request('/auth/invitations','invitations.manage',{'email':'member@example.test'})[0] == 403
+        assert request('/auth/invitations','admin',{'email':'member@example.test'})[0] == 409
         reviewers = request('/auth/applications/reviewers','applications.review')[1]
         assert ids['applications.review'] in {r['id'] for r in reviewers} and ids['reports.view'] not in {r['id'] for r in reviewers}
         assert request(f'/auth/applications/{application_id}','applications.review',{'version':0,'request_id':str(uuid4()),'status':'reviewing','reviewer_id':ids['applications.review'],'note':'Scoped review'},'PATCH')[0] == 200
@@ -106,7 +103,9 @@ def main():
         target_path=f"/auth/team/{ids['member']}"
         payload={"role":"member","active":True,"capabilities":["reports.view"],"version":0,"request_id":str(uuid4()),"password":password}
         assert request(target_path,"admin",payload,"PATCH",origin="https://evil.test")[0] == 403
-        for invalid in ({"capabilities":["team.manage"]},{"capabilities":["businesses.publish"]},{"capabilities":["reports.view","reports.view"]},{"role":"admin"},{"active":1},{"version":True}):
+        assert request(target_path, "admin", {**payload,"role":"admin","capabilities":[]}, "PATCH")[0] == 403
+        assert "invitations.manage" not in {c["key"] for c in request("/auth/team","admin")[1]["capabilities"]}
+        for invalid in ({"capabilities":["invitations.manage"]},{"capabilities":["team.manage"]},{"capabilities":["businesses.publish"]},{"capabilities":["reports.view","reports.view"]},{"role":"admin"},{"active":1},{"version":True}):
             response=request(target_path,"admin",{**payload,**invalid},"PATCH")
             assert response[0] == 422 and password not in json.dumps(response[1])
         assert request(f"/auth/team/{ids['admin']}","admin",{**payload,"capabilities":[],"active":False},"PATCH")[0] == 409
@@ -145,7 +144,7 @@ def main():
             assert db.scalar(select(func.count()).select_from(User).where(User.active.is_(True),User.role=='admin'))==1
             assert db.scalar(select(func.count()).select_from(TeamEvent))==3
         assert password not in json.dumps(saved[1]) and 'fingerprint' not in json.dumps(saved[1])
-        print('PASS: migration preservation, six-capability read/write matrix, independent publishing/invitation grants, staff assignments, admin-only account/team gates, reauthentication/rate limits, no self escalation, version conflicts, retries/concurrency, last-administrator protection, session/reset revocation and private audit history. No external mail or real changes.')
+        print('PASS: migration preservation, staff permissions, administrator-only invites and blocked promotions, staff assignments, admin-only account/team gates, reauthentication/rate limits, no self escalation, version conflicts, retries/concurrency, last-administrator protection, session/reset revocation and private audit history. No external mail or real changes.')
     except Exception:
         log.seek(0);print(log.read().decode(errors='replace')[-4000:]);raise
     finally:

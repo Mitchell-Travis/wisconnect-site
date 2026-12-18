@@ -2,17 +2,15 @@
 
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import Link from 'next/link';
-import localFont from 'next/font/local';
 import Icon from './site-icon';
 import {assetPath} from './assets';
 import styles from './page.module.css';
 import menuStyles from './site-menu.module.css';
 
-const announcementFont=localFont({src:'./fonts/geist-latin.woff2',weight:'100 900',display:'swap'});
 function ArrowUpRightIcon(){return <Icon kind="external" className="inline-icon"/>;}
 const allNavigationMenus = [
   {label:'About',groups:[
-    {title:'Our purpose',links:[{label:'Mission & vision',description:'Connecting Black women across Africa and the diaspora.',href:'#purpose'}]},
+    {title:'Our purpose',links:[{label:'About WisConnect',description:'Independent businesses. Collective ambition.',href:'/about/'},{label:'Mission & vision',description:'Connecting Black women across Africa and the diaspora.',href:'/about/#mission-vision'}]},
     {title:'Our approach',links:[{label:'The cooperative model',description:'Land, capital and communities, working together.',href:'#about'},{label:'Impact & connections',description:'Our connection vision and evidence to be shared.',href:'#impact'}]}
   ],feature:{image:'ilava-chicago-fashion-week-cover-640.webp',title:'A future we shape together.',description:'Business begins with people. So does our cooperative.'}},
   {label:'Our people',groups:[
@@ -34,7 +32,7 @@ const allNavigationMenus = [
 ] as const;
 const navigationMenus = [
   {...allNavigationMenus[0],groups:[
-    {title:'Our purpose',links:[{label:'Mission & vision',description:'Connecting Black women across Africa and the diaspora.',href:'#purpose'}]},
+    {title:'Our purpose',links:[{label:'About WisConnect',description:'Independent businesses. Collective ambition.',href:'/about/'},{label:'Mission & vision',description:'Connecting Black women across Africa and the diaspora.',href:'/about/#mission-vision'}]},
     {title:'Our approach',links:[{label:'The cooperative model',description:'How businesses, members and communities connect.',href:'#cooperative-model'},{label:'Land · Capital · Communities',description:'The belief behind the work.',href:'#about'}]}
   ]},
   {...allNavigationMenus[1],groups:[
@@ -43,7 +41,7 @@ const navigationMenus = [
   ]},
   {...allNavigationMenus[2],groups:[
     {title:'Places & connections',links:[{label:'Our wider connections',description:'The network and its developing relationships.',href:'#impact'}]},
-    {title:'The work',links:[{label:'Services & support',description:'Professional expertise, commercial space and trade.',href:'#what-we-do'},{label:'Community projects',description:'The Wisdom Connection Initiative and Liberia focus.',href:'#community-projects'}]}
+    {title:'The work',links:[{label:'Marketplace',description:'Explore Member-Subscriber access.',href:'/marketplace/'},{label:'Services & support',description:'Professional expertise, commercial space and trade.',href:'#what-we-do'},{label:'Community projects',description:'The Wisdom Connection Initiative and Liberia focus.',href:'#community-projects'}]}
   ]},
   allNavigationMenus[4]
 ];
@@ -81,7 +79,6 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
     document.addEventListener('keydown',dismiss);
     return()=>document.removeEventListener('keydown',dismiss);
   },[activeNav]);
-  const [announcementOpen,setAnnouncementOpen]=useState(true);
   useEffect(()=>{
     const desktop=window.matchMedia('(min-width: 960px)');
     const nav=header.current;
@@ -203,12 +200,12 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
   useEffect(()=>{onMenuChange?.(menuOpen);},[menuOpen,onMenuChange]);
   return <>
     <a className={styles.skipLink} href="#main-content">Skip to content</a>
-    {announcementOpen&&<aside className={`${styles.announcement} ${announcementFont.className}`} aria-label="WisConnect announcement">
-      <div className={styles.announcementMessage}>
-        <Icon kind="announcement" size={16}/>
-        <p className={styles.announcementStatic}><span className={styles.announcementDesktopCopy}>Meet the people and businesses behind WisConnect.</span><span className={styles.announcementMobileCopy}>Meet the people behind WisConnect.</span>{' '}<Link className={styles.announcementLink} href="/businesses/">Explore the directory <Icon kind="arrow" size={14}/></Link></p>
-      </div>
-      <button type="button" aria-label="Dismiss announcement" onClick={()=>{setAnnouncementOpen(false);header.current?.querySelector<HTMLAnchorElement>('a')?.focus({preventScroll:true});}}><Icon kind="close" size={16}/></button>
+    {home&&<aside className={styles.announcement} aria-label="WisConnect announcement" inert={menuOpen}>
+      <Link className={styles.announcementLink} href="/marketplace/">
+        <span className={styles.announcementTag}>Coming soon</span>
+        <span>Our online marketplace</span>
+        <Icon kind="arrow" size={18}/>
+      </Link>
     </aside>}
     {(activeNav!==null||menuOpen)&&<div className={styles.navBackdrop} aria-hidden="true" onPointerDown={close}/>}
     <header ref={header} className={styles.header} data-scrolled={false} data-hidden={false} data-menu-open={menuOpen} data-submenu-open={activeNav!==null}
@@ -219,7 +216,7 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
         if(event.key==='Tab'&&menuOpen){const items=Array.from(event.currentTarget.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),summary')).filter(el=>el.getClientRects().length>0&&getComputedStyle(el).visibility==='visible');const first=items[0],last=items.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}
       }}>
       <div className={styles.navShell}>
-        <Link className={styles.brand} href="/" aria-label="WisConnect home" onNavigate={goHome}><img src={assetPath('logo-nav.webp')} alt="WisConnect" width="480" height="160"/></Link>
+        <Link className={styles.brand} href="/" aria-label="WisConnect home" onNavigate={goHome}><img src={assetPath('wisconnect-logo-approved-320.webp')} alt="" width="320" height="218"/><img className={styles.brandWordmark} src={assetPath('logo-nav.webp')} alt="" width="480" height="160"/></Link>
         <button ref={menuButton} className={styles.menuToggle} type="button" onClick={()=>{if(menuOpen)close();else{cancelNavClose();setActiveNav(null);setMenuOpen(true);}}} aria-controls="site-menu" aria-expanded={menuOpen} aria-label={menuOpen?'Close navigation':'Open navigation'}>
           <span className={menuStyles.icon} aria-hidden="true"><span/><span/><span/><span/></span>
         </button>
@@ -247,7 +244,9 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
         <details ref={languagePicker} className={styles.languagePicker} onToggle={event=>{if(event.currentTarget.open)setActiveNav(null);}}
           onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))event.currentTarget.open=false}}
           onKeyDown={event=>{if(event.key==='Escape'&&event.currentTarget.open){event.stopPropagation();event.currentTarget.open=false;event.currentTarget.querySelector('summary')?.focus()}}}>
-          <summary aria-label="Choose language" className={styles.languageTrigger}>EN <Icon kind="chevronDown"/></summary>
+          <summary aria-label="Choose language" className={styles.languageTrigger}>
+            <Icon kind="globe" size={20}/>EN<Icon kind="chevronDown" size={14}/>
+          </summary>
           <div className={styles.languageDropdown}>
             <p>Language</p>
             <button type="button" lang="en" aria-current="true" onClick={()=>{if(languagePicker.current){languagePicker.current.open=false;languagePicker.current.querySelector('summary')?.focus()}}}>English <span>Selected</span></button>
@@ -272,7 +271,7 @@ export function SiteHeader({home=false,onMenuChange}:{home?:boolean;onMenuChange
           <div className={menuStyles.actions}><Link href="/contact" onNavigate={close}>Contact us</Link><Link href="/join" onNavigate={close}>Membership <ArrowUpRightIcon/></Link></div>
         </div>
         <Link className={styles.navContact} href="/contact" onClick={close}>Contact</Link>
-        <Link className={styles.navJoin} href="/join" onClick={close}>Membership <ArrowUpRightIcon/></Link>
+        <Link data-ui="button" className={styles.navJoin} href="/join" onClick={close}>Membership</Link>
       </div>
     </header>
 

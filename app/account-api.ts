@@ -1,12 +1,12 @@
-import { localApiAvailable, localApiUrl, requestSignal } from './local-api';
-export const accountAvailable = localApiAvailable;
+import { fullApiAvailable, localApiUrl, requestSignal } from './local-api';
+export const accountAvailable = fullApiAvailable;
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }
 }
 
 export async function accountRequest(path: string, method = "GET", body?: object, signal?: AbortSignal) {
-  if (!accountAvailable()) throw new Error("Member access is available in the local preview only.");
+  if (!accountAvailable()) throw new Error("Member access is unavailable at this address.");
   const pending = requestSignal(signal);
   try {
     const response = await fetch(localApiUrl(`/auth${path}`), {

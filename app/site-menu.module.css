@@ -1,5 +1,5 @@
 .icon { position: relative; display: block; width: 22px; height: 22px; color: var(--plum); }
-.icon span { position: absolute; left: 0; top: 10px; width: 22px; height: 2px; border-radius: 2px; background: currentColor; transform: none; transition: transform 100ms cubic-bezier(.4,0,1,1); }
+.icon span { position: absolute; left: 0; top: 10px; width: 22px; height: 2px; border-radius: 0; background: currentColor; transform: none; transition: transform 100ms cubic-bezier(.4,0,1,1); }
 .icon span:first-child { transform: translateY(-7px); }
 .icon span:nth-child(2) { transform: translateY(7px); }
 .icon span:nth-child(-n+2) { transition: transform 100ms cubic-bezier(0,0,.2,1) 100ms, opacity 100ms; }
@@ -39,3 +39,9 @@
 @media (prefers-reduced-motion:reduce) {
   .panel,.icon span,[aria-expanded=true] > .icon span { transition: none !important; }
 }
+
+/* The reference uses quiet sans-serif menu rows and the same pill actions. */
+.panel .row { font: 400 20px/1.3 var(--font-sans); letter-spacing: normal; min-height: 48px; }
+.panel .title, .panel .languageLink { font: 400 var(--type-small)/1.5 var(--font-sans); }
+.panel .actions a { min-height: var(--control-height); padding: var(--control-padding); border-radius: var(--radius-control); font: 500 var(--type-body)/1.5 var(--font-sans); }
+.icon span { border-radius: 0; }

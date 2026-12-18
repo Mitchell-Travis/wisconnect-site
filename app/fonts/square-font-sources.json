@@ -1,0 +1,60 @@
+{
+  "reference": "https://squareup.com/us/en",
+  "retrieved": "2026-12-07",
+  "fonts": [
+    {
+      "family": "Cash Sans Mono",
+      "weight": "500",
+      "style": "normal",
+      "file": "CashSansMono-500.woff2",
+      "source": "https://pw-renderer-production-c.squarecdn.com/fonts/CashSansMono-Medium.19ba9f48.woff2",
+      "bytes": 34364,
+      "sha256": "19ba9f48350be25ad8abd51aa945377ade2dc224828424fce078015197dcba46"
+    },
+    {
+      "family": "Cash Sans",
+      "weight": "400",
+      "style": "normal",
+      "file": "CashSans-400.woff2",
+      "source": "https://pw-renderer-production-c.squarecdn.com/fonts/CashSans-Regular.4aed7a26.woff2",
+      "bytes": 35024,
+      "sha256": "4aed7a2639d907f563e566fb04775109a26eea39e367dadde75917f914b6c90f"
+    },
+    {
+      "family": "Cash Sans",
+      "weight": "500",
+      "style": "normal",
+      "file": "CashSans-500.woff2",
+      "source": "https://pw-renderer-production-c.squarecdn.com/fonts/CashSans-Medium.8b085cf9.woff2",
+      "bytes": 33812,
+      "sha256": "8b085cf9875c175c403e1e763c4d889c3cb2f7b6b0de9bdb6038a2e85bf710aa"
+    },
+    {
+      "family": "Cash Sans",
+      "weight": "600",
+      "style": "normal",
+      "file": "CashSans-600.woff2",
+      "source": "https://cash-f.squarecdn.com/static/fonts/cashsans/woff2/CashSans-Semibold.woff2",
+      "bytes": 35608,
+      "sha256": "7f52f59393a8541a684b2e316504edbf41dd5379747c990a7c1b3ccb9b46e13a"
+    },
+    {
+      "family": "Cash Sans",
+      "weight": "700",
+      "style": "normal",
+      "file": "CashSans-700.woff2",
+      "source": "https://cash-f.squarecdn.com/static/fonts/cashsans/woff2/CashSans-Bold.woff2",
+      "bytes": 35504,
+      "sha256": "99e7321394ecde165b2b7899fac73258d8b49e39103b8400c7182ed05b1f7798"
+    },
+    {
+      "family": "Exact Block",
+      "weight": "400",
+      "style": "normal",
+      "file": "ExactBlock-400.woff2",
+      "source": "https://pw-renderer-production-c.squarecdn.com/fonts/ExactBlock-Regular.b457c444.woff2",
+      "bytes": 40620,
+      "sha256": "b457c4449dbd7c9965bf0630bc24f23941a88dbdb33ecea477a7403bb8d0200a"
+    }
+  ]
+}

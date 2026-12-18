@@ -77,3 +77,10 @@
   :global([data-home-edition="editorial"]) .section .heading h2 { font-size: 32px; }
   .portrait:nth-child(3) .caption { padding-inline: 12px; padding-bottom: 18px; }
 }
+
+:global(body[data-type-system="square"] [data-home-system][data-home-edition]) .heading h2 {
+  font: 400 var(--type-heading)/1.125 var(--font-display); letter-spacing: -.02em;
+}
+.section .description { font: 400 var(--type-body)/1.5 var(--font-sans); }
+.section .caption strong { font: 500 var(--type-small)/1.2 var(--font-sans); }
+.section .caption > span { font-size: var(--type-label); line-height: 1.5; }

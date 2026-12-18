@@ -1,6 +1,6 @@
 import styles from "./site-icon.module.css";
 
-// Rounded, fine-line site drawings inspired by kolejain.com.
+// Geometric 24px controls with the reference's heavier, square-ended strokes.
 // Bell geometry retained from Feather (MIT: public/licenses/feather.txt).
 const icons = {
   globe: <><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5"/><path d="M3.5 12h17M5 7.5h14M5 16.5h14"/></>,
@@ -10,9 +10,9 @@ const icons = {
   business: <><rect x="3.5" y="7.5" width="17" height="12" rx="3.5"/><path d="M8.5 7.5V6A2.5 2.5 0 0 1 11 3.5h2A2.5 2.5 0 0 1 15.5 6v1.5M3.5 12c4.5 3 12.5 3 17 0M12 12.5v3"/></>,
   chart: <><path d="M4 4v12c0 3 1 4 4 4h12M8.5 15v-4M13 15V6M17.5 15V9"/></>,
   shield: <><path d="m12 3.5 7 2.8v5.5c0 4.7-4.8 7.7-7 8.7-2.2-1-7-4-7-8.7V6.3L12 3.5Z"/><path d="m9 11.8 2 2 4-4"/></>,
-  wallet: <><rect x="3.5" y="5" width="17" height="14" rx="4"/><path d="M20.5 10.5H16a2.5 2.5 0 0 0 0 5h4.5M16.5 13h.01M7 8h7"/></>,
+  wallet: <><rect x="3.5" y="5" width="17" height="14" rx="4"/><path strokeLinecap="round" d="M20.5 10.5H16a2.5 2.5 0 0 0 0 5h4.5M16.5 13h.01M7 8h7"/></>,
   folder: <><path d="M3.5 8V7c0-2.1.9-3 3-3h2.2c.9 0 1.5.2 2.1.9L12.5 7h5c2.1 0 3 .9 3 3v7c0 2.1-.9 3-3 3h-11c-2.1 0-3-.9-3-3V8Z"/><path d="M3.5 9h17"/></>,
-  help: <><rect x="3.5" y="3.5" width="17" height="17" rx="7"/><path d="M9 9a3 3 0 0 1 5.8 1c0 2-2.8 2-2.8 4M12 17h.01"/></>,
+  help: <><rect x="3.5" y="3.5" width="17" height="17" rx="7"/><path strokeLinecap="round" d="M9 9a3 3 0 0 1 5.8 1c0 2-2.8 2-2.8 4M12 17h.01"/></>,
   sidebar: <><path d="m11 8-4 4 4 4m6-8-4 4 4 4"/></>,
   clipboard: <><path d="M8 5H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3h-1M8 12h8M8 16h5"/><rect x="8" y="3" width="8" height="4" rx="2"/></>,
   menu: <path d="M5 6.5h14M5 12h14M5 17.5h14"/>,
@@ -24,14 +24,14 @@ const icons = {
   settings: <><path d="M10 3.5h4l.8 2.7 2 .9 2.6-.6 2 3.5-1.8 2 .1 2.2 1.7 2-2 3.4-2.6-.5-2 .9-.8 2.5h-4L9.2 20l-2-.9-2.6.5-2-3.4 1.7-2 .1-2.2-1.8-2 2-3.5 2.6.6 2-.9.8-2.7Z" transform="translate(1 0) scale(.92)"/><circle cx="12" cy="12" r="3"/></>,
   logout: <><path d="M10 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3M10 12h10m-4-4 4 4-4 4"/></>,
   phone: <><rect x="6" y="3" width="12" height="18" rx="4"/><path d="M10 6h4M11 18h2"/></>,
-  key: <><circle cx="8" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3H21v3l-2 2h-2v2h-2M6.5 16.5h.01"/></>,
+  key: <><circle cx="8" cy="15.5" r="4.5"/><path strokeLinecap="round" d="m11.2 12.3 8.3-8.3H21v3l-2 2h-2v2h-2M6.5 16.5h.01"/></>,
   bell: <><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></>,
   trash: <><path d="M4 6.5h16M9 6.5V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M6 6.5l.6 11c.1 2 1 3 3 3h4.8c2 0 2.9-1 3-3l.6-11M10 10.5v6M14 10.5v6"/></>,
   chevron: <path d="m9 6 6 6-6 6"/>,
-  cart: <><path d="M3 4h2l2.2 11c.3 1.5 1 2 2.5 2h7.6c1.5 0 2.2-.5 2.5-2L21 8H6M9 20h.01M18 20h.01"/></>,
+  cart: <><path strokeLinecap="round" d="M3 4h2l2.2 11c.3 1.5 1 2 2.5 2h7.6c1.5 0 2.2-.5 2.5-2L21 8H6M9 20h.01M18 20h.01"/></>,
   book: <><path d="M12 7c-2-2-5.5-2.5-8.5-2v14c3-.5 6.5 0 8.5 2 2-2 5.5-2.5 8.5-2V5c-3-.5-6.5 0-8.5 2Zm0 0v14M7 9l2 .5M15 9.5l2-.5"/></>,
   message: <><path d="M8 4h8c3 0 4.5 1.5 4.5 4.5v5c0 3-1.5 4.5-4.5 4.5H9l-5.5 3V8.5C3.5 5.5 5 4 8 4Z"/><path d="M8 9h8M8 13h5"/></>,
-  calendar: <><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></>,
+  calendar: <><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path strokeLinecap="round" d="M8 3v4M16 3v4M3.5 10h17M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></>,
   search: <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.2 15.2 5.3 5.3"/></>,
   plus: <path d="M12 5v14M5 12h14"/>,
   more: <><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></>,
@@ -55,5 +55,5 @@ export type IconKind = keyof typeof icons;
 
 export default function Icon({ kind, size = 20, className }: { kind: IconKind; size?: number; className?: string }) {
   const arrow = ['arrow', 'external', 'arrowDown', 'arrowLeft', 'arrowDownRight'].includes(kind);
-  return <svg className={`${styles.icon} ${arrow ? styles.motionArrow : ''} ${className || ""}`} width={size} height={size} data-icon={kind} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" data-workspace-icon="true">{arrow ? <><g className={styles.departing}>{icons[kind]}</g><g className={styles.arriving}>{icons[kind]}</g></> : icons[kind]}</svg>;
+  return <svg className={`${styles.icon} ${arrow ? styles.motionArrow : ''} ${className || ""}`} width={size} height={size} data-icon={kind} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true" focusable="false" data-workspace-icon="true">{icons[kind]}</svg>;
 }

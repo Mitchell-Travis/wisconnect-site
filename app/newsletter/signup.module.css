@@ -62,3 +62,7 @@
   .feature .controls button svg { width: 16px; height: 16px; }
   .feature .note { margin-top: 22px; font-size: 12px; }
 }
+:global(body[data-type-system="square"] [data-home-system][data-home-edition]) .feature h3 { font: 400 var(--type-card)/1.2 var(--font-sans); letter-spacing: var(--tracking-heading); }
+.feature .success strong { font-family: var(--font-sans); }
+.feature .description { font: 400 var(--type-body)/1.5 var(--font-sans); }
+.feature .note { font-size: var(--type-small); line-height: 1.5; }

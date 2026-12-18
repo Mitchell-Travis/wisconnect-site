@@ -4,7 +4,7 @@ import Team from '../dashboard/team';
 import DashboardView from '../dashboard/dashboard-view';
 import type {View} from '../dashboard/sections';
 import styles from '../dashboard/dashboard.module.css';
-const grants=[['businesses.edit','Edit businesses'],['businesses.publish','Publish businesses'],['applications.review','Review applications'],['invitations.manage','Manage invitations'],['inquiries.manage','Manage inquiries'],['reports.view','View and export reports']].map(([key,label])=>({key,label,description:'Synthetic permission description.'}));
+const grants=[['businesses.edit','Edit businesses'],['businesses.publish','Publish businesses'],['applications.review','Review applications'],['inquiries.manage','Manage inquiries'],['reports.view','View and export reports']].map(([key,label])=>({key,label,description:'Synthetic permission description.'}));
 const people=[{id:1,name:'Sample administrator',email:'admin@example.test',role:'admin',active:true,capabilities:[],version:0},{id:2,name:'Sample staff candidate',email:'candidate@example.test',role:'member',active:true,capabilities:[],version:0}];
 const noop=async()=>({message:'Sample'});const invitations=async()=>[];const inbox=async()=>({items:[],next_cursor:null,total:0});
 export default function Fixture(){

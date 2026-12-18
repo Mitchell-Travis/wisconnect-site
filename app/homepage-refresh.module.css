@@ -29,14 +29,6 @@
 .home[data-home-system][data-home-edition] main > :global(#community-projects) {
   background: #000;
 }
-.home[data-home-system][data-home-edition] main > :global(#impact) {
-  background:
-    linear-gradient(180deg, #e0f0ff, transparent 25%, transparent 65%, #fff),
-    radial-gradient(ellipse at 48% 48%, #fff 8%, transparent 65%),
-    radial-gradient(ellipse at 5% 52%, rgb(216 242 200 / 64%), transparent 56%),
-    radial-gradient(ellipse at 95% 62%, rgb(181 218 250 / 65%), transparent 58%),
-    #edf7ff;
-}
 /* One invitation canvas, including signup, that continues into the footer. */
 .home[data-home-system][data-home-edition] main :global(#join) {
   width: 100%;
@@ -62,7 +54,7 @@
 .home[data-home-system][data-home-edition] main > :global(#community-projects) { padding-block: 72px 80px; }
 .home[data-home-system][data-home-edition] :global(#community-projects > .shell) {
   width: calc(100% - 40px);
-  max-width: 1560px;
+  max-width: none;
   background: transparent;
   border-radius: 0;
   padding: 0;

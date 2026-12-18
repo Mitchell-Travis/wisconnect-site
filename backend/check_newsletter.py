@@ -9,10 +9,9 @@ import socket
 import subprocess
 import sys
 import tempfile
-import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from unittest.mock import patch
 from uuid import uuid4
@@ -22,7 +21,8 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 from starlette.requests import Request as AppRequest
 
-from .app import newsletter
+from .check_support import wait_for_server
+from .app import newsletter, rate_limits
 from .app.auth import DUMMY_HASH, digest, now
 from .app.database import DATABASE_URL
 from .app.models import NewsletterSubscriber as Subscriber, LoginSession, User
@@ -87,14 +87,7 @@ def main():
                 data = response.read()
                 return response.status, json.loads(data) if data else None
 
-        for _ in range(100):
-            try:
-                if request("/health")[0] == 200:
-                    break
-            except URLError:
-                time.sleep(.1)
-        else:
-            raise AssertionError("Newsletter test API did not start")
+        wait_for_server(process, lambda: request("/health")[0])
 
         payload = {"email": "  " + email.upper() + "  ", "consent": True}
         endpoint = "/newsletter/subscribe"
@@ -163,13 +156,16 @@ def main():
         # Failed SMTP leaves a retryable, inactive record; no external mail transport is used.
         fake_request = AppRequest({"type": "http", "client": ("127.0.0.1", 1)})
         failure_email = "failure-" + email
-        with Session(engine) as db, patch.object(newsletter, "send_confirmation", side_effect=OSError("offline")):
+        # In-process requests must use the same disposable schema as the API.
+        with Session(engine) as db, patch.object(rate_limits, "rate_limit_engine", engine), \
+                patch.object(newsletter, "send_confirmation", side_effect=OSError("offline")) as failed_send:
             try:
                 newsletter.subscribe(newsletter.SubscribeInput(email=failure_email, consent=True), fake_request, db)
                 raise AssertionError("Expected SMTP failure")
             except newsletter.HTTPException as error:
                 assert error.status_code == 503
-        with Session(engine) as db:
+                failed_send.assert_called_once()
+        with Session(engine) as db, patch.object(rate_limits, "rate_limit_engine", engine):
             row = db.scalar(select(Subscriber).where(Subscriber.email == failure_email))
             assert row.status == "pending" and row.confirmation_hash is None and row.last_sent_at is None
             with patch.object(newsletter, "send_confirmation") as sender:

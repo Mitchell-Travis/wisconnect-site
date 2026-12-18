@@ -2,16 +2,15 @@
 
 import Icon from "./site-icon";
 
-import { useEffect, useImperativeHandle, useState, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useImperativeHandle, useState, type Ref } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { rememberBusinessReturn, getBusinessReturn, clearBusinessReturn } from './business-return';
 import { assetPath } from './assets';
 import { businesses as fallbackBusinesses, publicBusinessListings, type PublicBusiness } from './businesses';
-import { localApiAvailable, localApiUrl, requestSignal } from './local-api';
+import { fullApiAvailable, localApiUrl, requestSignal } from './local-api';
 import styles from './business-directory.module.css';
 import { BusinessShowcase, featuredBusinessIds } from './business-showcase';
-import { businessServices, isBusinessService, matchingBusinesses, type BusinessService } from './business-services';
 
 const previewIds=['bdavis','bunnyland','ilava','momentum'];
 const categories=['All sectors','Food & hospitality','Design','Child care','Professional','Industry'];
@@ -19,8 +18,16 @@ const normalize=(value:string)=>value.normalize('NFKD').replace(/[\u0300-\u036f]
 
 
 function DirectoryPicture({business}:{business:PublicBusiness}) {
-  const local = business.id==='bdavis'?'bdavis-collaboration-640.webp':business.id==='ilava'?'ilava-chicago-fashion-week-cover-640.webp':null;
-  if(local)return <img src={assetPath(local)} width="640" height="427" alt={business.id==='bdavis'?'Women collaborating on design work at BDavis Designs':'ILAVA at Chicago Fashion Week'} loading="lazy" decoding="async"/>;
+  if (business.id === 'bdavis' || business.id === 'ilava') {
+    const design = business.id === 'bdavis';
+    const name = design ? 'bdavis-collaboration' : 'ilava-chicago-fashion-week-cover';
+    const width = design ? 1200 : 1400;
+    return <img src={assetPath(name+'-640.webp')}
+      srcSet={`${assetPath(name+'-640.webp')} 640w, ${assetPath(name+'-'+width+'.webp')} ${width}w`}
+      sizes="(max-width: 659px) 92vw, (max-width: 999px) 46vw, 420px"
+      alt={design ? 'Women collaborating on design work at BDavis Designs' : 'ILAVA at Chicago Fashion Week'}
+      width="640" height="427" loading="lazy" decoding="async"/>;
+  }
   if(business.id==='momentum')return <img src={assetPath('momentum-community-960.webp')} width="960" height="720" alt="The counter and seating area inside Momentum Coffee" loading="lazy" decoding="async"/>;
   return <BusinessVisual business={business}/>;
 }
@@ -43,12 +50,12 @@ export type BusinessDirectoryHandle = { open: (id: string, source: HTMLButtonEle
 
 export function BusinessDirectory({ref}:{ref?:Ref<BusinessDirectoryHandle>}){
   const router=useRouter();
-  const openBusiness=(id:string,source:HTMLButtonElement)=>{rememberBusinessReturn(id,source,{location,category,query,expanded,filtersOpen,service});router.push(`/businesses/${encodeURIComponent(id)}`);};
+  const openBusiness=(id:string,source:HTMLButtonElement)=>{rememberBusinessReturn(id,source,{location,category,query,expanded,filtersOpen});router.push(`/businesses/${encodeURIComponent(id)}`);};
   const [records,setRecords]=useState<PublicBusiness[]>(fallbackBusinesses);
   const businesses=records ?? [];
   const currentPreviewIds=[...businesses.filter(b=>previewIds.includes(b.id)),...businesses.filter(b=>!previewIds.includes(b.id))].slice(0,4).map(b=>b.id);
   useEffect(()=>{
-    if(!localApiAvailable())return;
+    if(!fullApiAvailable())return;
     const controller=new AbortController();const pending=requestSignal(controller.signal);
     (async()=>{
       const items:PublicBusiness[]=[];let cursor:number|null=0;
@@ -68,29 +75,27 @@ export function BusinessDirectory({ref}:{ref?:Ref<BusinessDirectoryHandle>}){
   const [expanded,setExpanded]=useState(false);
   const [filtersOpen,setFiltersOpen]=useState(false);
   const [returnBusiness,setReturnBusiness]=useState<string|null>(null);
-  const [service,setService]=useState<BusinessService>('all');
-  useImperativeHandle(ref,()=>({open:openBusiness}),[router,location,category,query,expanded,filtersOpen,service]);
-  useEffect(()=>{
+  useImperativeHandle(ref,()=>({open:openBusiness}),[router,location,category,query,expanded,filtersOpen]);
+  useLayoutEffect(()=>{
     const saved=getBusinessReturn();
-    if(!saved)return;
-    if(saved.url&&saved.url.split(/[?#]/)[0]!==window.location.pathname)return;
-    setReturnBusiness(saved.id);
-    if(isBusinessService(saved.directory?.service))setService(saved.directory.service);
+    if(!saved || saved.panelTop !== undefined)return;
+    window.scrollTo({top:saved.y,behavior:'instant'});
+    setReturnBusiness(saved.directory?.featuredId ?? saved.id);
     if(saved.directory){setLocation(saved.directory.location);setCategory(saved.directory.category);setQuery(saved.directory.query);setExpanded(saved.directory.expanded);setFiltersOpen(saved.directory.filtersOpen);}
     const restore=()=>{
       const source=document.getElementById(saved.source)||document.getElementById('business-directory');
       if(source?.id.startsWith('sector-link-')){
-        source.dispatchEvent(new Event('wisconnect:restore-sector',{bubbles:true}));
+        source.dispatchEvent(new CustomEvent('wisconnect:restore-sector',{bubbles:true,detail:saved}));
         clearBusinessReturn();
         return;
       }
-      source?.scrollIntoView({block:'center',behavior:'instant'});
+      window.scrollTo({top:saved.y,behavior:'instant'});
       source?.focus({preventScroll:true});
       clearBusinessReturn();
     };
     // Allow the homepage's responsive scroll sections to establish their heights.
-    const timer=setTimeout(restore,350);
-    return()=>clearTimeout(timer);
+    const frame=requestAnimationFrame(restore);
+    return()=>cancelAnimationFrame(frame);
   },[]);
   const reset=()=>{setLocation('All locations');setCategory('All sectors');setQuery('');setExpanded(true);};
 
@@ -117,28 +122,26 @@ export function BusinessDirectory({ref}:{ref?:Ref<BusinessDirectoryHandle>}){
 
   const visible=businesses.filter(b=>(location==='All locations'||b.country===location)&&(category==='All sectors'||b.visual.group===category)&&normalize([b.name,b.person,b.location,b.country,b.sector,b.description].join(' ')).includes(normalize(query.trim())));
   const isFiltered=location!=='All locations'||category!=='All sectors'||query!=='';
-  const matches=service==='all'?businesses.filter(business=>featuredBusinessIds.includes(business.id)):matchingBusinesses(businesses,service);
-  const serviceLabel=businessServices.find(item=>item.id===service)?.label;
+  const featured=businesses.filter(business=>featuredBusinessIds.includes(business.id));
 
   return <section id="business-directory" data-divider="background" className={`section ${styles.directory}`} aria-labelledby="directory-title">
-    <svg className={styles.directoryThreads} viewBox="0 0 1600 1100" preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
-      {Array.from({length:24},(_,i)=><path key={i} d={`M-100 ${i*28+350} C360 ${i*17+700} 790 ${i*12+140} 1120 ${i*20+240} S1510 ${i*35+500} 1700 ${i*29+320}`} stroke={i%5===0?'#b99561':'#7b5aa6'} strokeWidth="1"/>)}
-    </svg>
     <div className="shell">
-    <div className={styles.heading} data-home-reveal>
-      <div><p className="eyebrow">Meet the businesses</p><h2 id="directory-title" data-section-headline>Local businesses.<br/><em>Shared possibilities.</em></h2></div>
-      <div className={styles.headingAside}><p data-section-description className={styles.introduction}>Find your next connection. Discover a business for what you need, and the people behind it.</p>
-        <div className={styles.headingActions}><Link id="directory-browse-toggle" className={styles.browseLink} href="/businesses/">Explore all businesses <Icon kind="arrow" size={17}/></Link><Link href="/contact">Find your connection <Icon kind="external" size={15}/></Link></div>
+      <div className={styles.heading} data-home-reveal>
+        <div>
+          <p className="eyebrow">Featured in Chicago</p>
+          <h2 id="directory-title" data-section-headline>Local businesses.<br/><em>Shared possibilities.</em></h2>
+        </div>
+        <div className={styles.headingAside}>
+          <p data-section-description className={styles.introduction}>Meet the people behind these businesses and explore their products and services.</p>
+          <Link id="directory-browse-toggle" data-ui="button" className={styles.browseLink} href="/businesses/">
+            Explore all businesses
+          </Link>
+        </div>
       </div>
-    </div>
-    <div className={styles.serviceFinder}>
-      <div className={styles.finderHeading}><h3 id="business-service-title">What are you looking for?</h3><p role="status" aria-live="polite" aria-atomic="true">{matches.length} {service==='all'?'featured businesses':`${matches.length===1?'business':'businesses'} · ${serviceLabel}`}</p></div>
-      <div className={styles.serviceChoices} role="group" aria-labelledby="business-service-title">
-        <button type="button" aria-pressed={service==='all'} aria-controls="business-showcase" onClick={()=>setService('all')}>Featured businesses</button>
-        {businessServices.map(item=><button key={item.id} type="button" aria-pressed={service===item.id} aria-controls="business-showcase" onClick={()=>setService(item.id)}>{item.label}</button>)}
-      </div>
-    </div>
-    {matches.length?<BusinessShowcase key={service} businesses={matches} autoplay={service==='all'} returnBusiness={returnBusiness} renderImage={business=><DirectoryPicture business={business}/>} onExplore={(business,source)=>openBusiness(business.id,source)}/>:<div id="business-showcase" className={styles.empty}><h3>No matching listings yet.</h3><p>Try another service or ask WisConnect for an introduction.</p><button type="button" onClick={()=>setService('all')}>Show all businesses</button></div>}
+      {featured.length > 0 && <BusinessShowcase businesses={featured} returnBusiness={returnBusiness}
+        renderImage={business => <DirectoryPicture business={business}/>}
+        onExplore={(business, source, featuredId) => rememberBusinessReturn(business.id, source, {location,category,query,expanded,filtersOpen,featuredId})}
+      />}
     <div id="directory-browser" className={styles.directoryBrowser} hidden={!expanded&&!isFiltered}>
     <button type="button" className={styles.filterToggle} aria-expanded={filtersOpen} aria-controls="directory-filters" onClick={()=>setFiltersOpen(open=>!open)}><Icon kind="search"/>Search &amp; filter{isFiltered&&<span className={styles.filterIndicator} aria-label="Filters active"/>}<span aria-hidden="true"><Icon kind={filtersOpen ? "minus" : "plus"}/></span></button>
     <div id="directory-filters" className={styles.filters} data-open={filtersOpen}>
@@ -150,14 +153,13 @@ export function BusinessDirectory({ref}:{ref?:Ref<BusinessDirectoryHandle>}){
     </div>
     <div className={styles.results}><p role="status" aria-live="polite">{`${!expanded&&!isFiltered?`Showing ${currentPreviewIds.length} of ${visible.length}`:visible.length} ${visible.length===1?'business':'businesses'} · Select a business to explore`}</p>{isFiltered&&<button type="button" onClick={reset}>Clear filters <Icon kind="close"/></button>}</div>
     <div id="directory-businesses" data-motion-enter className={styles.grid} data-preview={!expanded&&!isFiltered}>{visible.map(b=><button id={`business-${b.id}`} key={b.id} hidden={!expanded&&!isFiltered&&!currentPreviewIds.includes(b.id)} type="button" className={styles.listing} data-business={b.id} aria-label={`Explore ${b.name}`} onClick={event=>openBusiness(b.id,event.currentTarget)}>
-      <span className={styles.listingImage} data-business-image><DirectoryPicture business={b}/>{!['bdavis','ilava','momentum','exquisite-catering'].includes(b.id)&&<span className={styles.photoNote}>Illustrative image</span>}</span>
+      <span className={styles.listingImage} data-business-image><DirectoryPicture business={b}/></span>
       <span className={styles.listingSector}>{b.sector}</span><span className={styles.listingName}>{b.name}</span><span className={styles.listingLocation}>{b.location}</span>
       <span className={styles.listingExplore}>Meet the business</span>
     </button>)}</div>
-    {!isFiltered&&businesses.length>4&&<div className={styles.browse}><Link href="/businesses/">Explore all {businesses.length} businesses <Icon kind="arrow" size={18}/></Link></div>}
-    {visible.length===0&&<div className={styles.empty}><h3>No businesses found.</h3><p>Try another name, location or sector.</p><button type="button" onClick={reset}>Show all businesses <Icon kind="external"/></button></div>}
+    {!isFiltered&&businesses.length>4&&<div className={styles.browse}><Link href="/businesses/">Explore all {businesses.length} businesses</Link></div>}
+    {visible.length===0&&<div className={styles.empty}><h3>No businesses found.</h3><p>Try another name, location or sector.</p><button type="button" onClick={reset}>Show all businesses</button></div>}
     </div>
-    <div className={styles.directoryFooter}><p>A local business. A wider circle of possibility.</p><Link href="/contact">Ask us for an introduction <Icon kind="external"/></Link></div>
   </div>
   </section>;
 }

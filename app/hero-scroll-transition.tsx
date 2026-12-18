@@ -54,7 +54,22 @@ export function HeroScrollTransition() {
       // Match the inset card's sticky interval, including responsive navigation height.
       scrollTrigger: { trigger: section, start: () => `clamp(top ${getComputedStyle(frame).top})`, end: 'bottom bottom', scrub: .35, invalidateOnRefresh: true },
     });
-    const primary = section.querySelectorAll(`.${styles.heroWord}, .${styles.heroTag}, .${styles.heroActions} a`);
+    // Keep both CTAs on the same timeline position and leave their hover transforms alone.
+    const primary = section.querySelectorAll(`.${styles.heroWord}, .${styles.heroIntroduction}, .${styles.heroActions}`);
+    // An early scroll or keyboard focus should bypass the entrance. Leave
+    // the looping business names and photo crossfades running independently.
+    const finishIntro = () => {
+      for (const animation of section.getAnimations({ subtree: true })) {
+        if (animation instanceof CSSAnimation && animation.effect?.getTiming().iterations === 1) {
+          animation.finish();
+        }
+      }
+    };
+    if (window.scrollY || section.contains(document.activeElement)) finishIntro();
+    else {
+      window.addEventListener('scroll', finishIntro, { once: true, passive: true });
+      section.addEventListener('focusin', finishIntro, { once: true });
+    }
     timeline
       .fromTo(media, { scale: 1, x: 0, y: 0, clipPath: 'inset(0% 0% round 0px)' }, {
         scale,
@@ -75,6 +90,8 @@ export function HeroScrollTransition() {
       .fromTo(root.querySelectorAll('[data-collage-word]'), { autoAlpha: .2, y: 100 }, { autoAlpha: 1, y: 0, stagger: .25, duration: 5 }, 5);
     const refresh = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => {
+      window.removeEventListener('scroll', finishIntro);
+      section.removeEventListener('focusin', finishIntro);
       cancelAnimationFrame(refresh);
       delete section.dataset.heroMotion;
     };

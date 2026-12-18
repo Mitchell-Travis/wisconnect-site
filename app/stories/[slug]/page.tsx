@@ -1,6 +1,7 @@
 
 import Icon from "../../site-icon";
 import type { Metadata } from 'next';
+import { publicMetadata } from '../../seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { assetPath } from '../../assets';
@@ -18,7 +19,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
   const {slug}=await params;
   const story=findStory(slug);
   if(!story)notFound();
-  return {title:`${story.title} | WisConnect`,description:story.summary};
+  return publicMetadata(`/stories/${story.id}/`, `${story.title} | WisConnect`, story.summary);
 }
 
 export default async function StoryPage({params}:Props){

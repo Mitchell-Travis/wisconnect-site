@@ -14,11 +14,17 @@
 .connection { padding: 32px 0 56px; }
 @media(max-width:959px) { .inner { width: calc(100% - 48px); padding-top: 72px; } .composition { gap: 32px; } }
 @media(max-width:760px) {
-  .inner { width: calc(100% - 40px); padding-top: 64px; }
-  .composition { grid-template-columns: 1fr; gap: 40px; padding-bottom: 44px; }
+  .inner { width: calc(100% - 40px); padding-top: 44px; }
+  .composition { grid-template-columns: 1fr; gap: 12px; padding-bottom: 8px; }
   :global(#join) .statement :global([data-section-headline]) { font-size: clamp(43px,12.1vw,64px); }
   .eyebrow { font-size: 12px; margin-bottom: 24px; }
   .lede { font-size: 17px; }
-  .artwork { max-width: 440px; margin-inline: auto; }
-  .connection { padding: 24px 0 40px; }
+  .artwork { width: clamp(132px, 44vw, 190px); margin-inline: auto; }
+  .connection { padding: 12px 0 32px; }
 }
+:global(body[data-type-system="square"]) :global(#join) .statement :global([data-section-headline]) {
+  font: 400 var(--type-closing)/1 var(--font-display); letter-spacing: var(--tracking-heading);
+}
+:global(body[data-type-system="square"]) :global(#join) .statement :global([data-section-headline]) em { font-size: 1em; line-height: inherit; }
+.section .secondary { font: 500 var(--type-body)/1.5 var(--font-sans); }
+.section .statement .secondary { display: block; }

@@ -1,4 +1,5 @@
-.closing { position: relative; isolation: isolate; background: #f2edff; }
-@media(prefers-reduced-motion:no-preference) {
-  .closing[data-ready=true] > :global(#join) { position: sticky; bottom: min(0px,calc(100svh - var(--closing-next-height) - 76px)); }
-}
+.closing { position: relative; isolation: isolate; overflow: clip; background: #f2edff; }
+
+/* The invitation travels behind the FAQ. It must never be chosen as the
+   browser's scroll anchor, or the browser can counteract the reveal. */
+.closing > :global(#join) { overflow-anchor: none; }

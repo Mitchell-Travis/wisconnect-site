@@ -11,10 +11,9 @@ import socket
 import subprocess
 import sys
 import tempfile
-import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from unittest.mock import patch
 
@@ -22,6 +21,7 @@ from sqlalchemy import create_engine, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
+from .check_support import wait_for_server
 from .app.auth import EmailInput, digest, invite, now, password_hash
 from .app.database import DATABASE_URL
 from .app.models import Invitation, LoginSession, User
@@ -74,14 +74,7 @@ def main():
                 data = response.read()
                 return response.status, json.loads(data) if data else None, response.headers
 
-        for _ in range(100):
-            try:
-                if request("/health")[0] == 200:
-                    break
-            except URLError:
-                time.sleep(.1)
-        else:
-            raise AssertionError("Test API failed to start")
+        wait_for_server(server, lambda: request("/health")[0])
         assert request("/auth/me")[0] == 401
         assert request("/auth/me", {"name": "Unauthorized"}, method="PATCH")[0] == 401
         assert request("/auth/invitations")[0] == 401
@@ -234,14 +227,7 @@ def main():
         server.wait(timeout=10)
         disabled_environment = {key: value for key, value in environment.items() if key != "WISCONNECT_LOCAL_AUTH"}
         server = subprocess.Popen(server.args, env=disabled_environment, stdout=log, stderr=log)
-        for _ in range(100):
-            try:
-                if request("/auth/me")[0] == 404:
-                    break
-            except URLError:
-                time.sleep(.1)
-        else:
-            raise AssertionError("Auth must be disabled without explicit local opt-in")
+        wait_for_server(server, lambda: request("/auth/me")[0], expected=404)
         print("PASS: migrations, invitations, SMTP rollback, single-use concurrency, revocation, expiry, roles, member deletion/session revocation, validation, CSRF, sessions, logout, throttling, and local opt-in gate.")
     finally:
         if server:

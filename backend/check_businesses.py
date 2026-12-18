@@ -7,15 +7,15 @@ import socket
 import subprocess
 import sys
 import tempfile
-import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from uuid import uuid4
 from sqlalchemy import create_engine, select, text, func
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
+from .check_support import wait_for_server
 from .app.auth import DUMMY_HASH, digest, now
 from .app.businesses import SEED
 from .app.database import DATABASE_URL
@@ -49,11 +49,7 @@ def main():
             except HTTPError as error: response=error
             with response:
                 raw=response.read();return response.status,json.loads(raw) if raw else None,response.headers
-        for _ in range(100):
-            try:
-                if request('/health')[0]==200:break
-            except URLError:time.sleep(.1)
-        else:raise AssertionError('API did not start')
+        wait_for_server(process, lambda: request('/health')[0])
         public=request('/businesses')
         assert public[0]==200 and public[2]['Cache-Control']=='no-store'
         catalog=json.loads((Path(__file__).parents[1]/'app'/'business-catalog.json').read_text())
