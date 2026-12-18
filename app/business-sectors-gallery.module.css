@@ -25,6 +25,7 @@
 .close { position: absolute; right: 14px; top: 14px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: var(--plum); background: #f5f2f6; cursor: pointer; }
 .close:hover { background: #e9e2f0; }
 .image { position: relative; overflow: hidden; border-radius: 12px 12px 0 0; height: clamp(180px,calc(100svh - 560px),430px); background: #f5f2f6; }
+.image picture { display: contents; }
 .image img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .image::after { content: ''; position: absolute; inset: 55% 0 -1px; background: linear-gradient(transparent,#fff); pointer-events: none; }
 .caption { position: relative; padding: 0 32px; margin-top: -12px; }

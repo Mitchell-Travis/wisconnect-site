@@ -8,6 +8,7 @@ import { businesses } from './businesses';
 const heroBusinesses = businesses.filter(business=>!business.id.startsWith('river-cess-')).filter((business,index,all) => all.findIndex(item => item.visual.name === business.visual.name) === index);
 const heroPhotos = [
   { file: 'ilava-chicago-fashion-week-cover-1400.webp', position: '50% 42%', width: 1400, height: 603 },
+  { file: 'bdavis-group-1400.webp', position: '50% 50%', width: 1400, height: 665 },
   { file: 'ig-tiffany-kitchen-1280.webp', position: '50% 18%', width: 1280, height: 1280 },
   { file: 'ig-momentum-latte-1280.webp', position: '50% 55%', width: 1280, height: 1701 },
 ];
@@ -42,7 +43,10 @@ export function HeroAnimation() {
 
   return <div className={styles.heroStage} data-hero-slide={slide}>
     <div ref={media} className={styles.heroStagePeople} aria-hidden="true">
-      {heroPhotos.map((photo,index)=><img key={photo.file} src={assetPath(photo.file)} width={photo.width} height={photo.height} alt="" fetchPriority={index===0?'high':'low'} decoding="async" data-active={slide===index} style={{objectPosition:photo.position}}/>)}
+      {heroPhotos.map((photo,index)=><picture key={photo.file}>
+        <source type="image/avif" srcSet={assetPath(photo.file.replace(/\.webp$/, '.avif'))}/>
+        <img src={assetPath(photo.file)} width={photo.width} height={photo.height} alt="" fetchPriority={index===0?'high':'low'} decoding="async" data-active={slide===index} style={{objectPosition:photo.position}}/>
+      </picture>)}
     </div>
     <div className={styles.heroStageVeil} aria-hidden="true"/>
     <div className={styles.heroBusinessRail} aria-label="Businesses in the WisConnect directory">

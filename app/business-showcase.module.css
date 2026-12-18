@@ -33,9 +33,10 @@
 .card[data-offset="2"] { --offset: 2; }
 .card[data-offset="3"] { --offset: 3; visibility: hidden; }
 .picture { display: block; aspect-ratio: 1.68; overflow: hidden; }
-.picture > img { width: 100%; height: 100%; object-fit: cover; }
+.picture picture { display: contents; }
+.picture img { width: 100%; height: 100%; object-fit: cover; }
 .card[data-business="ilava"] .picture img { object-position: 59% center; }
-.card[data-business="bdavis"] .picture img { object-position: center 25%; }
+.card[data-business="bdavis"] .picture img { object-position: 60% 50%; }
 .caption { display: flex; align-items: center; flex: 1; padding: clamp(16px, 1.5vw, 22px); gap: clamp(10px, 1vw, 16px); }
 .avatar { flex: none; width: clamp(44px, 3.8vw, 56px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
@@ -94,8 +95,8 @@
 @media (prefers-reduced-motion:no-preference) {
   .stage:not([data-mode="jump"]) .card { transition: transform .48s cubic-bezier(.22,1,.36,1), visibility .48s; }
   .picker button::before { transition: background-color .2s; }
-  .picture > img { transition: transform .5s ease; }
+  .picture img { transition: transform .5s ease; }
   @media (hover:hover) {
-    .card:is(:hover,:focus-visible) .picture > img { transform: scale(1.035); }
+    .card:is(:hover,:focus-visible) .picture img { transform: scale(1.035); }
   }
 }

@@ -7,6 +7,7 @@ import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Icon from './site-icon';
 import { assetPath } from './assets';
+import { avifAssetPath } from './avif-assets';
 import { rememberBusinessReturn } from './business-return';
 import styles from './business-sectors-gallery.module.css';
 
@@ -120,7 +121,10 @@ export function BusinessSectors({items}:{items:SectorCard[]}) {
         {items.map((item,index)=>{
           const label=`${item.sector} — ${item.action}`;
           const content=<>
-            <div className={styles.image} data-reveal-media>{item.image&&<img src={assetPath(item.image)} alt={item.alt} style={{objectPosition:item.position}} sizes="(max-width: 959px) 85vw, 40vw" loading="lazy" decoding="async" draggable={false}/>}</div>
+            <div className={styles.image} data-reveal-media>{item.image&&<picture>
+              {avifAssetPath(item.image) && <source type="image/avif" srcSet={avifAssetPath(item.image)}/>}
+              <img src={assetPath(item.image)} alt={item.alt} style={{objectPosition:item.position}} sizes="(max-width: 959px) 85vw, 40vw" loading="lazy" decoding="async" draggable={false}/>
+            </picture>}</div>
             <div className={styles.caption} data-motion-enter><h3>{item.sector}</h3><p>{item.description}</p><span className={styles.action}>{item.action}<Icon kind="arrow" size={18}/></span></div>
           </>;
           return <li className={styles.card} key={item.sector} id={`enterprise-${index}`}>

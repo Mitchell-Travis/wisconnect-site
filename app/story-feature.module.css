@@ -16,6 +16,7 @@
   .feature[data-manual] .image { transition-duration: .18s, .45s, .18s; }
   .feature[data-manual] .copyInner { animation-duration: .2s; }
 }
+.image picture { display: contents; }
 .image img { width: 100%; height: 100%; object-fit: cover; user-select: none; }
 .navigation { grid-area: nav; align-self: end; display: flex; align-items: center; gap: 12px; padding-left: clamp(0px,5vw,96px); }
 .progress { display: flex; flex: 1; gap: 8px; min-width: 0; }

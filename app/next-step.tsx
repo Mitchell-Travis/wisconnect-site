@@ -17,7 +17,10 @@ export function NextStep() {
           <Link data-ui="link" className={styles.secondary} href="/contact">Explore a partnership</Link>
         </div>
         <div className={styles.artwork} data-reveal-media aria-hidden="true">
-          <img src={assetPath('next-step-gold-ribbon.png')} width="1254" height="1254" alt="" loading="lazy"/>
+          <picture>
+            <source type="image/avif" srcSet={assetPath('next-step-gold-ribbon.avif')}/>
+            <img src={assetPath('next-step-gold-ribbon.png')} width="1254" height="1254" alt="" loading="lazy"/>
+          </picture>
         </div>
       </div>
       <div className={styles.connection} data-motion-enter><NewsletterSignup tone="feature"/></div>
