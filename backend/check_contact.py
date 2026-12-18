@@ -123,7 +123,8 @@ def main():
         assert request(f"/auth/contact-inquiries/{inquiry_id}/retry-email", {}, role="member")[0] == 403
 
         # Persist first even when SMTP fails; an administrator can retry.
-        failed_payload = contact.ContactInput(**{**payload, "submission_id": str(uuid4()), "message": "SMTP failure test " + suffix})
+        failed_payload = contact.ContactInput(**{**payload, "submission_id": str(uuid4()),
+                                                 "topic": "Marketplace waitlist", "message": "SMTP failure test " + suffix})
         with patch.dict(os.environ, {"WISCONNECT_CONTACT_MAIL_MODE": "local"}):
             with Session(engine) as db, patch.object(contact, "send_email", side_effect=OSError("test")):
                 receipt = contact.submit_contact(failed_payload, AppRequest({"type": "http", "client": ("127.0.0.1", 1)}), db)
@@ -131,6 +132,8 @@ def main():
                 assert db.get(ContactInquiry, failed_id).email_status == "failed"
         status, retry = request(f"/auth/contact-inquiries/{failed_id}/retry-email", {}, role="admin")
         assert status == 200 and retry["email_status"] == "sent"
+        status, waitlist = request("/auth/contact-inquiries?q=Marketplace%20waitlist", role="admin")
+        assert status == 200 and [item["id"] for item in waitlist["items"]] == [failed_id]
         assert request(f"/auth/contact-inquiries/{failed_id}/retry-email", {}, role="admin")[1]["email_status"] == "sent"
 
         # Verify pagination without sending another 26 messages.

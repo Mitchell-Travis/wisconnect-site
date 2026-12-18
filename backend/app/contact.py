@@ -24,7 +24,7 @@ RECIPIENT = "hello@wisconnect.co"
 class ContactInput(EmailInput):
     submission_id: UUID
     name: str = Field(min_length=1, max_length=120)
-    topic: Literal["General inquiry", "Membership", "Partnerships", "Member enterprises"] = "General inquiry"
+    topic: Literal["General inquiry", "Membership", "Partnerships", "Member enterprises", "Marketplace waitlist"] = "General inquiry"
     message: str = Field(min_length=1, max_length=3000)
 
     @field_validator("name", "message")
