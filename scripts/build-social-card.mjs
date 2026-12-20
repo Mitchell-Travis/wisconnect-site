@@ -21,7 +21,13 @@ const card = box({ width: '100%', height: '100%', background: '#f7f3ec', color: 
   h('img', { src: photo, width: 710, height: 630, style: { objectFit: 'cover', objectPosition: '50% 48%' } }),
 );
 const response = new ImageResponse(card, { width: 1200, height: 630 });
-await writeFile('public/assets/wisconnect-community-share.png', Buffer.from(await response.arrayBuffer()));
+// Keep the photo-led preview below WhatsApp's 600 KB limit. Preserve the
+// previous PNG on disk so older shares can still resolve their cached URL.
+const preview = await sharp(Buffer.from(await response.arrayBuffer()))
+  .jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' })
+  .toBuffer();
+if (preview.length >= 600_000) throw new Error('Social preview must be under 600 KB.');
+await writeFile('public/assets/wisconnect-community-share.jpg', preview);
 
 // The original artwork is 1600 x 1088 with transparent side margins.
 // Center it on a square canvas without changing the logo's proportions or drawing.
@@ -33,4 +39,4 @@ for (const size of [32, 48, 180, 192]) {
   const iconResponse = new ImageResponse(icon, { width: size, height: size });
   await writeFile(`public/assets/wisconnect-footer-icon-${size}.png`, Buffer.from(await iconResponse.arrayBuffer()));
 }
-console.log('Generated photo-led social preview (1200 × 630) and footer-logo icons (32/48/180/192).');
+console.log(`Generated social preview (1200 × 630, ${preview.length} bytes) and footer-logo icons (32/48/180/192).`);
