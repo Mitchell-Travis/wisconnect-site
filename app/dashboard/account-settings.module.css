@@ -1,4 +1,4 @@
-.settings { --account-control: var(--workspace-soft); display: grid; grid-template-columns: minmax(0,1fr); gap: 24px; min-width: 0; color: var(--workspace-ink); font-size: 14px; line-height: 20px; }
+.settings { --account-control: #f8f6f6; display: grid; grid-template-columns: minmax(0,1fr); gap: 24px; min-width: 0; color: var(--workspace-ink); font-size: 14px; line-height: 20px; }
 .heading { margin: 4px 0 8px; }
 .heading h1 { color: var(--workspace-ink); margin: 0; font-family: var(--workspace-display), Arial, sans-serif; font-size: 28px; font-weight: 500; line-height: 36px; letter-spacing: -.02em; }
 .heading p { margin: 6px 0 0; }
@@ -20,16 +20,16 @@
 .loginRow + .loginRow { padding: 24px 0 0; border-top: 1px solid var(--workspace-border); }
 .loginRow label { display: grid; flex: 1; gap: 8px; min-width: 0; color: var(--workspace-muted); font-size: 12px; }
 .loginRow input, .profile.profile fieldset :is(input,textarea) { width: 100%; min-width: 0; min-height: 38px; padding: 8px 12px; border: 1px solid transparent; border-radius: 7px; background: var(--account-control); color: var(--workspace-ink); box-shadow: inset 0 1px 3px rgb(0 0 0 / 9%); font: inherit; font-size: 14px; line-height: 20px; }
-.loginRow input:focus-visible, .profile.profile fieldset :is(input,textarea):focus-visible { outline: 2px solid var(--workspace-accent); outline-offset: 2px; }
+.loginRow input:focus-visible, .profile.profile fieldset :is(input,textarea):focus-visible { outline: 2px solid #3456ff; outline-offset: 2px; }
 .accessNote { display: inline-flex; align-items: center; gap: 6px; color: var(--workspace-muted); font-size: 12px; }
-.button, .profile.profile footer button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 32px; padding: 5px 16px; border: 1px solid var(--workspace-accent); border-radius: 6px; background: var(--workspace-surface); color: var(--workspace-ink); font: inherit; font-size: 12px; font-weight: 500; text-decoration: none; cursor: pointer; }
+.button, .profile.profile footer button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 32px; padding: 5px 16px; border: 1px solid var(--button-outline); border-radius: 6px; background: var(--workspace-surface); color: var(--button-outline); font: inherit; font-size: 12px; font-weight: 500; text-decoration: none; cursor: pointer; }
 .button:hover { background: var(--workspace-soft); }
 .button:disabled { opacity: .5; cursor: default; }
-.settings :is(button,a):focus-visible { outline: 2px solid var(--workspace-accent); outline-offset: 3px; }
+.settings :is(button,a):focus-visible { outline: 2px solid #3456ff; outline-offset: 3px; }
 .support { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .support h2 { margin-bottom: 6px; }
 .support .button, .loginRow .button { flex: none; }
-.profile.profile { --account-control: var(--workspace-soft); }
+.profile.profile { --account-control: #f8f6f6; }
 .profile.profile form { position: relative; padding: 0; }
 .profile.profile form > header { padding: 24px 24px 0; border: 0; }
 .profile.profile form > header p { display: none; }
@@ -40,8 +40,8 @@
 .profile.profile fieldset > label:last-of-type { grid-column: 1 / -1; }
 .profile.profile fieldset textarea { resize: vertical; min-height: 80px; }
 .profile.profile footer { padding: 16px 24px; border-color: var(--workspace-border); background: var(--workspace-surface); }
-.profile.profile footer button { background: var(--workspace-primary); color: #fff; border-color: var(--workspace-primary); }
-.avatar { position: absolute; top: 77px; right: 24px; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--workspace-active); color: var(--workspace-accent); font-size: 22px; font-weight: 500; }
+.profile.profile footer button { background: var(--button-primary); color: #fff; border-color: var(--button-primary); }
+.avatar { position: absolute; top: 77px; right: 24px; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #e9ecff; color: #1434b0; font-size: 22px; font-weight: 500; }
 .sessions { min-width: 0; padding: 0; overflow: hidden; }
 .sessionHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px; }
 .sessionHeader h2 { margin-bottom: 4px; }
@@ -81,7 +81,7 @@
 
 .navigation { min-width: 0; height: 100%; overflow-y: auto; padding: 0 12px 24px; color: var(--workspace-ink); }
 .navigationIdentity { padding: 36px 8px 12px; text-align: center; }
-.navigationAvatar { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 50%; background: var(--workspace-active); color: var(--workspace-accent); font-size: 24px; font-weight: 500; }
+.navigationAvatar { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 50%; background: #e9ecff; color: #1434b0; font-size: 24px; font-weight: 500; }
 .navigationIdentity strong { display: block; font-size: 14px; font-weight: 500; line-height: 20px; overflow-wrap: anywhere; }
 .navigationIdentity small { display: block; color: var(--workspace-muted); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
 .navigation nav { display: grid; gap: 2px; }
@@ -97,5 +97,4 @@
 .backButton:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media(max-width:639px) { .backButton { min-height: 44px; margin-top: -12px; margin-bottom: 8px; } }
 
-.button, .backButton, .navigation nav [aria-current=page] { color: var(--workspace-accent); }
-.profile.profile footer button:hover:not(:disabled) { background: var(--workspace-primary-hover); border-color: var(--workspace-primary-hover); }
+.profile.profile footer button:hover:not(:disabled) { background: var(--button-hover); border-color: var(--button-hover); }
