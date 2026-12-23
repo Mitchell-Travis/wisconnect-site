@@ -27,6 +27,7 @@ export function useHomepageMotion(ref: RefObject<HTMLElement | null>) {
     const excluded = '#top, dialog, [hidden], #about, #member-stories, #what-we-do, #global-reach';
     const faq = root.querySelector<HTMLElement>('[data-home-closing] > #faq');
     const invitation = root.querySelector<HTMLElement>('[data-home-closing] > #join');
+    const invitationSurface = invitation?.querySelector<HTMLElement>('[data-invitation-surface]');
     const closingDistance = () => Math.max(0, Math.min(window.innerHeight - 76, invitation?.offsetHeight ?? 0));
     const upcoming = (element: HTMLElement) => !element.closest(excluded)
       && element.getClientRects().length > 0
@@ -125,10 +126,10 @@ export function useHomepageMotion(ref: RefObject<HTMLElement | null>) {
       entrances.set(media, timeline);
     }
 
-    // Move only the layer behind the FAQ. Both sections retain their natural
-    // document positions and the same scroll progress works in either direction.
-    if (faq && invitation) {
-      gsap.fromTo(invitation, { y: () => -closingDistance() }, {
+    // Keep #join in normal flow so native deep links target its final position.
+    // Its inner canvas keeps the reversible reveal behind the FAQ.
+    if (faq && invitationSurface) {
+      gsap.fromTo(invitationSurface, { y: () => -closingDistance() }, {
         y: 0, ease: 'none',
         scrollTrigger: {
           trigger: faq, start: 'bottom bottom', end: () => '+=' + closingDistance(),

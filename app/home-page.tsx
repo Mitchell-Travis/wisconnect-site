@@ -134,25 +134,24 @@ export default function Home(){
   useEffect(()=>{
     if(reducedMotion===null)return;
     let frame=0;
-    const revealLinkedBelief=()=>{
+    const revealLinkedSection=()=>{
       cancelAnimationFrame(frame);
       const hash=window.location.hash;
       const pillar=hash.replace('#belief-','');
-      if(hash!=='#about'&&!pillarIds.includes(pillar))return;
-      if(hash!=='#about')setMobileBelief(pillar);
-      // The hero acquires its scroll height after hydration. Align the link
-      // with the final layout, keeping the mobile controls in view.
+      if(hash!=='#about'&&hash!=='#join'&&!pillarIds.includes(pillar))return;
+      if(pillarIds.includes(pillar))setMobileBelief(pillar);
+      // Align deep links after the hero acquires its hydrated scroll height.
       frame=requestAnimationFrame(()=>{
         const mobile=window.matchMedia('(max-width: 760px)').matches;
-        const target=mobile||hash==='#about'?beliefStack.current:document.getElementById(hash.slice(1));
+        const target=hash==='#join'?document.getElementById('join'):mobile||hash==='#about'?beliefStack.current:document.getElementById(hash.slice(1));
         target?.scrollIntoView({behavior:'instant',block:'start'});
       });
     };
-    revealLinkedBelief();
-    window.addEventListener('hashchange',revealLinkedBelief);
+    revealLinkedSection();
+    window.addEventListener('hashchange',revealLinkedSection);
     return()=>{
       cancelAnimationFrame(frame);
-      window.removeEventListener('hashchange',revealLinkedBelief);
+      window.removeEventListener('hashchange',revealLinkedSection);
     };
   },[reducedMotion]);
   useEffect(()=>{
