@@ -9,11 +9,11 @@ import MemberProfile from './member-profile';
 import AccountSessions from './account-sessions';
 import account from './account-settings.module.css';
 
-export default function AccountSettings({ user, busy, onSignOut, onProfileSaved, onHelp }: {user: WorkspaceUser; busy: boolean; onSignOut: () => void; onProfileSaved: (name: string) => void; onHelp: () => void}) {
+export default function AccountSettings({ user, busy, onSignOut, onProfileSaved, onHelp, onBack }: {user: WorkspaceUser; busy: boolean; onSignOut: () => void; onProfileSaved: (name: string) => void; onHelp: () => void; onBack: () => void}) {
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {title.current?.focus({preventScroll: true});}, []);
   return <div className={account.settings}>
-    <header id="account-top" className={account.heading}><h1 ref={title} tabIndex={-1}>Account Settings</h1><p>View and update your account details, profile and access.</p></header>
+    <header id="account-top" className={account.heading}><button type="button" className={account.backButton} onClick={onBack}><Icon kind="arrow" size={14}/>Back to workspace</button><h1 ref={title} tabIndex={-1}>Account Settings</h1><p>View and update your account details, profile and access.</p></header>
     <div className={account.summary}>
       <section id="account-information" className={account.profileSection} aria-label="Account information"><MemberProfile accountLayout onSaved={member => onProfileSaved(member.name)}/></section>
       <aside className={`${account.card} ${account.security}`} aria-labelledby="account-security-title">
