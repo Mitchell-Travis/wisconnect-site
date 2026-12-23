@@ -1,18 +1,18 @@
 .page {
-  --account-ink: #000624;
-  --account-muted: #4f515d;
-  --account-blue: #3456ff;
+  --account-ink: var(--ink);
+  --account-muted: var(--muted);
+  --account-accent: var(--brand-purple);
   --account-error: #a51b2c;
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  background: #f3f1f2;
+  background: var(--sand);
   color: var(--account-ink);
   font-family: var(--account-font), Arial, sans-serif;
   font-size: 14px;
   line-height: 1.5;
 }
-.page :is(a, button, summary):focus-visible { outline: 2px solid #166bff; outline-offset: 4px; }
+.page :is(a, button, summary):focus-visible { outline: 2px solid var(--account-accent); outline-offset: 4px; }
 .header { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 88px; padding: 20px 40px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .brand img { object-fit: contain; }
@@ -26,7 +26,7 @@
 .content h1 { margin: 0; color: var(--account-ink); font-family: var(--account-display), Arial, sans-serif; font-size: 36px; font-weight: 500; letter-spacing: -.04em; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 .content p { margin: 20px 0 0; color: var(--account-muted); overflow-wrap: anywhere; text-align: center; }
 .content .membershipPrompt { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 4px; margin: 14px 0 0; color: var(--account-ink); font-size: 14px; line-height: 24px; }
-.membershipPrompt a, .textLink { color: var(--account-blue); }
+.membershipPrompt a, .textLink { color: var(--account-accent); }
 .membershipPrompt a:hover, .textLink:hover { text-decoration: underline; text-underline-offset: 3px; }
 .cardFooter { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; border-top: 1px solid #f0f0f2; border-radius: 0 0 12px 12px; padding: 10px 24px; background: #fff; color: var(--account-ink); font-size: 12px; }
 .cardFooter a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 2px; }
@@ -35,13 +35,13 @@
 .loginFields { display: grid; gap: 20px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .loginField { display: grid; gap: 8px; min-width: 0; }
 .floatingControl { position: relative; }
-.loginField input { display: block; width: 100%; height: 54px; padding: 20px 15px 5px; border: 1px solid #8b8daa; border-radius: 6px; background: #fff; color: var(--account-ink); font: inherit; font-size: 16px; line-height: 1.4; transition: border-color .15s, box-shadow .15s; scroll-margin-block: 24px; }
+.loginField input { display: block; width: 100%; height: 54px; padding: 20px 15px 5px; border: 1px solid #96899f; border-radius: 6px; background: #fff; color: var(--account-ink); font: inherit; font-size: 16px; line-height: 1.4; transition: border-color .15s, box-shadow .15s; scroll-margin-block: 24px; }
 .floatingControl label { position: absolute; top: 50%; left: 16px; max-width: calc(100% - 32px); transform: translateY(-50%); color: var(--account-muted); font-size: 16px; font-weight: 400; line-height: 1.4; pointer-events: none; transition: top .15s, font-size .15s; }
 .floatingControl input:focus + label,
 .floatingControl input:not(:placeholder-shown) + label,
 .floatingControl input:autofill + label { top: 15px; font-size: 12px; }
-.loginField input:hover:not(:disabled) { border-color: var(--account-blue); }
-.loginField input:focus { border-color: #166bff; outline: 2px solid #166bff; outline-offset: 2px; box-shadow: none; }
+.loginField input:hover:not(:disabled) { border-color: var(--account-accent); }
+.loginField input:focus { border-color: var(--account-accent); outline: 2px solid var(--account-accent); outline-offset: 2px; box-shadow: none; }
 .loginField input[aria-invalid=true] { border-color: var(--account-error); }
 .loginField input[aria-invalid=true]:focus { outline-color: var(--account-error); }
 .loginField input:disabled { color: var(--account-muted); background: #fafafa; }
@@ -53,12 +53,12 @@
 .revealPassword:hover:not(:disabled) { text-decoration: underline; }
 .page .revealPassword:focus-visible { outline-offset: -4px; }
 .loginHelp { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; margin-block: -16px -6px; text-decoration: underline; text-underline-offset: 2px; }
-.signInButton, .accountSubmit, .continueLink { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 44px; padding: 11px 16px; border: 1px solid transparent; border-radius: 6px; background: var(--account-blue); color: #fff; font-size: 14px; font-weight: 500; line-height: 20px; text-align: center; transition: background .15s; }
-.signInButton:hover:not(:disabled), .accountSubmit:hover:not(:disabled), .continueLink:hover { background: #2445df; }
-.signInButton:disabled, .accountSubmit:disabled { background: #647eff; }
+.signInButton, .accountSubmit, .continueLink { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 44px; padding: 11px 16px; border: 1px solid transparent; border-radius: 6px; background: var(--account-accent); color: #fff; font-size: 14px; font-weight: 500; line-height: 20px; text-align: center; transition: background .15s; }
+.signInButton:hover:not(:disabled), .accountSubmit:hover:not(:disabled), .continueLink:hover { background: var(--plum); }
+.signInButton:disabled, .accountSubmit:disabled { background: var(--mauve); }
 .continueLink { margin-top: 28px; }
-.secondary, .retryButton { display: block; width: 100%; min-height: 44px; margin-top: 20px; padding: 10px 16px; border: 1px solid var(--account-blue); border-radius: 6px; background: #fff; color: var(--account-blue); font-size: 14px; }
-.secondary:hover:not(:disabled), .retryButton:hover:not(:disabled) { background: #f4f6ff; }
+.secondary, .retryButton { display: block; width: 100%; min-height: 44px; margin-top: 20px; padding: 10px 16px; border: 1px solid var(--account-accent); border-radius: 6px; background: #fff; color: var(--account-accent); font-size: 14px; }
+.secondary:hover:not(:disabled), .retryButton:hover:not(:disabled) { background: var(--mist); }
 .passwordToggle { justify-self: end; min-height: 44px; margin: -12px 0; padding: 8px 0; border: 0; background: transparent; color: var(--account-ink); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 .content .invitationEmail { margin-top: 28px; font-size: 13px; line-height: 1.6; }
 .invitationEmail strong { color: var(--account-ink); font-weight: 500; }
@@ -66,10 +66,10 @@
 .accountHelp { margin-top: 24px; border-top: 1px solid #eeeef1; padding-top: 8px; text-align: center; }
 .accountHelp summary { min-height: 44px; padding-block: 12px; color: var(--account-muted); font-size: 12px; cursor: pointer; }
 .content .accountHelp p { margin: 4px 0; font-size: 13px; line-height: 1.7; }
-.accountHelp a { color: var(--account-blue); text-decoration: underline; text-underline-offset: 3px; }
+.accountHelp a { color: var(--account-accent); text-decoration: underline; text-underline-offset: 3px; }
 .textLink, .accountBackLink { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 16px; font-size: 14px; }
 .accountBackLink:hover { text-decoration: underline; text-underline-offset: 3px; }
-.accountTextButton { display: block; width: 100%; min-height: 44px; margin-top: 12px; padding: 8px; border: 0; background: transparent; color: var(--account-blue); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.accountTextButton { display: block; width: 100%; min-height: 44px; margin-top: 12px; padding: 8px; border: 0; background: transparent; color: var(--account-accent); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 .content .fieldHint, .content .fieldFeedback { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 12px; line-height: 1.5; text-align: left; }
 .fieldFeedback svg { flex: none; }
 .content .fieldFeedback[data-invalid=true], .content .loginFieldError { color: var(--account-error); }
@@ -82,7 +82,7 @@
 .loginErrors li + li { margin-top: 6px; }
 .loginErrors a { text-decoration: underline; text-underline-offset: 3px; }
 .content .loading { padding-block: 28px; }
-.loading::before { content: ''; display: block; width: 28px; height: 28px; margin: 0 auto 16px; border: 2px solid #e6eaff; border-top-color: var(--account-blue); border-radius: 50%; animation: access-spin .8s linear infinite; }
+.loading::before { content: ''; display: block; width: 28px; height: 28px; margin: 0 auto 16px; border: 2px solid var(--lilac); border-top-color: var(--account-accent); border-radius: 50%; animation: access-spin .8s linear infinite; }
 .buttonSpinner { width: 16px; height: 16px; flex: none; border: 2px solid rgb(255 255 255 / 35%); border-top-color: #fff; border-radius: 50%; animation: access-spin .8s linear infinite; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @keyframes access-spin { to { transform: rotate(360deg); } }
