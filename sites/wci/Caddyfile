@@ -1,0 +1,25 @@
+{
+  admin off
+  auto_https off
+}
+
+:{$PORT:8080} {
+  root * /srv
+  encode zstd gzip
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy strict-origin-when-cross-origin
+    X-Frame-Options DENY
+    Content-Security-Policy "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  }
+  handle /healthz {
+    respond "ok" 200
+  }
+  handle /assets/* {
+    header Cache-Control "public, max-age=86400"
+    file_server
+  }
+  handle {
+    file_server
+  }
+}

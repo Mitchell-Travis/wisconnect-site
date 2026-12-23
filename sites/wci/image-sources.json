@@ -1,0 +1,47 @@
+{
+  "sourceFolder": "output/images/elizabeth-wisconnect-images-2026-12-22",
+  "images": [
+    {
+      "source": "placeholder-drone-shot.jpg",
+      "asset": "roseland-aerial.webp",
+      "width": 1302,
+      "height": 716
+    },
+    {
+      "source": "8746.jpg",
+      "asset": "courtyard-overview-concept.webp",
+      "width": 299,
+      "height": 163
+    },
+    {
+      "source": "8749.jpg",
+      "asset": "grocery-coop-concept.webp",
+      "width": 541,
+      "height": 276
+    },
+    {
+      "source": "8752.jpg",
+      "asset": "community-courtyard-concept.webp",
+      "width": 718,
+      "height": 396
+    },
+    {
+      "source": "8755.jpg",
+      "asset": "covered-courtyard-concept.webp",
+      "width": 634,
+      "height": 468
+    },
+    {
+      "source": "8758.jpg",
+      "asset": "solar-coop-concept.webp",
+      "width": 796,
+      "height": 412
+    },
+    {
+      "source": "IMG_6895 (1).HEIC",
+      "asset": "roseland-building.webp",
+      "width": 1200,
+      "height": 1600
+    }
+  ]
+}

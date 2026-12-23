@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wci.wisconnect.coop/sitemap.xml
