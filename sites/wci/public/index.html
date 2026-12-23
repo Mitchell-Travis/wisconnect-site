@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f7fa">
+  <meta name="theme-color" content="#f4f8ff">
   <link rel="icon" href="/assets/wisconnect-logo-approved-320.webp" type="image/webp">
   <title>Wisdom Connection Initiative | WisConnect</title>
   <meta name="description" content="Connecting land, community capital and local residents to build shared wealth. Explore the Wisdom Connection Initiative and its proposed Roseland pilot in Chicago.">
@@ -19,6 +19,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/CashSans-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
+  <script defer src="/vendor/gsap.min.js"></script>
+  <script defer src="/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="/motion.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -31,20 +34,25 @@
   </header>
 
   <main id="main">
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow">The Wisdom Connection Initiative</p>
-        <h1 id="hero-title">Rooted in place.<br>Growing shared wealth.</h1>
-        <p class="hero-description">Connecting land, capital and communities so that the people who call a neighborhood home can help shape its future.</p>
-        <a class="button" href="#land">Explore the initiative <span aria-hidden="true">↓</span></a>
+    <section class="hero" aria-labelledby="hero-title" id="top">
+      <div class="hero-canvas">
+        <div class="hero-inner wrap">
+          <p class="eyebrow hero-kicker">The Wisdom Connection Initiative <span>Roseland, Chicago</span></p>
+          <h1 id="hero-title"><span class="hero-line">Rooted in place.</span><span class="hero-line hero-line-last">Growing shared wealth.</span></h1>
+          <div class="hero-story">
+            <a class="hero-side-note" href="#land"><span class="note-rule" aria-hidden="true"></span>Land. Capital.<br>Communities.<span aria-hidden="true">↘</span></a>
+            <figure class="hero-image">
+              <div class="hero-image-mask"><img src="/assets/roseland-aerial.webp" alt="Aerial view of the Roseland neighborhood, showing existing buildings and surrounding vacant land" width="1302" height="716" fetchpriority="high"></div>
+              <figcaption>Our starting point <span>Roseland, Chicago</span></figcaption>
+            </figure>
+            <div class="hero-copy"><p class="hero-description">Connecting land, capital and communities so that the people who call a neighborhood home can help shape its future.</p><a class="text-link" href="#introduction">Discover the initiative <span class="round-arrow" aria-hidden="true">↓</span></a></div>
+          </div>
+          <div class="hero-bottom"><span>A WisConnect initiative</span><a href="#introduction">Scroll to explore <span aria-hidden="true">↓</span></a></div>
+        </div>
       </div>
-      <figure class="hero-image">
-        <img src="/assets/roseland-aerial.webp" alt="Aerial view of the Roseland neighborhood, showing existing buildings and surrounding vacant land" width="1302" height="716" fetchpriority="high">
-        <figcaption><span>Our starting point</span><span>Roseland, Chicago</span></figcaption>
-      </figure>
     </section>
 
-    <section class="introduction wrap" aria-labelledby="intro-title">
+    <section class="introduction" id="introduction" aria-labelledby="intro-title"><div class="wrap">
       <p class="eyebrow" id="intro-title">A community wealth-building initiative</p>
       <p class="definition">The Wisdom Connection Initiative is a community wealth-building initiative that connects underutilized land and real property with capital raised from nearby communities under common control of cooperative members and local residents.</p>
       <div class="pillar-links" aria-label="Explore the three pillars">
@@ -52,7 +60,7 @@
         <a href="#capital"><span class="pillar-number">02</span><span>Capital</span><span aria-hidden="true">↘</span></a>
         <a href="#communities"><span class="pillar-number">03</span><span>Communities</span><span aria-hidden="true">↘</span></a>
       </div>
-    </section>
+    </div></section>
 
     <section class="land-section section-space" id="land" aria-labelledby="land-title">
       <div class="wrap">
@@ -75,14 +83,14 @@
       </div>
     </section>
 
-    <section class="communities-section section-space wrap" id="communities" aria-labelledby="communities-title">
+    <section class="communities-section section-space" id="communities" aria-labelledby="communities-title"><div class="wrap">
       <div class="section-heading"><p class="eyebrow">03 / Communities</p><div><h2 id="communities-title">A place to take root.<br>Room to grow.</h2><p class="large-copy">We connect local residents in the neighborhoods that we serve with business, investment and ownership opportunities at the Wisdom Connection Initiative.</p></div></div>
       <div class="community-gallery">
         <figure><img src="/assets/covered-courtyard-concept.webp" alt="Architectural concept of a covered passage opening onto a community courtyard" width="634" height="468" loading="lazy"><figcaption>Concept rendering · Places to meet and gather</figcaption></figure>
         <figure><img src="/assets/solar-coop-concept.webp" alt="Architectural concept of a Solar Co-op storefront with neighboring commercial space" width="796" height="412" loading="lazy"><figcaption>Concept rendering · Space for cooperative enterprise</figcaption></figure>
       </div>
       <div class="community-endnote"><p>Local businesses. Shared resources. A future shaped by the people who live here.</p><figure><img src="/assets/courtyard-overview-concept.webp" alt="Small architectural overview of the proposed courtyard and surrounding buildings" width="299" height="163" loading="lazy"><figcaption>Courtyard concept overview</figcaption></figure></div>
-    </section>
+    </div></section>
 
     <section class="plans-section section-space" aria-labelledby="plans-title">
       <div class="wrap"><div class="plans-heading"><div><p class="eyebrow">Inside the proposed Roseland development</p><h2 id="plans-title">One neighborhood.<br>Connected possibilities.</h2></div><p>Plans bring everyday needs and opportunities into one community-centered network. Architectural images on this page are concept renderings of the proposed development.</p></div>
@@ -96,7 +104,7 @@
       </div>
     </section>
 
-    <section class="contact-section wrap" aria-labelledby="contact-title"><div><p class="eyebrow">Let’s build connections</p><h2 id="contact-title">Be part of the conversation.</h2><p>Connect with WisConnect to learn more about the initiative and the vision for Roseland.</p></div><a class="button" href="https://wisconnect.coop/contact/">Connect with us <span aria-hidden="true">↗</span></a></section>
+    <section class="contact-section" aria-labelledby="contact-title"><div class="contact-inner wrap"><div><p class="eyebrow">Let’s build connections</p><h2 id="contact-title">Be part of the conversation.</h2><p>Connect with WisConnect to learn more about the initiative and the vision for Roseland.</p></div><a class="button" href="https://wisconnect.coop/contact/">Connect with us <span aria-hidden="true">↗</span></a></div></section>
   </main>
   <footer class="site-footer"><div class="wrap"><div class="footer-top"><a href="https://wisconnect.coop/" aria-label="WisConnect home"><img src="/assets/logo-nav.webp" width="228" height="64" alt="WisConnect"></a><p>The Wisdom Connection Initiative is led by Elizabeth L. Carter, Esq., LLC and stewarded by WisConnect Holding Cooperative.</p></div><div class="footer-bottom"><span>Wisdom Connection Initiative · Roseland, Chicago</span><a href="https://wisconnect.coop/">Visit WisConnect <span aria-hidden="true">↗</span></a><a href="#main">Back to top ↑</a></div></div></footer>
 </body>

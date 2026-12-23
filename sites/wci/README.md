@@ -9,3 +9,9 @@ All project photographs and concept renderings were supplied in Elizabeth Carter
 Preview: `python3 -m http.server 4173 --bind 127.0.0.1 --directory sites/wci/public` from the repository root. This previews content; Caddy adds production headers and `/healthz`.
 
 Keep this service separate from the main WisConnect application. Deploying this site does not deploy the uncommitted Next.js/admin migration.
+
+## Visual and motion direction — December 23, 2026
+
+Mitchell requested inspiration from https://dwell.au/: large spatially arranged display type, centered imagery, generous negative space and gradual scroll transitions. The implementation retains WisConnect's Cash Sans family and reuses the existing homepage's white/sky-blue/lilac, sage and invitation background washes from `app/homepage-refresh.module.css`; it does not reuse Dwell's assets, copy, fonts or scrolling implementation.
+
+Motion uses locally vendored GSAP 3.15.1 and ScrollTrigger, sourced from the existing project's installed package. Heading words reveal through masks, the introduction resolves as it enters view, photographs arrive gradually and the hero photograph moves gently within its frame. Native scrolling and anchor links are retained. Reduced motion skips all GSAP animation, and all content remains visible when JavaScript is disabled. Production CSP permits scripts only from this site's origin. See `public/vendor/README.txt` for library provenance.
