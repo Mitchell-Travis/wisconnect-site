@@ -112,7 +112,7 @@
         entrances.set(heading, gsap.from(words, { yPercent: 110, duration: 1, stagger: .055,
           ease: 'power3.out', scrollTrigger: trigger(heading), clearProps: 'transform' }));
       });
-      document.querySelectorAll('.intro-copy, .land-copy > p, .vision-copy > p, .project-scale, .capital-copy > p, .capital-copy > a, .capital-footnote, .communities-heading > p, .plans-heading > p, .project-list > div, .contact-copy, .contact-arrow, .pillar-links a').forEach(element => {
+      document.querySelectorAll('.intro-copy, .land-copy > p, .vision-copy > p, .project-scale, .capital-copy > p, .capital-copy > a, .capital-footnote, .communities-heading > p, .plans-heading > p, .project-list > div, .contact-copy, .contact-cta, .pillar-links a').forEach(element => {
         if (!upcoming(element)) return;
         entrances.set(element, gsap.from(element, { y: 26, opacity: 0, duration: .85, ease: 'power2.out',
           scrollTrigger: trigger(element), clearProps: 'transform,opacity' }));
