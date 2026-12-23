@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { accountRequest } from '../account-api';
 import styles from './dashboard.module.css';
+import account from './account-settings.module.css';
 import DataState from './data-state';
 import Icon from './workspace-icon';
 
@@ -10,7 +11,7 @@ type Detail = MemberRecord & { events?: { id: number; action: string; actor_id: 
 const activityLabels: Record<string, string> = { profile_updated: 'Profile updated', account_deactivated: 'Account deactivated', account_reactivated: 'Account reactivated', password_reset_requested: 'Password reset requested', password_reset_completed: 'Password reset completed', team_access_changed: 'Team access changed' };
 Object.assign(activityLabels, { signed_in: 'Signed in', signed_out: 'Signed out', session_revoked: 'Session signed out', other_sessions_revoked: 'Other sessions signed out' });
 
-export default function MemberProfile({ memberId, onSaved, request = accountRequest }: { memberId?: number; onSaved?: (member: MemberRecord) => void; request?: typeof accountRequest }) {
+export default function MemberProfile({ memberId, onSaved, accountLayout = false, request = accountRequest }: { accountLayout?: boolean; memberId?: number; onSaved?: (member: MemberRecord) => void; request?: typeof accountRequest }) {
   const path = memberId === undefined ? '/profile' : `/members/${memberId}/profile`;
   const [record, setRecord] = useState<Detail | null>(null);
   const [error, setError] = useState('');
@@ -42,17 +43,18 @@ export default function MemberProfile({ memberId, onSaved, request = accountRequ
   if (loading) return <ProfileLoading/>;
   if (!record) return <div className={styles.profileFormPanel}><DataState state="error" title="Could not load profile" description={error}><button className={styles.secondaryAction} onClick={() => setAttempt(value => value + 1)}>Try again</button></DataState></div>;
   const editable = memberId === undefined || record.role !== 'admin';
-  return <div className={styles.profileEditor}>
+  return <div className={`${styles.profileEditor} ${accountLayout ? account.profile : ""}`}>
     <form key={`${record.id}-${attempt}`} className={`${styles.accountForm} ${styles.profileFormPanel}`} aria-label="Edit member profile" aria-busy={saving} onSubmit={event => {
       event.preventDefault(); const data = new FormData(event.currentTarget);
       void save({name: data.get('name'), phone: data.get('phone'), location: data.get('location'), bio: data.get('bio'), version: record.version});
     }}>
-      <header className={styles.profilePanelHeading}><h3>Personal details</h3><p>Visible only to the account holder and administrators.</p></header>
+      <header className={styles.profilePanelHeading}>{accountLayout ? <h2>Account info</h2> : <h3>Personal details</h3>}<p>Visible only to the account holder and administrators.</p></header>
+      {accountLayout && <span className={account.avatar} aria-hidden="true">{record.name.trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]).join('').toUpperCase()}</span>}
       <div className={styles.profileFormBody}>
         <fieldset disabled={saving || !editable} className={styles.profileFields}>
           <legend className={styles.visuallyHidden}>Personal details</legend>
           <label>Name<input name="name" required maxLength={100} defaultValue={record.name} autoComplete="name"/></label>
-          <label>Email address<input type="email" value={record.email} readOnly/><small>Sign-in email cannot be changed here.</small></label>
+          {!accountLayout && <label>Email address<input type="email" value={record.email} readOnly/><small>Sign-in email cannot be changed here.</small></label>}
           <label><span>Phone <small>(optional)</small></span><input type="tel" name="phone" maxLength={40} defaultValue={record.phone} autoComplete="tel"/></label>
           <label><span>Location <small>(optional)</small></span><input name="location" maxLength={160} defaultValue={record.location} placeholder="City and country"/></label>
           <label className={styles.profileBio}><span>About you <small>(optional)</small></span><textarea name="bio" rows={4} maxLength={2000} defaultValue={record.bio}/></label>

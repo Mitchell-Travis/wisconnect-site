@@ -1,4 +1,6 @@
 "use client";
+import catalog from "./catalog.module.css";
+import { CatalogToolbar, CatalogActions, CatalogIdentity } from "./catalog-controls";
 import LocalInboxLink from '../local-inbox-link';
 
 import { useEffect, useRef, useState } from "react";
@@ -82,39 +84,47 @@ export function InvitationsList({ loadInvitations, revokeInvitation, version, on
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true); setError(""); setActionError(""); setNotice("");
-    loadInvitations(controller.signal).then(rows => { if (!controller.signal.aborted) setInvitations(rows); })
+    loadInvitations(controller.signal).then(rows => { if (!controller.signal.aborted) {setInvitations(rows);setLoaded(true);} })
       .catch(err => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Could not load invitations."); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [loadInvitations, version, attempt]);
 
-  const ready = !loading && !error;
-  return <section className={`${styles.membersDirectory} ${styles.invitationsDirectory}`} aria-label="Recent invitations">
-    <div className={styles.directoryPanel}>
-      <header className={`${styles.directoryPanelHeading} ${styles.invitationPanelHeading}`}><h2>Recent invitations{ready && <span>{invitations.length}</span>}</h2><button className={styles.secondaryAction} type="button" disabled={loading || revoking !== null} onClick={() => setAttempt(value => value + 1)}>Refresh</button></header>
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [query,setQuery] = useState('');
+  const [status,setStatus] = useState('all');
+  const [loaded,setLoaded] = useState(false);
+  const visible = invitations.filter(row => (status==='all'||row.status===status)&&row.email.toLowerCase().includes(query.trim().toLowerCase()));
+  const labels: Record<string,string> = {pending:'Pending',used:'Accepted',revoked:'Revoked',expired:'Expired'};
+  const ready = !error && loaded;
+  async function revoke(invitation: Invitation) {
+    if (revokeInFlight.current) return;
+    revokeInFlight.current=true;setRevoking(invitation.id);setActionError('');setNotice('');
+    try {
+      await revokeInvitation(invitation.id);
+      setInvitations(rows=>rows.map(row=>row.id===invitation.id?{...row,status:'revoked'}:row));
+      setNotice('Invitation revoked. Its link can no longer be used.');
+      requestAnimationFrame(()=>{const row=records.current?.querySelector<HTMLElement>(`[data-invitation-id="${invitation.id}"]`);(row||searchInput.current)?.focus({preventScroll:true});});
+    } catch(err) {setActionError(err instanceof Error?err.message:'Could not revoke the invitation. Try again.');}
+    finally {revokeInFlight.current=false;setRevoking(null);}
+  }
+
+  return <section className={catalog.directory} aria-label="Recent invitations">
+    <div className={catalog.panel}>
+      <CatalogToolbar name="invitations" query={query} onQuery={setQuery} onSearch={()=>{}} filters={[{key:'status',label:'Invitation status',allLabel:'All invitations',options:Object.entries(labels)}]} values={{status}} onFilter={values=>setStatus(values.status)} loading={loading||revoking!==null} updating={loading&&loaded} onRefresh={()=>setAttempt(value=>value+1)} searchInput={searchInput}/>
       <div ref={records} className={styles.directoryResults} aria-busy={loading}>
-        {loading ? <InvitationsLoading/> : error ? <DataState state="error" title="Could not load invitations" description={error}><button className={styles.secondaryAction} type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></DataState> : invitations.length === 0 ? <DataState state="empty" icon="email" title="No invitations yet" description="Invite someone to create a workspace account. Membership is decided separately."><button className={styles.primaryAction} type="button" onClick={onInvite}>Invite member</button></DataState> : <div className={styles.memberTableScroll} role="region" aria-label="Invitation records" tabIndex={0}>
-          <table className={styles.memberTable}><caption className={styles.visuallyHidden}>Up to 50 most recent invitations</caption><InvitationColumns/>
-            <tbody>{invitations.map(invitation => <tr key={invitation.id} tabIndex={-1} data-invitation-id={invitation.id}>
-              <td><div className={styles.memberPerson}><span className={styles.memberAvatar}><Icon kind="email"/></span><strong className={styles.invitationEmail}>{invitation.email}</strong></div>{invitation.source_application_id&&<small>Introduction #{invitation.source_application_id}</small>}</td>
-              <td><span className={styles.invitationStatus} data-status={invitation.status}>{({pending:"Pending",used:"Accepted",revoked:"Revoked",expired:"Expired"} as Record<string,string>)[invitation.status] || invitation.status}</span></td>
-              <td><span className={styles.invitationExpiry}>Expires </span><time dateTime={invitation.expires_at}>{new Date(invitation.expires_at).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}</time></td>
-              <td>{invitation.status === "pending" && <button className={styles.textButton} type="button" disabled={revoking !== null} aria-label={`Revoke invitation for ${invitation.email}`} onClick={async () => {
-                if (revokeInFlight.current) return;
-                revokeInFlight.current = true; setRevoking(invitation.id); setActionError(""); setNotice("");
-                try {
-                  await revokeInvitation(invitation.id);
-                  setInvitations(rows => rows.map(row => row.id === invitation.id ? { ...row, status: "revoked" } : row));
-                  setNotice("Invitation revoked. Its link can no longer be used.");
-                  requestAnimationFrame(() => records.current?.querySelector<HTMLElement>(`[data-invitation-id="${invitation.id}"]`)?.focus({preventScroll: true}));
-                } catch (err) { setActionError(err instanceof Error ? err.message : "Could not revoke the invitation. Try again."); }
-                finally { revokeInFlight.current = false; setRevoking(null); }
-              }}>{revoking === invitation.id ? "Revoking…" : "Revoke invitation"}</button>}</td>
+        {loading&&!loaded ? <InvitationsLoading/> : error ? <DataState state="error" title="Could not load invitations" description={error}><button className={styles.secondaryAction} type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></DataState> : visible.length === 0 ? <DataState state="empty" icon="email" title={query||status!=='all'?'No matching invitations':'No invitations yet'} description={query||status!=='all'?'Search covers the 50 most recent invitations. Try another email or clear your filters.':'Invite someone to create a workspace account. Membership is decided separately.'}>{query||status!=='all'?<button className={styles.secondaryAction} type="button" onClick={()=>{setQuery('');setStatus('all');searchInput.current?.focus();}}>Clear filters</button>:<button className={styles.primaryAction} type="button" onClick={onInvite}>Invite member</button>}</DataState> : <div className={catalog.scroll} role="region" aria-label="Invitation records" tabIndex={0}>
+          <table className={`${catalog.table} ${catalog.recordsTable}`}><caption className={styles.visuallyHidden}>Up to 50 most recent invitations</caption><InvitationColumns/>
+            <tbody>{visible.map(invitation => <tr key={invitation.id} tabIndex={-1} data-invitation-id={invitation.id}>
+              <td><CatalogIdentity name={invitation.email} secondary={invitation.source_application_id?`Introduction #${invitation.source_application_id}`:undefined} summary={<><span>{labels[invitation.status]||invitation.status}</span><span>Expires {new Date(invitation.expires_at).toLocaleDateString()}</span></>}><span className={catalog.thumbnail} aria-hidden="true"><Icon kind="email" size={18}/></span></CatalogIdentity></td>
+              <td><span className={catalog.status} data-status={invitation.status}>{labels[invitation.status]||invitation.status}</span></td>
+              <td><time dateTime={invitation.expires_at}>{new Date(invitation.expires_at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</time></td>
+              <td>{invitation.status==='pending'&&<CatalogActions name={invitation.email} disabled={revoking!==null} actions={[{label:revoking===invitation.id?'Revoking…':'Revoke invitation',icon:'trash',onSelect:()=>void revoke(invitation)}]}/>}</td>
             </tr>)}</tbody>
           </table>
         </div>}
       </div>
-      {ready && <div className={`${styles.directoryPagination} ${styles.invitationFooter}`}><p>{invitations.length === 50 ? "Showing the 50 most recent invitations" : `${invitations.length} ${invitations.length === 1 ? "invitation" : "invitations"}`}<span>New invitations appear first</span></p><LocalInboxLink className={styles.textButton}>Local email inbox<Icon kind="external"/></LocalInboxLink></div>}
+      {ready && <div className={catalog.pagination}><p>{invitations.length === 50 ? "Showing the 50 most recent invitations" : `${visible.length} of ${invitations.length} invitations`}<span>New invitations appear first</span></p><LocalInboxLink className={styles.textButton}>Local email inbox<Icon kind="external"/></LocalInboxLink></div>}
       {actionError && <p className={`${styles.inlineError} ${styles.invitationNotice}`} role="alert">{actionError}</p>}
       {notice && <p className={`${styles.directoryMessage} ${styles.invitationNotice}`} role="status">{notice}</p>}
     </div>

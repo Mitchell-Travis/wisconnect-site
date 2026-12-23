@@ -1539,3 +1539,8 @@
   & .directoryPanel .invitationStatus[data-status="pending"] { background: #413821; color: #f4d781; }
 }
 @media(prefers-reduced-motion: reduce) { .dashboard[data-workspace-style="wix"] .tableSearchLoading { animation: none; } }
+
+/* Account Settings owns its panel layout within the shared workspace. */
+.dashboard[data-dashboard-view="account"] .content { display: block; max-width: 1360px; }
+
+@media(min-width:640px) { .dashboard[data-workspace-style="wix"][data-dashboard-view="account"] { grid-template-columns: 228px minmax(0,1fr); } }

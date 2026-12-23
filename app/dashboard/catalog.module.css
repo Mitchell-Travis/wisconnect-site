@@ -35,7 +35,8 @@
 .scroll::-webkit-scrollbar { width: 8px; height: 8px; }
 .scroll::-webkit-scrollbar-track { background: var(--workspace-surface); }
 .scroll::-webkit-scrollbar-thumb { border: 2px solid var(--workspace-surface); border-radius: 8px; background: #c9c9d0; }
-.table { width: 100%; min-width: 936px; table-layout: fixed; border-collapse: separate; border-spacing: 0; color: var(--workspace-ink); font-size: 14px; line-height: 20px; }
+.table { width: 100%; min-width: 720px; table-layout: fixed; border-collapse: separate; border-spacing: 0; color: var(--workspace-ink); font-size: 14px; line-height: 20px; }
+.businessTable { min-width: 936px; }
 .nameColumn { width: 300px; }
 .categoryColumn { width: 200px; }
 .ownerColumn { width: 180px; }
@@ -89,7 +90,7 @@
 .filterFooter button:disabled { border-color: transparent; background: var(--workspace-soft); color: var(--workspace-muted); opacity: .6; }
 
 .loading > :last-child { min-height: 300px; }
-.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 56px; padding: 12px 24px; border-top: 1px solid var(--workspace-border); color: var(--workspace-muted); font-size: 12px; }
+.pagination { background: var(--workspace-surface); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 56px; padding: 12px 24px; border-top: 1px solid var(--workspace-border); color: var(--workspace-muted); font-size: 12px; }
 .pagination p { margin: 0; }
 .pagination > div { display: flex; gap: 8px; }
 .pagination button { min-height: 32px; padding: 5px 10px; border: 1px solid var(--workspace-border); border-radius: 6px; background: transparent; color: var(--workspace-ink); font-size: 12px; }
@@ -116,7 +117,7 @@
   .activeFilters { padding: 0 24px 8px; }
   .updating { right: 9px; bottom: -9px; }
   .scroll { max-height: none; overflow: visible; }
-  .table { display: block; min-width: 0; width: 100%; }
+  .table, .businessTable { display: block; min-width: 0; width: 100%; }
   .table colgroup { display: none; }
   .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .table tbody { display: block; }
@@ -125,7 +126,7 @@
   .table td { min-width: 0; height: auto; padding: 0; border: 0; background: transparent; }
   .table :is(th, td):first-child, .table :is(th, td):last-child { padding: 0; }
   .table td:first-child { grid-column: 1; }
-  .table td:nth-child(2), .table td:nth-child(3), .table td:nth-child(4) { display: none; }
+  .table td:not(:first-child):not(:last-child) { display: none; }
   .table td:last-child { grid-column: 2; grid-row: 1; }
   .identity { gap: 14px; min-height: 60px; }
   .identityText .desktopLocation { display: none; }
@@ -148,3 +149,47 @@
 }
 :global(html[data-dashboard-theme="dark"]) .directory { --catalog-control: var(--workspace-soft); }
 @media(prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+/* Shared Catalog variants: record lists, compact overview, and numeric reports. */
+.panel { overflow: hidden; border: 1px solid var(--workspace-border); border-radius: 12px; box-shadow: 0 2px 6px rgb(0 0 0 / 3%); }
+.recordsTable th:first-child { width: 42%; }
+.recordsTable th:last-child { width: 80px; }
+.recordsTable td:not(:first-child):not(:last-child) { overflow-wrap: anywhere; }
+.table td small { display: block; color: var(--workspace-muted); font-size: 12px; line-height: 18px; }
+.table .identityText .mobileSummary { font-weight: 400; }
+.thumbnail { font-size: 12px; }
+.status[data-status=active]::before, .status[data-status=used]::before { background: #278249; }
+.status[data-status=new]::before, .status[data-status=pending]::before, .status[data-status=reviewing]::before { background: #b4840b; }
+.status[data-status=waiting]::before { background: #2f5dff; }
+.table caption { padding: 16px 24px; text-align: left; font-size: 14px; color: var(--workspace-muted); }
+.summaryTable { min-width: 0; }
+.summaryTable th:first-child { width: 55%; padding-left: 24px; }
+.summaryTable tbody th { position: static; height: 72px; color: var(--workspace-ink); white-space: normal; font-weight: 400; }
+.summaryTable :is(td,th):not(:first-child) { text-align: right; }
+.summaryTable tbody tr:last-child th { border-bottom: 0; }
+.summaryTable tbody tr:hover th { background: var(--table-hover); }
+.overviewTable { min-width: 0; }
+.overviewTable th:first-child { width: 50%; }
+.previewTable { min-width: 0; }
+.previewTable th { position: static; white-space: normal; }
+.previewTable th:first-child { padding-left: 24px; }
+.previewTable td { height: 160px; text-align: center; color: var(--workspace-muted); }
+@media(max-width: 639px) {
+  .recordsTable th:first-child, .recordsTable th:last-child { width: auto; }
+  .overviewTable tbody tr { grid-template-columns: minmax(0, 1fr); }
+  .overviewTable td:not(:first-child) { display: none; }
+  .summaryTable { display: table; table-layout: fixed; }
+  .summaryTable thead { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+  .summaryTable tbody { display: table-row-group; }
+  .summaryTable tbody tr { display: table-row; padding: 0; }
+  .summaryTable :is(th,td), .summaryTable td:not(:first-child):not(:last-child) { display: table-cell; padding: 12px; height: 64px; border-bottom: 1px solid var(--workspace-border); background: var(--workspace-surface); }
+  .summaryTable :is(th,td):first-child { width: 55%; padding-left: 16px; overflow-wrap: anywhere; }
+  .summaryTable :is(th,td):last-child { padding-right: 16px; }
+  .summaryTable th { font-size: 13px; }
+  .summaryTable tbody tr:last-child :is(th,td) { border-bottom: 0; }
+  .previewTable thead { position: static; display: block; width: auto; height: auto; clip-path: none; overflow: visible; white-space: normal; }
+  .previewTable thead tr { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; border-bottom: 1px solid var(--workspace-border); }
+  .previewTable th, .previewTable th:first-child { display: block; height: auto; padding: 4px 8px; border: 1px solid var(--workspace-border); border-radius: 5px; font-size: 12px; }
+  .previewTable tbody tr { display: block; padding: 24px; }
+  .previewTable td, .previewTable td:last-child { display: block; min-height: 100px; padding-top: 32px; }
+}

@@ -1,4 +1,5 @@
 "use client";
+import catalog from "./catalog.module.css";
 
 import { useEffect, useRef, useState } from "react";
 import { accountRequest } from "../account-api";
@@ -91,7 +92,7 @@ export default function Reports({request = accountRequest, exportCsv = reportCsv
       </div>
       <header className={styles.reportHeading}><div><h2>Current snapshot</h2><p>All dates · These totals are independent of the date filter.</p></div></header>
       <section className={styles.reportPanel} aria-labelledby="report-workload"><h3 id="report-workload">Inquiry follow-up</h3><Metrics items={[["Open and in progress", data.workload.active], ["Due today or earlier", data.workload.due], ["Overdue", data.workload.overdue], ["Unassigned", data.workload.unassigned]]}/>
-        {data.workload.rows.length ? <><div className={styles.reportTable}><table><caption>Outstanding inquiries by assignee</caption><thead><tr><th scope="col">Assignee</th><th scope="col">Active</th><th scope="col">Due</th></tr></thead><tbody>{data.workload.rows.map(row => <tr key={row.id ?? "unassigned"}><th scope="row">{row.name ?? "Unassigned"}{row.id !== null && !row.active_account && <small>Inactive account</small>}</th><td>{number(row.active)}</td><td>{number(row.due)}</td></tr>)}</tbody></table></div><p>Showing {data.workload.rows.length} of {data.workload.groups} assignee groups · Ordered by due, then active count.</p></> : <p>No outstanding inquiries.</p>}
+        {data.workload.rows.length ? <><div className={catalog.scroll}><table className={`${catalog.table} ${catalog.summaryTable}`}><caption>Outstanding inquiries by assignee</caption><thead><tr><th scope="col">Assignee</th><th scope="col">Active</th><th scope="col">Due</th></tr></thead><tbody>{data.workload.rows.map(row => <tr key={row.id ?? "unassigned"}><th scope="row">{row.name ?? "Unassigned"}{row.id !== null && !row.active_account && <small>Inactive account</small>}</th><td>{number(row.active)}</td><td>{number(row.due)}</td></tr>)}</tbody></table></div><p>Showing {data.workload.rows.length} of {data.workload.groups} assignee groups · Ordered by due, then active count.</p></> : <p>No outstanding inquiries.</p>}
       </section>
       <div className={styles.reportGrid}>
         <section className={styles.reportPanel} aria-labelledby="report-directory"><h3 id="report-directory">Business directory</h3><Metrics items={[["Published", data.directory.published], ["Draft", data.directory.draft], ["Archived", data.directory.archived]]}/></section>

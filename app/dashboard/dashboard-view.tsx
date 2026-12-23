@@ -20,8 +20,8 @@ import WorkspaceSearch from "./workspace-search";
 import ThemeToggle from "./theme-toggle";
 import { InviteDialog, InvitationsList, Invitation } from "./invitations";
 import MembersDirectory from "./members-directory";
-import MemberProfile from "./member-profile";
-import AccountSessions from "./account-sessions";
+import AccountSettings from "./account-settings";
+import AccountNavigation from "./account-navigation";
 import ContactInbox, { Inquiry, InquiryPage } from "./contact-inbox";
 import { memberItems, sections, SectionKey, View } from "./sections";
 
@@ -76,7 +76,7 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
   const activeItem = user.role === "admin" && memberArea ? "members" : financeArea ? "payments" : view;
   const initials = user.name.trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]).join("").toUpperCase();
   const role = accessLabel(user);
-  const pageTitle = preview ? preview.title : view === "home" ? "Overview" : view === "account" ? "Settings" : view === "invitations" ? "Invitations" : "Support";
+  const pageTitle = preview ? preview.title : view === "home" ? "Overview" : view === "account" ? "Account Settings" : view === "invitations" ? "Invitations" : "Support";
 
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
@@ -157,9 +157,10 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
     if (label) setNavTooltip(current => current?.label === label && current.top === rect.top + rect.height / 2 ? current : {label, top: rect.top + rect.height / 2, left: rect.right + 8});
   }
 
-  return <div className={`${madefor.className} ${madeforDisplay.variable} ${styles.dashboard}`} data-dashboard-view={view} data-sidebar-collapsed={sidebarCollapsed} data-workspace-style="wix">
+  return <div className={`${madefor.className} ${madeforDisplay.variable} ${styles.dashboard}`} data-dashboard-view={view} data-sidebar-collapsed={view === "account" ? false : sidebarCollapsed} data-workspace-style="wix">
     <a className={styles.skip} href="#dashboard-content">Skip to dashboard</a>
-    <aside className={styles.sidebar} aria-label="Member workspace">
+    <aside className={styles.sidebar} aria-label={view === "account" ? "Your account" : "Member workspace"}>
+      {view === "account" ? <AccountNavigation user={user} onBack={()=>selectView("home")}/> : <>
       <div className={styles.sidebarTools}><span className={styles.navText}>Workspace</span>
         <button className={styles.sidebarToggle} type="button" aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!sidebarCollapsed} aria-controls="dashboard-navigation" onClick={() => { setNavTooltip(null); setSidebarCollapsed(value => !value); }}><Icon kind="sidebar"/></button>
       </div>
@@ -186,9 +187,10 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
         <button type="button" data-tooltip="Help & support" aria-label="Help & support" aria-current={view === "help" ? "page" : undefined} onClick={() => selectView("help")}><Icon kind="help" /><span className={styles.navText}>Help & support</span></button>
       </nav>
       <div className={styles.sidebarBottom}>
-        <button type="button" onClick={() => selectView("account")} aria-label="Account settings" aria-current={view === "account" ? "page" : undefined} title={sidebarCollapsed ? "Account settings" : undefined}><Icon kind="settings"/><span className={styles.navText}>Account settings</span></button>
+        <button type="button" onClick={() => selectView("account")} aria-label="Account settings" title={sidebarCollapsed ? "Account settings" : undefined}><Icon kind="settings"/><span className={styles.navText}>Account settings</span></button>
         <Link href="/" target="_blank" rel="noopener noreferrer" aria-label="View website (opens in a new tab)" title={sidebarCollapsed ? "View website" : undefined}><Icon kind="external"/><span className={styles.navText}>View website</span></Link>
       </div>
+      </>}
     </aside>
 
     <header className={styles.workspaceHeader} aria-label="Workspace context">
@@ -228,11 +230,12 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
       </div>
     </header>
     <header className={styles.mobileHeader}>
-      <button ref={mobileMenuButton} type="button" className={styles.mobileBack} aria-label="Open workspace menu" aria-haspopup="dialog" aria-expanded="false" onClick={() => { mobileMenu.current?.showModal(); mobileMenu.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true }); mobileMenuButton.current?.setAttribute("aria-expanded", "true"); }}><Icon kind="menu"/></button>
+      <button ref={mobileMenuButton} type="button" className={styles.mobileBack} aria-label={view === "account" ? "Open account menu" : "Open workspace menu"} aria-haspopup="dialog" aria-expanded="false" onClick={() => { mobileMenu.current?.showModal(); mobileMenu.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true }); mobileMenuButton.current?.setAttribute("aria-expanded", "true"); }}><Icon kind="menu"/></button>
       <span>{pageTitle}</span><button ref={mobileNotificationsButton} type="button" className={styles.mobileNotification} aria-controls="notifications-panel" onClick={event => togglePanel("notifications", event.currentTarget)} aria-label="Notifications" aria-haspopup="dialog" aria-expanded={openPanel === "notifications"}><Icon kind="bell"/></button>
     </header>
-    <dialog ref={mobileMenu} className={styles.mobileMenuDialog} aria-label="Workspace menu" onClose={() => mobileMenuButton.current?.setAttribute("aria-expanded", "false")}>
+    <dialog ref={mobileMenu} className={styles.mobileMenuDialog} aria-label={view === "account" ? "Account menu" : "Workspace menu"} onClose={() => mobileMenuButton.current?.setAttribute("aria-expanded", "false")}>
       <div className={styles.mobileMenuTop}><Link href="/" aria-label="WisConnect home"><img src={assetPath("logo-horizontal.webp")} alt="WisConnect" width="154" height="36"/></Link><button type="button" autoFocus aria-label="Close workspace menu" onClick={() => mobileMenu.current?.close()}><Icon kind="close"/></button></div>
+      {view === "account" ? <AccountNavigation user={user} onBack={()=>selectView("home")} onNavigate={()=>mobileMenu.current?.close()}/> : <>
       <div className={styles.mobileMenuIdentity}><span className={styles.avatar} aria-hidden="true">{initials}</span><h2>{user.name}</h2><p>{user.email}</p></div>
       <nav className={styles.mobileMenuLinks} aria-label="Mobile workspace navigation">
         <button type="button" aria-current={view === "home" ? "page" : undefined} onClick={() => selectView("home")}><Icon kind="home"/><span>Overview</span><Icon kind="chevron"/></button>
@@ -244,8 +247,9 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
           <div id="mobile-admin-development-navigation" className={styles.mobileDevelopmentItems} role="group" aria-label="In development" hidden={!adminDevelopmentOpen}>{adminDevelopmentItems.map(key => <button key={key} type="button" aria-label={`${adminItemLabel(key)}, in development`} aria-current={activeItem === key ? "page" : undefined} onClick={() => selectView(key)}><Icon kind={adminItemIcon(key)}/><span>{adminItemLabel(key)}</span><Icon kind="chevron"/></button>)}</div>
         </> : mobileSections.map((key, index) => <div key={key} className={styles.mobileNavItem}>{!isStaff && index === 0 && <p className={styles.mobileNavigationLabel}>In development</p>}<button type="button" aria-current={activeItem === key ? "page" : undefined} onClick={() => selectView(key)}><Icon kind={navInfo(key).icon}/><span>{navInfo(key).title}</span><Icon kind="chevron"/></button></div>)}
         <p className={styles.mobileNavigationLabel}>Your account</p>
-        <button type="button" aria-current={view === "account" ? "page" : undefined} onClick={() => selectView("account")}><Icon kind="settings"/><span>Account settings</span><Icon kind="chevron"/></button>
+        <button type="button" onClick={() => selectView("account")}><Icon kind="settings"/><span>Account settings</span><Icon kind="chevron"/></button>
       </nav>
+      </>}
       <div className={styles.mobileMenuFooter}><button type="button" onClick={() => selectView("help")}>Help & support</button><ThemeToggle menu={false} onSelect={() => {}}/><button type="button" disabled={busy} onClick={onSignOut}>{busy ? "Signing out…" : "Sign out"}</button></div>
     </dialog>
     <div ref={notificationsPanel} id="notifications-panel" className={styles.notificationsPanel} hidden={openPanel !== "notifications"} role="dialog" aria-labelledby="notifications-title" aria-describedby="notifications-availability">
@@ -255,18 +259,9 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
     </div>
     <main ref={workspace} id="dashboard-content" className={styles.workspace} tabIndex={-1}>
       <div className={styles.content}>
-        {view === "account" && <div className={styles.settingsNavigation}>
-          <h2>Account</h2>
-          <div role="group" aria-label="Account sections">
-            <a href="#account-information"><Icon kind="account" />Account information</a>
-            <a href="#account-access"><Icon kind="shield" />Account access</a>
-            <a href="#account-sessions"><Icon kind="shield" />Session security</a>
-            <a href="#account-support"><Icon kind="help" />Support</a>
-          </div>
-        </div>}
-        {!(view === "businesses" && can(user,"businesses.edit")) && <header className={`${styles.heading} ${view === "home" ? styles.overviewHero : ""}`}>
-          <div className={styles.overviewWelcome}><h1 ref={heading} tabIndex={-1}><span className={styles.desktopPageTitle}>{view === "account" ? "Account settings" : view === "home" ? `Welcome, ${firstName}` : pageTitle}</span><span className={styles.mobilePageTitle}>{view === "home" ? `Hi, ${firstName}` : view === "account" ? "Account settings" : pageTitle}</span></h1>
-            {view !== "account" && view !== "home" && <p>{preview?.subtitle || (view === "invitations" ? "Manage access invitations." : "Account help and cooperative information.")}</p>}
+        {view !== "account" && !(view === "businesses" && can(user,"businesses.edit")) && <header className={`${styles.heading} ${view === "home" ? styles.overviewHero : ""}`}>
+          <div className={styles.overviewWelcome}><h1 ref={heading} tabIndex={-1}><span className={styles.desktopPageTitle}>{view === "home" ? `Welcome, ${firstName}` : pageTitle}</span><span className={styles.mobilePageTitle}>{view === "home" ? `Hi, ${firstName}` : pageTitle}</span></h1>
+            {view !== "home" && <p>{preview?.subtitle || (view === "invitations" ? "Manage access invitations." : "Account help and cooperative information.")}</p>}
           </div>
           {view === "home" && <>
             <button type="button" className={styles.overviewSearch} onClick={() => setSearchOpen(true)}><Icon kind="search"/><span>What would you like to work on?</span><Icon kind="arrow"/></button>
@@ -282,29 +277,7 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
           {([['payments', 'Payments'], ['investments', 'Investments']] as const).map(([key, label]) => <button key={key} type="button" aria-current={view === key ? "page" : undefined} onClick={() => selectView(key)}>{label}</button>)}
         </div>}
 
-        {view === "team" ? (user.role === "admin" ? <Team/> : <p>You do not have permission to access this area. Contact an administrator.</p>) : view === "reports" ? (can(user,"reports.view") ? <Reports/> : <p>You do not have permission to access this area. Contact an administrator.</p>) : view === "businesses" ? (can(user,"businesses.edit") ? <Businesses canPublish={can(user,"businesses.publish")}/> : <p>You do not have permission to access this area. Contact an administrator.</p>) : view === "inquiries" ? (can(user,"inquiries.manage") ? <ContactInbox loadInquiries={loadInquiries} retryInquiryEmail={retryInquiryEmail}/> : <p>You do not have permission to access this area. Contact an administrator.</p>) : view === "members" ? (user.role === "admin" ? <MembersDirectory onInvite={() => setInviteOpen(true)} /> : <p>You do not have permission to access this area. Contact an administrator.</p>) : view === "applications" ? (can(user,"applications.review") ? <Applications canInvite={can(user,"invitations.manage")} key={applicationStatus} initialStatus={applicationStatus}/> : <p>You do not have permission to access this area. Contact an administrator.</p>) : preview ? (preview.adminOnly && user.role !== "admin" ? <p>You do not have permission to access this area. Contact an administrator.</p> : <SectionPreview key={view} section={view as SectionKey} />) : view === "invitations" ? (can(user,"invitations.manage") ? <InvitationsList loadInvitations={loadInvitations} revokeInvitation={revokeInvitation} version={invitationsVersion} onInvite={() => setInviteOpen(true)} /> : <p>Invitation permission is required. Contact an administrator.</p>) : view === "home" ? (isStaff ? <section className={styles.personalWorkspace} aria-label="Your staff workspace"><h2>Your work</h2>{staffItems.map(key=><button key={key} type="button" onClick={()=>selectView(key)}><Icon kind={navInfo(key).icon}/><span><strong>{navInfo(key).title}</strong></span><Icon kind="chevron"/></button>)}<p className={styles.availabilityNote}>Your administrator manages your workspace permissions.</p></section> : <WorkspaceHome admin={user.role === "admin"} onViewChange={selectView} onReviewApplications={() => selectView("applications", "new")} loadInvitations={loadInvitations} loadInquiries={loadInquiries} invitationVersion={invitationsVersion}/>) : view === "account" ? <div className={styles.settings}>
-          <p className={styles.settingsIntro}>Manage your personal information and access to WisConnect.</p>
-          <section id="account-information" className={styles.accountSection} aria-labelledby="account-information-title">
-            <h2 id="account-information-title">Account information</h2>
-            <MemberProfile onSaved={member => onProfileSaved(member.name)}/>
-          </section>
-          <section id="account-access" className={styles.accountSection} aria-labelledby="account-access-title">
-            <h2 id="account-access-title">Account access</h2>
-            <p>Your access is managed by the cooperative. Use password recovery to choose a new password; contact your administrator for permission changes.</p>
-            <Link className={styles.textButton} href="/reset-password">Reset your password</Link>
-            <dl className={styles.accessDetails}><div><dt>Account type</dt><dd>{role}</dd></div><div><dt>Membership access</dt><dd>Invitation-only</dd></div></dl>
-            <button className={styles.secondaryAction} type="button" disabled={busy} onClick={onSignOut}><Icon kind="logout" />{busy ? "Signing out…" : "Sign out"}</button>
-          </section>
-          <section id="account-sessions" className={styles.accountSection} aria-labelledby="account-sessions-title">
-            <h2 id="account-sessions-title">Session security</h2>
-            <AccountSessions/>
-          </section>
-          <section id="account-support" className={styles.accountSection} aria-labelledby="account-support-title">
-            <h2 id="account-support-title">Support</h2>
-            <p>Find help with your account and cooperative membership.</p>
-            <button className={styles.secondaryAction} type="button" onClick={() => selectView("help")}><Icon kind="help" />Get support</button>
-          </section>
-        </div> : <section className={`${styles.card} ${styles.help}`} aria-labelledby="help-title">
+        {view === "team" ? (user.role === "admin" ? <Team/> : <p>You do not have permission to access this area. Contact an administrator.</p>) : view === "reports" ? (can(user,"reports.view") ? <Reports/> : <p>You do not have permission to access this area. Contact an administrator.</p>) : view === "businesses" ? (can(user,"businesses.edit") ? <Businesses canPublish={can(user,"businesses.publish")}/> : <p>You do not have permission to access this area. Contact an administrator.</p>) : view === "inquiries" ? (can(user,"inquiries.manage") ? <ContactInbox loadInquiries={loadInquiries} retryInquiryEmail={retryInquiryEmail}/> : <p>You do not have permission to access this area. Contact an administrator.</p>) : view === "members" ? (user.role === "admin" ? <MembersDirectory onInvite={() => setInviteOpen(true)} /> : <p>You do not have permission to access this area. Contact an administrator.</p>) : view === "applications" ? (can(user,"applications.review") ? <Applications canInvite={can(user,"invitations.manage")} key={applicationStatus} initialStatus={applicationStatus}/> : <p>You do not have permission to access this area. Contact an administrator.</p>) : preview ? (preview.adminOnly && user.role !== "admin" ? <p>You do not have permission to access this area. Contact an administrator.</p> : <SectionPreview key={view} section={view as SectionKey} />) : view === "invitations" ? (can(user,"invitations.manage") ? <InvitationsList loadInvitations={loadInvitations} revokeInvitation={revokeInvitation} version={invitationsVersion} onInvite={() => setInviteOpen(true)} /> : <p>Invitation permission is required. Contact an administrator.</p>) : view === "home" ? (isStaff ? <section className={styles.personalWorkspace} aria-label="Your staff workspace"><h2>Your work</h2>{staffItems.map(key=><button key={key} type="button" onClick={()=>selectView(key)}><Icon kind={navInfo(key).icon}/><span><strong>{navInfo(key).title}</strong></span><Icon kind="chevron"/></button>)}<p className={styles.availabilityNote}>Your administrator manages your workspace permissions.</p></section> : <WorkspaceHome admin={user.role === "admin"} onViewChange={selectView} onReviewApplications={() => selectView("applications", "new")} loadInvitations={loadInvitations} loadInquiries={loadInquiries} invitationVersion={invitationsVersion}/>) : view === "account" ? <AccountSettings user={user} busy={busy} onSignOut={onSignOut} onProfileSaved={onProfileSaved} onHelp={()=>selectView("help")}/> : <section className={`${styles.card} ${styles.help}`} aria-labelledby="help-title">
           <h2 id="help-title">Member access & support</h2>
           <h3>Need help with your account?</h3><p>You can update your profile in Settings and recover your password from the sign-in page. Contact your administrator for sign-in email changes.</p>
           <h3>Looking for cooperative information?</h3><p>The public website introduces the cooperative, its visionaries, and member enterprises.</p>

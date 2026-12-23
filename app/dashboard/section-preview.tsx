@@ -1,4 +1,5 @@
 "use client";
+import catalog from "./catalog.module.css";
 
 import { useState } from "react";
 import { sections, SectionKey } from "./sections";
@@ -19,8 +20,8 @@ export default function SectionPreview({ section }: { section: SectionKey }) {
       <div><h2>Not available yet</h2><p>{page.description}</p>
       {(section === "businesses" || section === "myBusiness") && <Link className={styles.textButton} href="/#businesses">View the public business showcase<Icon kind="external"/></Link>}</div>
     </div>
-    <div className={styles.previewTable}>
-      <div className={styles.tableScroll} tabIndex={0} role="region" aria-label={`${filter} planned records`}><table><caption className={styles.visuallyHidden}>{filter} · Planned record fields</caption><thead><tr>{page.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead><tbody><tr><td colSpan={page.columns.length} className={styles.previewEmpty}>Records for this view are not connected.</td></tr></tbody></table></div>
+    <div className={catalog.panel}>
+      <div className={catalog.scroll} tabIndex={0} role="region" aria-label={`${filter} planned records`}><table className={`${catalog.table} ${catalog.previewTable}`}><caption className={styles.visuallyHidden}>{filter} · Planned record fields</caption><thead><tr>{page.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead><tbody><tr><td colSpan={page.columns.length}>Records for this view are not connected.</td></tr></tbody></table></div>
     </div>
   </section>;
 }

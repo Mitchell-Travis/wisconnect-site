@@ -6,7 +6,8 @@ import { assetPath } from '../assets';
 import type { PublicBusiness } from '../businesses';
 import DataState from './data-state';
 import Icon from './workspace-icon';
-import catalog from './businesses.module.css';
+import catalog from './catalog.module.css';
+import { CatalogToolbar, CatalogActions } from './catalog-controls';
 import styles from './dashboard.module.css';
 
 type PublicFields = Omit<PublicBusiness, 'id'>;
@@ -28,8 +29,6 @@ export default function Businesses({request=accountRequest,canPublish=true}:{req
   const [page,setPage]=useState(1);const [attempt,setAttempt]=useState(0);const [loading,setLoading]=useState(true);const [error,setError]=useState('');
   const [selected,setSelected]=useState<number|'new'|null>(null);const heading=useRef<HTMLHeadingElement>(null);
   const searchInput=useRef<HTMLInputElement>(null);
-  const filterTrigger=useRef<HTMLButtonElement>(null);const filterDialog=useRef<HTMLDialogElement>(null);
-  const [filterDraft,setFilterDraft]=useState('all');
   useEffect(()=>{heading.current?.focus({preventScroll:true});},[]);
   useEffect(()=>{const timer=setTimeout(()=>{if(query.trim()!==search){setSearch(query.trim());setPage(1);}},300);return()=>clearTimeout(timer);},[query,search]);
   useEffect(()=>{if(selected!==null)return;const controller=new AbortController();setLoading(true);setError('');
@@ -47,22 +46,14 @@ export default function Businesses({request=accountRequest,canPublish=true}:{req
       <button type="button" className={catalog.addButton} onClick={()=>setSelected('new')}><Icon kind="plus" size={16}/>Add business</button>
     </header>
     <div className={`${styles.directoryPanel} ${catalog.panel}`}>
-      <form className={catalog.toolbar} role="search" aria-label="Find businesses" onSubmit={event=>{event.preventDefault();setSearch(query.trim());setPage(1);}}>
-        <label className={catalog.statusFilter}><span className={styles.visuallyHidden}>Publication status</span><select value={status} onChange={event=>{setStatus(event.target.value);setPage(1);}}><option value="all">All businesses{result ? ` (${result.total})` : ''}</option>{Object.entries(labels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select><Icon kind="chevronDown" size={14}/></label>
-        <div className={catalog.searchTools}>
-          <button type="button" className={`${catalog.iconButton} ${catalog.refresh}`} disabled={loading} aria-label="Refresh businesses" title="Refresh businesses" onClick={()=>setAttempt(value=>value+1)}><Icon kind="rotate" size={16}/></button>
-          <button ref={filterTrigger} type="button" className={catalog.filterButton} aria-label={status==='all'?'Filter businesses':'Filter businesses, 1 active filter'} aria-haspopup="dialog" onClick={()=>{setFilterDraft(status);filterDialog.current?.showModal();}}><Icon kind="filter" size={16}/><span className={catalog.filterLabel}>Filter</span>{status!=='all'&&<span className={catalog.filterCount}>1</span>}</button>
-          <div className={catalog.search}><label className={styles.visuallyHidden} htmlFor="business-search">Search businesses</label><Icon kind="search" size={16}/><input id="business-search" ref={searchInput} type="search" value={query} maxLength={100} placeholder="Search..." onChange={event=>setQuery(event.target.value)}/>{query&&<button type="button" className={catalog.clearSearch} aria-label="Clear search" onClick={()=>{setQuery('');setSearch('');setPage(1);searchInput.current?.focus();}}><Icon kind="close" size={14}/></button>}{loading&&result&&<span className={catalog.updating} role="status"><span className={catalog.spinner} aria-hidden="true"/><span className={styles.visuallyHidden}>Updating businesses…</span></span>}</div>
-        </div>
-      </form>
-      {status!=='all'&&<div className={catalog.activeFilters}><button type="button" onClick={()=>{setStatus('all');setPage(1);}} aria-label="Clear publication filter">{labels[status as keyof typeof labels]}<Icon kind="close" size={12}/></button></div>}
+      <CatalogToolbar name="businesses" query={query} onQuery={setQuery} onSearch={()=>{setSearch(query.trim());setPage(1);}} filters={[{key:'status',label:'Publication status',allLabel:'All businesses',options:Object.entries(labels)}]} values={{status}} onFilter={values=>{setStatus(values.status);setPage(1);}} loading={loading} updating={loading&&Boolean(result)} onRefresh={()=>setAttempt(value=>value+1)} searchInput={searchInput}/>
       <div aria-busy={loading}>
         {loading&&!result ? <div className={catalog.loading}>
-          <div className={catalog.scroll} aria-hidden="true"><table className={catalog.table}><BusinessColumns/><tbody/></table></div>
+          <div className={catalog.scroll} aria-hidden="true"><table className={`${catalog.table} ${catalog.businessTable}`}><BusinessColumns/><tbody/></table></div>
           <DataState state="loading" title="Loading businesses…"/>
         </div> : error ? <DataState state="error" title="Could not load businesses" description={error}><button className={styles.secondaryAction} onClick={()=>setAttempt(value=>value+1)}>Try again</button></DataState> : <>
           {result?.items.length ? <div className={catalog.scroll} tabIndex={0} role="region" aria-label="Business records">
-            <table className={catalog.table}><caption className={styles.visuallyHidden}>Businesses and publication status</caption><BusinessColumns/>
+            <table className={`${catalog.table} ${catalog.businessTable}`}><caption className={styles.visuallyHidden}>Businesses and publication status</caption><BusinessColumns/>
               <tbody>{result.items.map(row=><tr key={row.id}>
                 <td><button type="button" className={catalog.identity} aria-label={`Open ${row.public.name}`} onClick={()=>setSelected(row.id)}>
                   <BusinessThumbnail key={row.public.visual.image} image={row.public.visual.image}/>
@@ -84,39 +75,12 @@ export default function Businesses({request=accountRequest,canPublish=true}:{req
         </>}
       </div>
     </div>
-    <dialog ref={filterDialog} className={catalog.filterDialog} aria-labelledby="business-filter-title" onClose={()=>filterTrigger.current?.focus()} onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close();}}>
-      <header className={catalog.filterHeading}><h2 id="business-filter-title">Filter your businesses</h2><button type="button" aria-label="Close filters" onClick={()=>filterDialog.current?.close()}><Icon kind="close" size={14}/></button></header>
-      <div className={catalog.filterBody}><details className={catalog.filterSection}><summary>Publication<Icon kind="chevron" size={16}/></summary><fieldset><legend className={styles.visuallyHidden}>Publication status</legend>{[['all','All businesses'],...Object.entries(labels)].map(([value,label])=><label key={value}><input type="radio" name="business-publication-filter" value={value} checked={filterDraft===value} onChange={()=>setFilterDraft(value)}/><span>{label}</span></label>)}</fieldset></details></div>
-      <div className={catalog.filterFooter}><button type="button" disabled={filterDraft==='all'} onClick={()=>setFilterDraft('all')}>Clear all</button><button type="button" className={catalog.applyFilter} disabled={filterDraft===status} onClick={()=>{setStatus(filterDraft);setPage(1);filterDialog.current?.close();}}>Apply</button></div>
-    </dialog>
+
   </section>;
 }
 
 function BusinessActions({row,onEdit}:{row:Record;onEdit:()=>void}) {
-  const trigger=useRef<HTMLButtonElement>(null);const dialog=useRef<HTMLDialogElement>(null);
-  const [open,setOpen]=useState(false);
-  function show(){
-    const menu=dialog.current,button=trigger.current;if(!menu||!button)return;
-    const rect=button.getBoundingClientRect();
-    menu.style.setProperty('--menu-left',`${Math.max(12,Math.min(innerWidth-232,rect.right-220))}px`);
-    menu.style.setProperty('--menu-top',`${Math.max(12,Math.min(innerHeight-124,rect.bottom+6))}px`);
-    menu.showModal();setOpen(true);
-  }
-  return <>
-    <button ref={trigger} type="button" className={catalog.moreButton} aria-label={`Actions for ${row.public.name}`} aria-haspopup="menu" aria-expanded={open} onClick={show}><Icon kind="more" size={18}/></button>
-    <dialog ref={dialog} className={catalog.actionsDialog} aria-label={`Actions for ${row.public.name}`} onClose={()=>{setOpen(false);trigger.current?.focus({preventScroll:true});}} onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close();}}>
-      <div role="menu" aria-label={`Business actions for ${row.public.name}`} onKeyDown={event=>{
-        if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
-        const items=Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'));
-        const current=items.indexOf(document.activeElement as HTMLElement);
-        const next=event.key==='Home'?0:event.key==='End'?items.length-1:(current+(event.key==='ArrowDown'?1:-1)+items.length)%items.length;
-        event.preventDefault();items[next]?.focus();
-      }}>
-        <button type="button" role="menuitem" onClick={()=>{dialog.current?.close();onEdit();}}><Icon kind="edit" size={16}/>Edit business</button>
-        {row.status==='published'&&<a role="menuitem" href={`/#business-${row.slug}`} target="_blank" rel="noopener noreferrer" onClick={()=>dialog.current?.close()}><Icon kind="external" size={16}/>View public listing</a>}
-      </div>
-    </dialog>
-  </>;
+  return <CatalogActions name={row.public.name} actions={[{label:'Edit business',icon:'edit',onSelect:onEdit},...(row.status==='published'?[{label:'View public listing',icon:'external' as const,href:`/#business-${row.slug}`}]:[])]}/>;
 }
 
 function BusinessColumns() {

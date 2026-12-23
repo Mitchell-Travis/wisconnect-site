@@ -1,4 +1,6 @@
 "use client";
+import catalog from "./catalog.module.css";
+import { CatalogIdentity } from "./catalog-controls";
 
 import {accessLabel} from '../workspace-access';
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
@@ -107,7 +109,7 @@ export default function WorkspaceHome({ admin, onViewChange, onReviewApplication
     <section className={styles.recordSection} aria-labelledby="overview-members-title">
       <header className={styles.recordHeading}><h2 id="overview-members-title"><Icon kind="people"/>Member accounts{members.data && <span>{members.data.total}</span>}</h2><button className={styles.textButton} type="button" onClick={() => onViewChange("members")}>Open directory<Icon kind="arrow"/></button></header>
       {state(members) || (members.data && (members.data.items.length ? <>
-        <div className={styles.memberTableScroll}><table className={styles.memberTable}><caption className={styles.visuallyHidden}>First five member accounts, ordered by name</caption><thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Account status</th></tr></thead><tbody>{members.data.items.map(member => <tr key={member.id}><td><div className={styles.memberPerson}><span className={styles.memberAvatar} aria-hidden="true">{member.name.trim().split(/\s+/).slice(0,2).map(part => Array.from(part)[0]).join("").toUpperCase()}</span><strong>{member.name}</strong></div></td><td>{accessLabel(member)}</td><td><span className={member.active ? styles.activeAccount : styles.inactiveAccount}>{member.active ? "Active" : "Inactive"}</span></td></tr>)}</tbody></table></div>
+        <div className={catalog.scroll}><table className={`${catalog.table} ${catalog.overviewTable}`}><caption className={styles.visuallyHidden}>First five member accounts, ordered by name</caption><thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Account status</th></tr></thead><tbody>{members.data.items.map(member => <tr key={member.id}><td><CatalogIdentity name={member.name} secondary={member.email} summary={<><span>{member.email}</span><span>{accessLabel(member)} · {member.active?'Active':'Inactive'}</span></>}/></td><td>{accessLabel(member)}</td><td><span className={catalog.status} data-status={member.active?"active":"inactive"}>{member.active ? "Active" : "Inactive"}</span></td></tr>)}</tbody></table></div>
         <p className={styles.recordFootnote}>Showing {members.data.items.length} of {members.data.total} {members.data.total === 1 ? "account" : "accounts"} · Ordered by name</p>
       </> : <p className={styles.overviewState}>No member accounts yet.</p>))}
     </section>

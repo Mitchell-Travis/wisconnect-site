@@ -3,6 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { accountRequest } from '../account-api';
 import styles from './dashboard.module.css';
+import account from './account-settings.module.css';
+import catalog from './catalog.module.css';
+import { CatalogActions, CatalogIdentity } from './catalog-controls';
+import Icon from './workspace-icon';
+import DataState from './data-state';
+import TableLoading from './table-loading';
 
 type Session = { id: string; client_name: string; created_at: string; last_seen_at: string; expires_at: string; current: boolean };
 type Sessions = { items: Session[]; idle_minutes: number };
@@ -55,22 +61,18 @@ export default function AccountSessions({ request = accountRequest }: { request?
     }
   }
 
-  return <section className={`${styles.profileAccess} ${styles.profileFormPanel} ${styles.sessionPanel}`} aria-label="Signed-in sessions" aria-busy={loading || busy}>
-    <header className={styles.profileActivityHeading}><h3>Signed-in sessions</h3><button ref={refresh} type="button" className={styles.textButton} disabled={loading || busy} onClick={() => { setNotice(''); setVersion(value => value + 1); }}>Refresh sessions</button></header>
-    <div className={styles.profileFormBody}>
-      <p>Sessions expire after {data?.idle_minutes ?? 30} minutes of inactivity or eight hours after sign-in.</p>
-      <p className={styles.sessionHint}>Device labels are approximate. Sign out any session you don’t recognize, then reset your password.</p>
-      {loading && <p role="status">Loading sessions…</p>}
-      {!loading && data?.items.length === 0 && <p>No active sessions were returned. Refresh to check again.</p>}
-      {error && <p className={styles.inlineError} role="alert">{error} Use Refresh sessions to check the latest state.</p>}
-      <p role="status">{notice}</p>
-    </div>
-    {!loading && data && <ul className={styles.profileActivityList}>{data.items.map(item => <li key={item.id}>
-      <div><strong>{item.client_name}{item.current ? ' · This session' : ''}</strong><small>Signed in {new Date(item.created_at).toLocaleString()}</small><small>Last active {new Date(item.last_seen_at).toLocaleString()}</small></div>
-      {!item.current && <div className={styles.sessionActions}>{confirm === item.id ? <><span>Sign out this session?</span><button ref={cancel} disabled={busy} className={styles.secondaryAction} onClick={cancelConfirmation}>Cancel</button><button disabled={busy} className={styles.primaryAction} onClick={() => void revoke(item.id)}>{busy ? 'Signing out…' : 'Confirm sign out'}</button></> : <button disabled={busy} className={styles.secondaryAction} onClick={() => setConfirm(item.id)}>Sign out session<span className={styles.visuallyHidden}>: {item.client_name}, {new Date(item.created_at).toLocaleString()}</span></button>}</div>}
-    </li>)}</ul>}
-    {!loading && data?.items.some(item => !item.current) && <footer className={styles.profileFormFooter}>
-      {confirm === 'others' ? <><p>Sign out every other session? This one stays open.</p><button ref={cancel} disabled={busy} className={styles.secondaryAction} onClick={cancelConfirmation}>Cancel</button><button disabled={busy} className={styles.primaryAction} onClick={() => void revoke('others')}>{busy ? 'Signing out…' : 'Confirm sign out others'}</button></> : <button disabled={busy} className={styles.secondaryAction} onClick={() => setConfirm('others')}>Sign out other sessions</button>}
-    </footer>}
+  const columns = <thead><tr><th scope="col">Device</th><th scope="col">Last active</th><th scope="col">Signed in</th><th scope="col"><span className={styles.visuallyHidden}>Actions</span></th></tr></thead>;
+  const when = (value: string) => new Date(value).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  return <section className={`${account.sessions} ${catalog.directory}`} aria-label="Signed-in sessions" aria-busy={loading || busy}>
+    <header className={account.sessionHeader}><div><h2>Login activity</h2><p>Check the devices signed in to your account.</p></div><div><button ref={refresh} type="button" className={account.button} disabled={loading||busy} onClick={()=>{setNotice('');setVersion(value=>value+1);}}>Refresh</button>{data?.items.some(item=>!item.current)&&<button disabled={loading||busy} className={account.button} onClick={()=>setConfirm('others')}>Sign out other sessions</button>}</div></header>
+    {error && <p className={`${styles.inlineError} ${account.sessionMessage}`} role="alert">{error} Use Refresh to check the latest state.</p>}
+    {notice && <p className={account.sessionMessage} role="status">{notice}</p>}
+    {confirm && <div className={account.sessionConfirmation} role="alert"><p>{confirm==='others'?'Sign out every other session? This one stays open.':`Sign out ${data?.items.find(item=>item.id===confirm)?.client_name || 'this session'}?`}</p><div><button ref={cancel} disabled={busy} className={account.button} onClick={cancelConfirmation}>Cancel</button><button disabled={busy} className={account.button} onClick={()=>void revoke(confirm)}>{busy?'Signing out…':confirm==='others'?'Confirm sign out others':'Confirm sign out'}</button></div></div>}
+    {loading&&!data ? <TableLoading columns={columns} title="Loading sessions…"/> : data?.items.length ? <div className={catalog.scroll} role="region" aria-label="Login sessions" tabIndex={0}><table className={`${catalog.table} ${catalog.recordsTable}`}><caption className={styles.visuallyHidden}>Active account sessions</caption>{columns}<tbody>{data.items.map(item=><tr key={item.id}>
+      <td><CatalogIdentity name={item.client_name} secondary={item.current?'Current session':undefined} summary={<><span>{item.current?'Current session':`Signed in ${when(item.created_at)}`}</span><span>Active {when(item.last_seen_at)}</span></>}><span className={catalog.thumbnail} aria-hidden="true"><Icon kind="account" size={18}/></span></CatalogIdentity></td>
+      <td><time dateTime={item.last_seen_at}>{when(item.last_seen_at)}</time></td><td><time dateTime={item.created_at}>{when(item.created_at)}</time></td>
+      <td>{!item.current&&<CatalogActions name={`${item.client_name}, ${when(item.created_at)}`} disabled={busy} actions={[{label:'Sign out session',icon:'account',onSelect:()=>setConfirm(item.id)}]}/>}</td>
+    </tr>)}</tbody></table></div> : !loading&&!error ? <DataState state="empty" title="No active sessions returned" description="Refresh to check your latest sessions."/> : null}
+    <p className={account.sessionFootnote}>Sessions expire after {data?.idle_minutes??30} minutes of inactivity or eight hours after sign-in. Device labels are approximate.</p>
   </section>;
 }

@@ -1,4 +1,6 @@
 'use client';
+import catalog from './catalog.module.css';
+import { CatalogToolbar, CatalogActions, CatalogIdentity } from './catalog-controls';
 import {accessLabel} from '../workspace-access';
 import { useEffect, useRef, useState } from 'react';
 import { accountRequest } from '../account-api';
@@ -37,24 +39,24 @@ export default function MembersDirectory({ onInvite }: { onInvite: () => void })
     (button || directoryElement.current)?.focus({preventScroll: true});
     restoreFocus.current = null;
   }, [loading, selected, directory]);
+  useEffect(() => {const timer = window.setTimeout(() => {setSearch(query.trim());setPage(1);}, 300);return () => clearTimeout(timer);}, [query]);
   const filtered = Boolean(search || status !== 'all');
   const clearFilters = () => {setQuery('');setSearch('');setStatus('all');setPage(1);requestAnimationFrame(() => searchInput.current?.focus({preventScroll: true}));};
-  return <section ref={directoryElement} tabIndex={-1} className={styles.membersDirectory} aria-label="Member directory">
-    <div className={styles.directoryPanel}>
+  return <section ref={directoryElement} tabIndex={-1} className={catalog.directory} aria-label="Member directory">
+    <div className={catalog.panel}>
     <header className={styles.visuallyHidden}><h2>Member accounts</h2></header>
-    <form className={styles.directoryFilters} aria-label="Search members" onSubmit={event => { event.preventDefault(); setSearch(query.trim()); setPage(1); }}>
-      <label className={styles.directorySearch}><span className={styles.visuallyHidden}>Search members</span><Icon kind="search"/><input ref={searchInput} type="search" maxLength={100} placeholder="Search by name or email…" value={query} onChange={event => setQuery(event.target.value)}/>{loading && directory && <span className={styles.tableSearchLoading} role="status" aria-label="Updating members"/>}</label>
-      <label><span className={styles.visuallyHidden}>Account status</span><select value={status} onChange={event => {setStatus(event.target.value); setPage(1);}}><option value="all">All accounts{directory ? ` (${directory.total})` : ""}</option><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
-      <button className={styles.secondaryAction} type="submit">Search</button>
-      {(search || status !== 'all') && <button className={styles.textButton} type="button" onClick={clearFilters}>Clear filters</button>}
-    </form>
+    <CatalogToolbar name="members" query={query} onQuery={setQuery} onSearch={()=>{setSearch(query.trim());setPage(1);}} filters={[{key:'status',label:'Account status',allLabel:'All accounts',options:[['active','Active'],['inactive','Inactive']]}]} values={{status}} onFilter={values=>{setStatus(values.status);setPage(1);}} loading={loading} updating={loading&&Boolean(directory)} onRefresh={()=>setAttempt(value=>value+1)} searchInput={searchInput}/>
     <div className={styles.directoryResults} aria-busy={loading}>
     {loading && !directory ? <DirectoryLoading/> : error ? <DataState state="error" title="Could not load members" description={error}><button className={styles.secondaryAction} onClick={() => setAttempt(value => value + 1)}>Try again</button></DataState> : <>
-      {directory?.items.length ? <div className={styles.memberTableScroll} role="region" aria-label="Members" tabIndex={0}><table className={styles.memberTable}><caption className={styles.visuallyHidden}>Cooperative accounts</caption>
+      {directory?.items.length ? <div className={catalog.scroll} role="region" aria-label="Members" tabIndex={0}><table className={`${catalog.table} ${catalog.recordsTable}`}><caption className={styles.visuallyHidden}>Cooperative accounts</caption>
         <DirectoryColumns/>
-        <tbody>{directory.items.map(member => <tr key={member.id}><td><div className={styles.memberPerson}><span className={styles.memberAvatar} aria-hidden="true">{member.name.trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]).join('').toUpperCase()}</span><span><strong>{member.name}</strong><small>{member.email}</small></span></div></td><td><span className={styles.roleBadge}>{accessLabel(member)}</span></td><td><span className={member.active ? styles.activeAccount : styles.inactiveAccount}>{member.active ? 'Active' : 'Inactive'}</span></td><td><button data-member-id={member.id} className={styles.textButton} aria-label={`View profile for ${member.name}`} onClick={() => setSelected(member)}>View profile<Icon kind="chevron"/></button></td></tr>)}</tbody>
+        <tbody>{directory.items.map(member => <tr key={member.id}>
+          <td><CatalogIdentity name={member.name} secondary={member.email} summary={<><span>{member.email}</span><span>{accessLabel(member)} · {member.active?'Active':'Inactive'}</span></>} onOpen={()=>setSelected(member)} data-member-id={member.id}/></td>
+          <td>{accessLabel(member)}</td><td><span className={catalog.status} data-status={member.active?'active':'inactive'}>{member.active?'Active':'Inactive'}</span></td>
+          <td><CatalogActions name={member.name} actions={[{label:'View profile',icon:'account',onSelect:()=>setSelected(member)}]}/></td>
+        </tr>)}</tbody>
       </table></div> : <DirectoryEmpty filtered={filtered} page={page} onClear={clearFilters} onInvite={onInvite} onFirstPage={() => setPage(1)}/> }
-      <div className={styles.directoryPagination}><p role="status">{directory?.total || 0} {directory?.total === 1 ? 'account' : 'accounts'}{Boolean(directory?.total) && <> · Page {page} of {Math.max(1, Math.ceil((directory?.total || 0) / (directory?.page_size || 25)))}</>}</p>{(Boolean(directory?.total) || page > 1) && <div className={styles.paginationActions}><button className={styles.secondaryAction} disabled={loading || page === 1} onClick={() => setPage(value => value - 1)}>Previous</button><button className={styles.secondaryAction} disabled={loading || !directory || page * directory.page_size >= directory.total} onClick={() => setPage(value => value + 1)}>Next</button></div>}</div>
+      <div className={catalog.pagination}><p role="status">{directory?.total || 0} {directory?.total === 1 ? 'account' : 'accounts'}{Boolean(directory?.total) && <> · Page {page} of {Math.max(1, Math.ceil((directory?.total || 0) / (directory?.page_size || 25)))}</>}</p>{(Boolean(directory?.total) || page > 1) && <div className={styles.paginationActions}><button className={styles.secondaryAction} disabled={loading || page === 1} onClick={() => setPage(value => value - 1)}>Previous</button><button className={styles.secondaryAction} disabled={loading || !directory || page * directory.page_size >= directory.total} onClick={() => setPage(value => value + 1)}>Next</button></div>}</div>
     </>}
     </div>
     </div>

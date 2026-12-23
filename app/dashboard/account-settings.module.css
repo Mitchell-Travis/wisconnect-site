@@ -1,0 +1,93 @@
+.settings { --account-control: #f8f6f6; display: grid; gap: 24px; min-width: 0; color: var(--workspace-ink); font-size: 14px; line-height: 20px; }
+.heading { margin: 4px 0 8px; }
+.heading h1 { color: var(--workspace-ink); margin: 0; font-family: var(--workspace-display), Arial, sans-serif; font-size: 28px; font-weight: 500; line-height: 36px; letter-spacing: -.02em; }
+.heading p { margin: 6px 0 0; }
+.summary { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+.profileSection { min-width: 0; }
+.card, .profile.profile form, .sessions { margin: 0; padding: 24px; border: 0; border-radius: 12px; background: var(--workspace-surface); box-shadow: 0 10px 28px rgb(0 0 0 / 7%); }
+.card h2, .profile.profile h2, .sessions h2 { margin: 0 0 24px; font-family: var(--workspace-display), Arial, sans-serif; font-size: 18px; font-weight: 600; line-height: 24px; letter-spacing: -.015em; }
+.card h3 { margin: 0; font-size: 14px; font-weight: 400; line-height: 20px; }
+.card p { margin: 4px 0 0; }
+.card small { display: block; margin-top: 4px; color: var(--workspace-muted); font-size: 12px; }
+.security { padding: 20px 24px; }
+.security h2 { font-size: 16px; }
+.security > div { display: flex; align-items: flex-start; gap: 12px; margin-top: 24px; }
+.security > div > svg { flex: none; margin-top: 3px; }
+.security h3 { font-size: 16px; font-weight: 500; }
+.security p { margin-top: 2px; }
+.security a { display: inline-block; margin-top: 4px; color: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 2px; }
+.loginRow { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 8px 0 24px; }
+.loginRow + .loginRow { padding: 24px 0 0; border-top: 1px solid var(--workspace-border); }
+.loginRow label { display: grid; flex: 1; gap: 8px; min-width: 0; color: var(--workspace-muted); font-size: 12px; }
+.loginRow input, .profile.profile fieldset :is(input,textarea) { width: 100%; min-width: 0; min-height: 38px; padding: 8px 12px; border: 1px solid transparent; border-radius: 7px; background: var(--account-control); color: var(--workspace-ink); box-shadow: inset 0 1px 3px rgb(0 0 0 / 9%); font: inherit; font-size: 14px; line-height: 20px; }
+.loginRow input:focus-visible, .profile.profile fieldset :is(input,textarea):focus-visible { outline: 2px solid #3456ff; outline-offset: 2px; }
+.accessNote { display: inline-flex; align-items: center; gap: 6px; color: var(--workspace-muted); font-size: 12px; }
+.button, .profile.profile footer button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 32px; padding: 5px 16px; border: 1px solid var(--workspace-muted); border-radius: 6px; background: var(--workspace-surface); color: var(--workspace-ink); font: inherit; font-size: 12px; font-weight: 500; text-decoration: none; cursor: pointer; }
+.button:hover { background: var(--workspace-soft); }
+.button:disabled { opacity: .5; cursor: default; }
+.settings :is(button,a):focus-visible { outline: 2px solid #3456ff; outline-offset: 3px; }
+.support { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.support h2 { margin-bottom: 6px; }
+.support .button, .loginRow .button { flex: none; }
+.profile.profile { --account-control: #f8f6f6; }
+.profile.profile form { position: relative; padding: 0; }
+.profile.profile form > header { padding: 24px 24px 0; border: 0; }
+.profile.profile form > header p { display: none; }
+.profile.profile form > header h2 { margin-bottom: 0; }
+.profile.profile fieldset { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.profile.profile fieldset > label { display: grid; gap: 6px; font-size: 14px; font-weight: 400; }
+.profile.profile fieldset > label:first-of-type { grid-column: 1 / -1; padding-right: 100px; min-height: 70px; align-content: start; }
+.profile.profile fieldset > label:last-of-type { grid-column: 1 / -1; }
+.profile.profile fieldset textarea { resize: vertical; min-height: 80px; }
+.profile.profile footer { padding: 16px 24px; border-color: var(--workspace-border); background: var(--workspace-surface); }
+.profile.profile footer button { background: var(--workspace-ink); color: var(--workspace-surface); border-color: var(--workspace-ink); }
+.avatar { position: absolute; top: 77px; right: 24px; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #e9ecff; color: #1434b0; font-size: 22px; font-weight: 500; }
+.sessions { padding: 0; overflow: hidden; }
+.sessionHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px; }
+.sessionHeader h2 { margin-bottom: 4px; }
+.sessionHeader p { margin: 0; color: var(--workspace-muted); font-size: 13px; }
+.sessionHeader > div:last-child { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; flex: none; }
+.sessionMessage { margin: 0; padding: 0 24px 16px; font-size: 13px; }
+.sessionConfirmation { padding: 16px 24px; border-block: 1px solid var(--workspace-border); background: var(--workspace-soft); }
+.sessionConfirmation p { margin: 0 0 12px; }
+.sessionConfirmation > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.sessionFootnote { margin: 0; padding: 16px 24px; border-top: 1px solid var(--workspace-border); color: var(--workspace-muted); font-size: 12px; }
+.settings > section, .profileSection { scroll-margin-top: 80px; }
+@media(max-width: 1100px) { .summary { grid-template-columns: minmax(0, 1fr) 240px; gap: 20px; } .security { padding-inline: 20px; } }
+@media(max-width: 900px) { .summary { grid-template-columns: minmax(0, 1fr); } .security > div { margin-top: 20px; } }
+@media(max-width: 639px) {
+  .settings { margin-inline: -6px; gap: 20px; }
+  .heading { margin-top: 0; }
+  .heading h1 { font-weight: 400; }
+  .heading p { font-size: 13px; line-height: 20px; }
+  .card { padding: 20px; }
+  .profile.profile form > header { padding: 20px 20px 0; }
+  .profile.profile form > div { padding: 20px; }
+  .profile.profile fieldset { grid-template-columns: minmax(0,1fr); }
+  .profile.profile fieldset > label:first-of-type { padding-right: 68px; }
+  .avatar { width: 52px; height: 52px; top: 84px; right: 20px; font-size: 18px; }
+  .profile.profile fieldset :is(input,textarea), .loginRow input { font-size: 16px; }
+  .profile.profile footer { padding: 16px 20px; flex-wrap: wrap; }
+  .profile.profile footer p { width: 100%; }
+  .profile.profile footer p:empty { display: none; }
+  .profile.profile footer button, .button { min-height: 44px; }
+  .loginRow, .support { align-items: flex-start; flex-direction: column; gap: 16px; }
+  .loginRow label { width: 100%; }
+  .sessionHeader { padding: 20px; flex-direction: column; }
+  .sessionHeader > div:last-child { justify-content: flex-start; }
+  .sessionFootnote, .sessionMessage { padding-inline: 20px; }
+}
+:global(html[data-dashboard-theme="dark"]) :is(.settings,.profile.profile) { --account-control: var(--workspace-soft); }
+
+.navigation { min-width: 0; height: 100%; overflow-y: auto; padding: 0 12px 24px; color: var(--workspace-ink); }
+.navigationIdentity { padding: 36px 8px 12px; text-align: center; }
+.navigationAvatar { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 50%; background: #e9ecff; color: #1434b0; font-size: 24px; font-weight: 500; }
+.navigationIdentity strong { display: block; font-size: 14px; font-weight: 500; line-height: 20px; overflow-wrap: anywhere; }
+.navigationIdentity small { display: block; color: var(--workspace-muted); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+.navigation nav { display: grid; gap: 2px; }
+.navigation nav :is(a,button) { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 6px 20px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 400; line-height: 20px; text-align: left; text-decoration: none; cursor: pointer; }
+.navigation nav :is(a,button):hover { background: var(--workspace-soft); }
+.navigation nav [aria-current=page] { background: var(--workspace-active); }
+.navigation nav button svg { width: 14px; height: 14px; transform: rotate(180deg); }
+.navigation hr { width: calc(100% - 16px); height: 1px; margin: 12px 8px; border: 0; background: var(--workspace-border); }
+@media(max-width: 639px) { .navigation { height: auto; padding: 0 16px 20px; } .navigationIdentity { padding-top: 20px; } .navigation nav :is(a,button) { min-height: 44px; } }
