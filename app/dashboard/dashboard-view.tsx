@@ -264,7 +264,7 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
             <a href="#account-support"><Icon kind="help" />Support</a>
           </div>
         </div>}
-        <header className={`${styles.heading} ${view === "home" ? styles.overviewHero : ""}`}>
+        {!(view === "businesses" && can(user,"businesses.edit")) && <header className={`${styles.heading} ${view === "home" ? styles.overviewHero : ""}`}>
           <div className={styles.overviewWelcome}><h1 ref={heading} tabIndex={-1}><span className={styles.desktopPageTitle}>{view === "account" ? "Account settings" : view === "home" ? `Welcome, ${firstName}` : pageTitle}</span><span className={styles.mobilePageTitle}>{view === "home" ? `Hi, ${firstName}` : view === "account" ? "Account settings" : pageTitle}</span></h1>
             {view !== "account" && view !== "home" && <p>{preview?.subtitle || (view === "invitations" ? "Manage access invitations." : "Account help and cooperative information.")}</p>}
           </div>
@@ -275,7 +275,7 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
             </div>
           </>}
           {can(user,"invitations.manage") && (view === "home" || memberArea) && <button className={styles.primaryAction} type="button" onClick={() => setInviteOpen(true)}>Invite member <Icon kind="plus" /></button>}
-        </header>
+        </header>}
         {error && <p className={styles.error} role="alert">{error}</p>}
         {user.role === "admin" && memberArea && <MemberNavigation view={view} onViewChange={selectView}/>}
         {user.role === "admin" && financeArea && <div className={styles.areaNavigation} role="group" aria-label="Finance">

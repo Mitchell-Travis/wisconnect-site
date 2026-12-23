@@ -5,7 +5,8 @@ import { newRequestId } from '../local-api';
 import { assetPath } from '../assets';
 import type { PublicBusiness } from '../businesses';
 import DataState from './data-state';
-import TableLoading from './table-loading';
+import Icon from './workspace-icon';
+import catalog from './businesses.module.css';
 import styles from './dashboard.module.css';
 
 type PublicFields = Omit<PublicBusiness, 'id'>;
@@ -19,31 +20,78 @@ const labels={draft:'Draft',published:'Published',archived:'Archived'};
 const actions:{[key:string]:string}={imported:'Imported from the website',created:'Draft created',saved:'Draft saved',publish:'Published to the directory',archive:'Archived',restore:'Restored to draft'};
 const initial=():Fields=>({public:{name:'',person:null,country:'',location:'',sector:'',description:'',profile:null,website:'',public_email:'',public_phone:'',visual:{name:'',sub:'',tone:'purple',poster:'editorial',group:'Professional',image:'',alt:''}},owner_id:null,internal_email:'',internal_phone:'',internal_notes:''});
 const fields=(row:Record):Fields=>({public:row.public,owner_id:row.owner_id,internal_email:row.internal_email,internal_phone:row.internal_phone,internal_notes:row.internal_notes});
+const businessImageSource=(image:string)=>/^https?:\/\//i.test(image)?image:assetPath(image);
 
 export default function Businesses({request=accountRequest,canPublish=true}:{request?:typeof accountRequest;canPublish?:boolean}) {
-  const [result,setResult]=useState<{items:Record[];total:number}|null>(null);
+  const [result,setResult]=useState<{items:Record[];total:number;page_size?:number}|null>(null);
   const [query,setQuery]=useState('');const [search,setSearch]=useState('');const [status,setStatus]=useState('all');
   const [page,setPage]=useState(1);const [attempt,setAttempt]=useState(0);const [loading,setLoading]=useState(true);const [error,setError]=useState('');
   const [selected,setSelected]=useState<number|'new'|null>(null);const heading=useRef<HTMLHeadingElement>(null);
+  const searchInput=useRef<HTMLInputElement>(null);
+  useEffect(()=>{heading.current?.focus({preventScroll:true});},[]);
   useEffect(()=>{if(selected!==null)return;const controller=new AbortController();setLoading(true);setError('');
     request(`/businesses?${new URLSearchParams({q:search,status,page:String(page)})}`,'GET',undefined,controller.signal)
       .then(value=>{if(!controller.signal.aborted)setResult(value);}).catch(err=>{if(!controller.signal.aborted)setError(err.message);})
       .finally(()=>{if(!controller.signal.aborted)setLoading(false);});return()=>controller.abort();
   },[request,search,status,page,attempt,selected]);
+  const filtered=Boolean(search||status!=='all');
+  const pageSize=result?.page_size||25;
+  const clearFilters=()=>{setQuery('');setSearch('');setStatus('all');setPage(1);requestAnimationFrame(()=>searchInput.current?.focus());};
   if(selected!==null)return <BusinessEditor canPublish={canPublish} key={selected} id={selected} request={request} onClose={()=>{setSelected(null);setAttempt(value=>value+1);requestAnimationFrame(()=>heading.current?.focus());}}/>;
-  return <section className={`${styles.directoryPanel} ${styles.businessesPanel}`} aria-label="Business management">
-    <header className={styles.directoryPanelHeading}><h2 ref={heading} tabIndex={-1}>Directory businesses{!loading&&!error&&result&&<span>{result.total}</span>}</h2><button className={styles.primaryAction} onClick={()=>setSelected('new')}>Add business</button></header>
-    <form className={styles.directoryFilters} onSubmit={e=>{e.preventDefault();setSearch(query.trim());setPage(1);}}>
-      <label className={styles.directorySearch}><span className={styles.visuallyHidden}>Search businesses</span><input value={query} maxLength={100} placeholder="Search name or directory address" onChange={e=>setQuery(e.target.value)}/></label>
-      <label><span className={styles.visuallyHidden}>Publication status</span><select value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}}><option value="all">All statuses</option>{Object.entries(labels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
-      <button className={styles.secondaryAction}>Search</button><button type="button" disabled={loading} className={styles.textButton} onClick={()=>setAttempt(value=>value+1)}>Refresh</button>
-      {(search||status!=='all')&&<button type="button" className={styles.textButton} onClick={()=>{setQuery('');setSearch('');setStatus('all');setPage(1);}}>Clear filters</button>}
-    </form>
-    <div aria-busy={loading}>{loading?<TableLoading columns={<thead><tr>{["Business","Owner account","Publication","Actions"].map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>} title="Loading businesses…"/>:error?<DataState state="error" title="Could not load businesses" description={error}><button className={styles.secondaryAction} onClick={()=>setAttempt(value=>value+1)}>Try again</button></DataState>:<>
-      {result?.items.length?<div className={styles.memberTableScroll} tabIndex={0} role="region" aria-label="Business records"><table className={styles.memberTable}><thead><tr><th>Business</th><th>Owner account</th><th>Publication</th><th><span className={styles.visuallyHidden}>Actions</span></th></tr></thead><tbody>{result.items.map(row=><tr key={row.id}><td><strong>{row.public.name}</strong><small>{row.public.location} · {row.public.sector}</small></td><td>{row.owner_name||'Not linked'}</td><td><span className={styles.roleBadge}>{labels[row.status]}</span>{row.status==='published'&&row.has_unpublished_changes&&<small>Unpublished edits</small>}</td><td><button className={styles.textButton} aria-label={`Edit ${row.public.name}`} onClick={()=>setSelected(row.id)}>Edit business</button></td></tr>)}</tbody></table></div>:<DataState state="empty" title="No businesses found" description="Try another search or add a business draft."/>}
-      <footer className={styles.directoryPagination}><p role="status">{result?.total??0} businesses · Page {page}</p><div className={styles.paginationActions}><button className={styles.secondaryAction} disabled={page===1} onClick={()=>setPage(value=>value-1)}>Previous</button><button className={styles.secondaryAction} disabled={!result||page*25>=result.total} onClick={()=>setPage(value=>value+1)}>Next</button></div></footer>
-    </>}</div>
+  return <section className={catalog.directory} aria-label="Business directory">
+    <header className={catalog.heading}>
+      <h1 ref={heading} tabIndex={-1}>Business directory{result&&<span>{result.total}</span>}</h1>
+      <button type="button" className={catalog.addButton} onClick={()=>setSelected('new')}><Icon kind="plus" size={16}/>Add business</button>
+    </header>
+    <div className={`${styles.directoryPanel} ${catalog.panel}`}>
+      <form className={catalog.toolbar} role="search" aria-label="Find businesses" onSubmit={event=>{event.preventDefault();setSearch(query.trim());setPage(1);}}>
+        <label className={catalog.statusFilter}><span className={styles.visuallyHidden}>Publication status</span><select value={status} onChange={event=>{setStatus(event.target.value);setPage(1);}}><option value="all">All businesses{result ? ` (${result.total})` : ''}</option>{Object.entries(labels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select><Icon kind="chevronDown" size={14}/></label>
+        {filtered&&<button type="button" className={catalog.clearButton} onClick={clearFilters}>Clear filters</button>}
+        <div className={catalog.searchTools}>
+          <button type="button" className={catalog.iconButton} disabled={loading} aria-label="Refresh businesses" title="Refresh businesses" onClick={()=>setAttempt(value=>value+1)}><Icon kind="rotate" size={16}/></button>
+          <label className={catalog.search}><span className={styles.visuallyHidden}>Search businesses</span><Icon kind="search" size={16}/><input ref={searchInput} type="search" value={query} maxLength={100} placeholder="Search businesses…" onChange={event=>setQuery(event.target.value)}/></label>
+          <button type="submit" className={catalog.searchButton}>Search</button>
+        </div>
+        {loading&&result&&<span className={catalog.updating} role="status"><span className={catalog.spinner} aria-hidden="true"/><span className={styles.visuallyHidden}>Updating businesses…</span></span>}
+      </form>
+      <div aria-busy={loading}>
+        {loading&&!result ? <div className={catalog.loading}>
+          <div className={catalog.scroll} aria-hidden="true"><table className={catalog.table}><BusinessColumns/><tbody/></table></div>
+          <DataState state="loading" title="Loading businesses…"/>
+        </div> : error ? <DataState state="error" title="Could not load businesses" description={error}><button className={styles.secondaryAction} onClick={()=>setAttempt(value=>value+1)}>Try again</button></DataState> : <>
+          {result?.items.length ? <div className={catalog.scroll} tabIndex={0} role="region" aria-label="Business records, scroll for more columns">
+            <table className={catalog.table}><caption className={styles.visuallyHidden}>Businesses and publication status</caption><BusinessColumns/>
+              <tbody>{result.items.map(row=><tr key={row.id}>
+                <td><button type="button" className={catalog.identity} aria-label={`Open ${row.public.name}`} onClick={()=>setSelected(row.id)}>
+                  <BusinessThumbnail key={row.public.visual.image} image={row.public.visual.image}/>
+                  <span className={catalog.identityText}><strong title={row.public.name}>{row.public.name}</strong><small title={row.public.location}>{row.public.location||'Location not set'}</small></span>
+                </button></td>
+                <td><span className={catalog.cellText} title={row.public.sector}>{row.public.sector||row.public.visual.group||'Not set'}</span></td>
+                <td><span className={catalog.cellText} title={row.owner_name||undefined}>{row.owner_name||'Not linked'}</span></td>
+                <td><span className={catalog.status} data-status={row.status}>{labels[row.status]}</span>{row.status==='published'&&row.has_unpublished_changes&&<small className={catalog.edits}>Unpublished edits</small>}</td>
+                <td><button type="button" className={catalog.editButton} aria-label={`Edit ${row.public.name}`} onClick={()=>setSelected(row.id)}>Edit<Icon kind="chevron" size={14}/></button></td>
+              </tr>)}</tbody>
+            </table>
+          </div> : <DataState state="empty" title={filtered?'No matching businesses':page>1?'No businesses on this page':'Your business directory starts here'} description={filtered?'Try another name or publication status.':page>1?'Return to the first page to see the latest businesses.':'Add a business and its image to create your first directory listing.'}>
+            {filtered?<button type="button" className={styles.secondaryAction} onClick={clearFilters}>Clear filters</button>:page>1?<button type="button" className={styles.secondaryAction} onClick={()=>setPage(1)}>First page</button>:<button type="button" className={styles.primaryAction} onClick={()=>setSelected('new')}>Add business</button>}
+          </DataState>}
+          <div className={catalog.pagination}>
+            <p role="status">{result?.total??0} {(result?.total??0)===1?'business':'businesses'}{Boolean(result?.total)&&<> · Page {page} of {Math.max(1,Math.ceil((result?.total??0)/pageSize))}</>}</p>
+            {(Boolean(result?.total)||page>1)&&<div><button type="button" disabled={loading||page===1} onClick={()=>setPage(value=>value-1)}>Previous</button><button type="button" disabled={loading||!result||page*pageSize>=result.total} onClick={()=>setPage(value=>value+1)}>Next</button></div>}
+          </div>
+        </>}
+      </div>
+    </div>
   </section>;
+}
+
+function BusinessColumns() {
+  return <><colgroup><col className={catalog.nameColumn}/><col className={catalog.categoryColumn}/><col className={catalog.ownerColumn}/><col className={catalog.statusColumn}/><col className={catalog.actionsColumn}/></colgroup><thead><tr><th scope="col">Name</th><th scope="col">Category</th><th scope="col">Owner account</th><th scope="col">Publication</th><th scope="col"><span className={styles.visuallyHidden}>Actions</span></th></tr></thead></>;
+}
+
+function BusinessThumbnail({image}:{image:string}) {
+  const [failed,setFailed]=useState(false);
+  return <span className={catalog.thumbnail} aria-hidden="true">{image&&!failed?<img src={businessImageSource(image)} alt="" width={36} height={36} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>:<Icon kind="business" size={18}/>}</span>;
 }
 
 function BusinessEditor({id,onClose,request,canPublish}:{id:number|'new';onClose:()=>void;request:typeof accountRequest;canPublish:boolean}) {
@@ -91,7 +139,7 @@ function BusinessEditor({id,onClose,request,canPublish}:{id:number|'new';onClose
   async function searchOwners(){setOwnerBusy(true);setOwnerError('');try{setOwners(await request(`/businesses/owners?q=${encodeURIComponent(ownerSearch)}`));}catch(err){setOwnerError(err instanceof Error?err.message:'Could not find accounts.');}finally{setOwnerBusy(false);}}
   const close=()=>{if(dirty)setConfirmation('discard');else onClose();};
   return <section className={`${styles.businessEditor} ${styles.profileEditor}`} aria-label="Business editor">
-    <header className={styles.businessEditorHeading}><div><h2 ref={title} tabIndex={-1}>{record?record.public.name:'Add business'}</h2><p>{record?`${labels[record.status]}${record.status==='published'&&record.has_unpublished_changes?' · Unpublished edits':''}`:'Create a private draft before publishing.'}</p></div><button disabled={busy||moreBusy} className={styles.secondaryAction} onClick={close}>Back to businesses</button></header>
+    <header className={`${styles.businessEditorHeading} ${catalog.editorHeading}`}><div><h1 ref={title} tabIndex={-1}>{record?record.public.name:'Add business'}</h1><p>{record?`${labels[record.status]}${record.status==='published'&&record.has_unpublished_changes?' · Unpublished edits':''}`:'Create a private draft before publishing.'}</p></div><button disabled={busy||moreBusy} className={styles.secondaryAction} onClick={close}>Back to businesses</button></header>
     {confirmation&&<div className={styles.businessConfirmation} role="alert"><p>{confirmation==='reload'?'Discard your unsaved edits and reload the saved business?':confirmation==='discard'?'Discard your unsaved edits?':confirmation==='publish'?'Publish the saved public details to the local directory?':confirmation==='archive'?'Archive this business and remove it from the local directory? Its records will be kept.':'Restore this business as a private draft?'}</p><div className={styles.dialogActions}><button ref={cancel} disabled={busy} className={styles.secondaryAction} onClick={()=>setConfirmation(null)}>{confirmation==='discard'?'Keep editing':'Cancel'}</button><button disabled={busy} className={styles.primaryAction} onClick={()=>confirmation==='discard'?onClose():confirmation==='reload'?void reloadSaved():void mutate(confirmation)}>{busy?'Saving…':confirmation==='discard'?'Discard edits':`Confirm ${confirmation}`}</button></div></div>}
     {loading?<DataState state="loading" title="Loading business…"/>:error&&!loaded?<DataState state="error" title="Could not load business" description={error}><button className={styles.secondaryAction} onClick={()=>setAttempt(value=>value+1)}>Try again</button></DataState>:<>
       <form className={`${styles.accountForm} ${styles.profileFormPanel}`} aria-label="Edit business" onSubmit={e=>{e.preventDefault();void mutate('save');}}>
@@ -124,7 +172,7 @@ function BusinessEditor({id,onClose,request,canPublish}:{id:number|'new';onClose
         </fieldset>{ownerError&&<p role="alert">{ownerError}</p>}{error&&<div className={styles.inlineError} role="alert"><p>{error}</p>{record&&<button type="button" className={styles.secondaryAction} onClick={()=>{if(dirty)setConfirmation('reload');else void reloadSaved();}}>Reload saved business</button>}<small>Your entered values are kept until you leave or reload.</small></div>}</div>
         <footer className={styles.profileFormFooter}><p role="status">{notice}</p><button type="button" className={styles.secondaryAction} aria-expanded={preview} onClick={()=>setPreview(value=>!value)}>{preview?'Hide preview':'Preview listing'}</button><button disabled={busy||moreBusy||!dirty} className={styles.primaryAction}>{busy?'Saving…':'Save draft'}</button></footer>
       </form>
-      {preview&&<section className={styles.businessListingPreview} aria-label="Public listing preview"><p className={styles.profileExplanation}>Preview of the current form · Only these public details appear in the directory.</p>{draft.public.visual.image&&<img src={assetPath(draft.public.visual.image)} alt={draft.public.visual.alt} width={1200} height={675}/>}<p>{draft.public.sector} · {draft.public.location}</p><h3>{draft.public.name||'Business name'}</h3><p>{draft.public.description||'Business description'}</p>{draft.public.person&&<p>{draft.public.person}</p>}<p>{[draft.public.website,draft.public.public_email,draft.public.public_phone].filter(Boolean).join(' · ')}</p></section>}
+      {preview&&<section className={styles.businessListingPreview} aria-label="Public listing preview"><p className={styles.profileExplanation}>Preview of the current form · Only these public details appear in the directory.</p>{draft.public.visual.image&&<img src={businessImageSource(draft.public.visual.image)} alt={draft.public.visual.alt} width={1200} height={675}/>}<p>{draft.public.sector} · {draft.public.location}</p><h3>{draft.public.name||'Business name'}</h3><p>{draft.public.description||'Business description'}</p>{draft.public.person&&<p>{draft.public.person}</p>}<p>{[draft.public.website,draft.public.public_email,draft.public.public_phone].filter(Boolean).join(' · ')}</p></section>}
       {record&&<section className={styles.profileFormPanel}><header className={styles.profilePanelHeading}><h3>Publication</h3><p>{record.status==='published'?'The saved published version stays visible while you edit.':record.status==='archived'?'Archived businesses are hidden from the directory.':'This draft is private.'}</p></header><div className={styles.profileFormBody}><div className={styles.businessPublishActions}>{!canPublish?<p>Publishing permission is required to publish, archive or restore this business.</p>:record.status!=='archived'?<><button disabled={busy||dirty||moreBusy||!record.has_unpublished_changes&&record.status==='published'} className={styles.primaryAction} onClick={()=>setConfirmation('publish')}>Publish saved listing</button><button disabled={busy||dirty||moreBusy} className={styles.secondaryAction} onClick={()=>setConfirmation('archive')}>Archive business</button></>:<button disabled={busy||dirty||moreBusy} className={styles.secondaryAction} onClick={()=>setConfirmation('restore')}>Restore to draft</button>}<a className={styles.textButton} href={`/#business-${record.slug}`} target="_blank" rel="noopener noreferrer">Open directory</a></div>{dirty&&<p>Save your draft before changing publication.</p>}<p className={styles.profileExplanation}>{process.env.NEXT_PUBLIC_APP_ORIGIN ? 'Published listings update the homepage business gallery. The full directory and business story pages use the website’s approved content.' : 'Updates affect this local preview. The hosted website changes only after an authorized release.'}</p></div></section>}
       {record&&<section className={styles.profileFormPanel} aria-label="Business activity"><header className={styles.profilePanelHeading}><h3>Activity history</h3></header><ol className={styles.introductionActivity}>{activity.items.map(item=><li key={item.id}><strong>{actions[item.action]??item.action}</strong><small>{item.actor_name} · {new Date(item.created_at).toLocaleString()}</small></li>)}</ol>{activityError&&<p role="alert">{activityError}</p>}<div className={styles.profileFormBody}><button disabled={busy||moreBusy} className={styles.textButton} onClick={()=>void loadActivity(record.id,Boolean(activity.next_cursor))}>{moreBusy?'Loading…':activity.next_cursor?'Load older activity':'Refresh activity'}</button></div></section>}
     </>}
