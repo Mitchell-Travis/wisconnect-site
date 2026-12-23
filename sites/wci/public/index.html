@@ -18,18 +18,23 @@
   <meta property="og:image:alt" content="WisConnect Holding Cooperative">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/CashSans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=20261223-5">
+  <link rel="stylesheet" href="/styles.css?v=20261223-6">
   <script defer src="/vendor/gsap.min.js"></script>
   <script defer src="/vendor/ScrollTrigger.min.js"></script>
-  <script defer src="/motion.js?v=20261223-5"></script>
+  <script defer src="/motion.js?v=20261223-6"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header" data-on-hero="false">
+  <header class="site-header" data-scrolled="false" data-menu-open="false">
     <div class="header-inner">
-      <a class="brand" href="https://wisconnect.coop/" aria-label="WisConnect home"><img src="/assets/logo-nav.webp" alt="WisConnect" width="228" height="64"><span>Wisdom Connection<br> Initiative</span></a>
-      <nav aria-label="Main navigation"><a href="#land">Land</a><a href="#capital">Capital</a><a href="#communities">Communities</a></nav>
-      <a class="header-contact" href="https://wisconnect.coop/contact/">Let’s connect <span aria-hidden="true">↗</span></a>
+      <a class="brand" href="https://wisconnect.coop/" aria-label="WisConnect home"><img class="brand-seal" src="/assets/wisconnect-logo-approved-320.webp" alt="" width="320" height="218"><img class="brand-wordmark" src="/assets/logo-nav.webp" alt="" width="480" height="160"></a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="#land">Land</a><a href="#capital">Capital</a><a href="#communities">Communities</a></nav>
+      <div class="header-actions"><a class="nav-contact" href="https://wisconnect.coop/contact/">Contact</a><a class="nav-membership" href="https://wisconnect.coop/join/">Membership</a></div>
+      <button class="menu-toggle" type="button" aria-controls="site-menu" aria-expanded="false" aria-label="Open navigation"><span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span><span></span></span></button>
+    </div>
+    <div class="site-menu" id="site-menu" hidden inert>
+      <div class="menu-scroll"><nav aria-label="Site navigation"><a href="https://wisconnect.coop/">Home <span aria-hidden="true">↗</span></a><a href="#land">Land <span aria-hidden="true">→</span></a><a href="#capital">Capital <span aria-hidden="true">→</span></a><a href="#communities">Communities <span aria-hidden="true">→</span></a></nav></div>
+      <div class="menu-actions"><a href="https://wisconnect.coop/contact/">Contact us</a><a href="https://wisconnect.coop/join/">Membership <span aria-hidden="true">↗</span></a></div>
     </div>
   </header>
   <main id="main">
