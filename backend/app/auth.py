@@ -9,11 +9,11 @@ import smtplib
 import threading
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
-from typing import Annotated
+from typing import Annotated, Literal
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic_core import PydanticCustomError
 from sqlalchemy import delete, select, update, text
 from sqlalchemy.exc import IntegrityError
@@ -25,7 +25,7 @@ from .mail import send_message
 from .transactional import action_email
 from .rate_limits import throttle
 from .models import AccountEvent, Invitation, LoginSession, User, Introduction, IntroductionEvent
-from .access import capabilities, allowed
+from .access import capabilities, allowed, STAFF_GRANTS
 
 router = APIRouter(prefix="/auth")
 COOKIE = "__Secure-wisconnect_session" if HOSTED else "wisconnect_local_session"
@@ -90,6 +90,26 @@ class EmailInput(Input):
         if not re.fullmatch(r"[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,63}", value):
             raise ValueError("Enter a valid email address.")
         return value
+
+
+class InvitationInput(EmailInput):
+    role: Literal["member", "staff", "admin"] = "member"
+    capabilities: list[str] = Field(default_factory=list, max_length=len(STAFF_GRANTS))
+    password: str = Field(default="", max_length=128, repr=False)
+
+    @model_validator(mode="after")
+    def invitation_access(self):
+        grants = set(self.capabilities)
+        if grants - STAFF_GRANTS.keys() or len(grants) != len(self.capabilities):
+            raise ValueError("Choose distinct supported staff permissions.")
+        if (self.role != "staff" and grants) or (self.role == "staff" and not grants):
+            raise ValueError("Choose permissions only for Staff. Administrators already have full access.")
+        if "businesses.publish" in grants and "businesses.edit" not in grants:
+            raise ValueError("Publishing also requires business editing.")
+        if self.role != "member" and not self.password:
+            raise ValueError("Confirm your current password to invite staff or administrators.")
+        self.capabilities = sorted(grants)
+        return self
 
 
 class Credentials(EmailInput):
@@ -250,6 +270,7 @@ def logout(request: Request, response: Response, db: DB):
 
 def invitation_record(row):
     return {"id": row.id, "email": row.email, "created_at": row.created_at, "expires_at": row.expires_at,
+            "role": "admin" if row.role == "admin" else "staff" if row.capabilities else "member", "capabilities": row.capabilities,
             "source_application_id": row.source_application_id,
             "status": "used" if row.used_at else "revoked" if row.revoked_at else "expired" if row.expires_at <= now() else "pending"}
 
@@ -298,7 +319,7 @@ def application_invitation_event(db, invitation, actor, summary):
         summary=f'Account invitation #{invitation.id}: {summary}', note='', created_at=now()))
 
 
-def issue_invitation(email, user, db, application_id=None, request_id=None, source_version=None):
+def issue_invitation(email, user, db, application_id=None, request_id=None, source_version=None, grants=None, role="member"):
     lock_invitation_email(db, email)
     if db.scalar(select(User.id).where(User.email == email)):
         raise HTTPException(409, "This email already has an account.")
@@ -308,7 +329,7 @@ def issue_invitation(email, user, db, application_id=None, request_id=None, sour
     token = secrets.token_urlsafe(32)
     invitation = Invitation(email=email, token_hash=digest(token), created_by=user.id,
         created_at=now(), expires_at=now()+timedelta(hours=24), source_application_id=application_id,
-        request_id=str(request_id) if request_id else None, source_version=source_version)
+        request_id=str(request_id) if request_id else None, source_version=source_version, capabilities=list(grants or []), role=role)
     db.add(invitation)
     try: db.flush()
     except IntegrityError:
@@ -339,9 +360,19 @@ def issue_invitation(email, user, db, application_id=None, request_id=None, sour
 
 
 @router.post("/invitations", status_code=201)
-def invite(data: EmailInput, user: InvitationManager, db: DB):
+def invite(data: InvitationInput, user: InvitationManager, db: DB):
     throttle("invite:" + str(user.id), 20)
-    issue_invitation(data.email, user, db)
+    grants = getattr(data, "capabilities", [])
+    role = "admin" if getattr(data, "role", "member") == "admin" else "member"
+    if grants or role == "admin":
+        throttle("invite-reauth:" + str(user.id), 5)
+        db.execute(text("SELECT pg_advisory_xact_lock(872061001)"))
+        db.refresh(user)
+        if not user.active or user.role != "admin":
+            raise HTTPException(403, "Administrator access changed. Sign in again.")
+        if not password_matches(data.password, user.password_hash):
+            raise HTTPException(403, "Your password was not confirmed. Check it and try again.")
+    issue_invitation(data.email, user, db, grants=grants, role=role)
     db.commit()
     return {"message": "Invitation accepted by the email service." if HOSTED else "Invitation delivered to the local test inbox. No real email sent."}
 
@@ -379,13 +410,22 @@ def inspect_invitation(data: TokenInput, db: DB):
 
 @router.post("/accept", status_code=201)
 def accept(data: AcceptInvitation, db: DB):
+    # Match the access-change lock order before taking an invitation's email lock.
+    db.execute(text("SELECT pg_advisory_xact_lock(872061001)"))
     invitation = valid_invitation(data.token, db)
+    if invitation.capabilities or invitation.role == "admin":
+        creator = db.get(User, invitation.created_by, populate_existing=True)
+        if not creator or not creator.active or creator.role != "admin":
+            raise HTTPException(400, "This invitation needs to be renewed by an active administrator.")
     user = User(email=invitation.email, name=data.name,
-                password_hash=password_hash(data.password), role="member")
+                password_hash=password_hash(data.password), role=invitation.role, capabilities=list(invitation.capabilities or []))
     db.add(user)
     invitation.used_at = now()
     try:
         db.flush()
+        if invitation.capabilities or invitation.role == "admin":
+            db.add(AccountEvent(actor_id=invitation.created_by, subject_id=user.id,
+                action="admin_invitation_accepted" if invitation.role == "admin" else "staff_invitation_accepted", created_at=now()))
         application_invitation_event(db, invitation, user, 'accepted; workspace account created')
         db.commit()
     except IntegrityError:

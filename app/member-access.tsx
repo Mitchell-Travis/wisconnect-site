@@ -15,7 +15,7 @@ type User = import("./workspace-access").WorkspaceUser;
 type Mode = "login" | "signup" | "admin" | "dashboard";
 
 const loadInvitations = (signal: AbortSignal) => api("/invitations", "GET", undefined, signal);
-const sendInvitation = (email: string) => api("/invitations", "POST", { email });
+const sendInvitation = (email: string, access: import('./dashboard/invitation-access').InvitationAccess) => api("/invitations", "POST", { email, ...access });
 const revokeInvitation = (id: number) => api(`/invitations/${id}`, "DELETE");
 const loadInquiries = (signal: AbortSignal, before?: number) => api(`/contact-inquiries${before ? `?before=${before}` : ""}`, "GET", undefined, signal);
 const retryInquiryEmail = (id: number) => api(`/contact-inquiries/${id}/retry-email`, "POST");

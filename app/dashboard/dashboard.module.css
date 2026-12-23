@@ -1550,6 +1550,7 @@
 @media(min-width:640px) { .dashboard[data-workspace-style="wix"][data-dashboard-view="account"] { grid-template-columns: 228px minmax(0,1fr); } }
 
 /* WisConnect button colors; the existing workspace palette stays unchanged. */
+.dashboard[data-workspace-style="wix"][data-dashboard-view="inquiries"] .content { max-width:none; }
 .dashboard[data-workspace-style="wix"][data-dashboard-view] {
   & :is(.primaryAction,.overviewHero .primaryAction) { background: var(--button-primary); border-color: var(--button-primary); color: #fff; }
   & :is(.primaryAction,.overviewHero .primaryAction):hover:not(:disabled) { background: var(--button-hover); border-color: var(--button-hover); }

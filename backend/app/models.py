@@ -80,6 +80,10 @@ class TeamEvent(Base):
 
 class Invitation(Base):
     __tablename__ = "invitations"
+    __table_args__ = (
+        CheckConstraint("jsonb_typeof(capabilities) = 'array'", name="invitation_capabilities_array"),
+        CheckConstraint("role IN ('member', 'admin') AND (role <> 'admin' OR capabilities = '[]'::jsonb)", name="invitation_valid_role"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(254), index=True)
@@ -90,6 +94,8 @@ class Invitation(Base):
     source_application_id: Mapped[int | None] = mapped_column(ForeignKey('introductions.id'), index=True)
     request_id: Mapped[str | None] = mapped_column(String(36), unique=True)
     source_version: Mapped[int | None] = mapped_column()
+    role: Mapped[str] = mapped_column(String(20), default="member", server_default="member")
+    capabilities: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -127,6 +133,13 @@ class ContactInquiry(Base):
     follow_up_on: Mapped[date | None] = mapped_column(Date, index=True)
     version: Mapped[int] = mapped_column(server_default="0")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class InquiryRead(Base):
+    __tablename__ = "inquiry_reads"
+    inquiry_id: Mapped[int] = mapped_column(ForeignKey("contact_inquiries.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True)
+    read_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class InquiryEvent(Base):

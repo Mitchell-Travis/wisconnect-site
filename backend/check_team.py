@@ -36,6 +36,7 @@ def main():
         subprocess.run([sys.executable, "-m", "alembic", "-c", "backend/alembic.ini", "upgrade", "0010_application_invitations"], env=env, check=True)
         with engine.begin() as connection:
             connection.execute(text("INSERT INTO users (email,name,password_hash,role,active) VALUES ('admin@example.test','Administrator',:password,'admin',true)"), {"password": hashed})
+            connection.execute(text("INSERT INTO invitations (email,token_hash,created_by,expires_at) SELECT 'legacy-invite@example.test',:token,id,now()+interval '1 day' FROM users WHERE email='admin@example.test'"), {'token':digest('legacy-invitation-fixture')})
         subprocess.run([sys.executable, "-m", "alembic", "-c", "backend/alembic.ini", "upgrade", "head"], env=env, check=True)
         grants = {"member": [], **{key: [key] for key in CAPABILITIES}, "both": ["applications.review", "invitations.manage"]}
         grants["businesses.publish"] = ["businesses.edit", "businesses.publish"]
@@ -67,6 +68,8 @@ def main():
                 return response.status, json.loads(raw) if raw and response.headers.get("Content-Type","").startswith("application/json") else raw, response.headers
 
         wait_for_server(process, lambda: request("/health")[0])
+        legacy_invite = request('/auth/invitations', 'admin')[1][0]
+        assert legacy_invite['email'] == 'legacy-invite@example.test' and legacy_invite['role'] == 'member' and legacy_invite['capabilities'] == []
         routes = {"businesses.edit": ["/businesses", "/businesses/options", "/businesses/owners", "/businesses/1", "/businesses/1/activity"],
                   "applications.review": ["/applications", "/applications/reviewers", f"/applications/{application_id}", f"/applications/{application_id}/activity"],
                   "inquiries.manage": ["/contact-inquiries", "/contact-inquiries/assignees", f"/contact-inquiries/{inquiry_id}", f"/contact-inquiries/{inquiry_id}/activity"],
@@ -104,6 +107,8 @@ def main():
         payload={"role":"member","active":True,"capabilities":["reports.view"],"version":0,"request_id":str(uuid4()),"password":password}
         assert request(target_path,"admin",payload,"PATCH",origin="https://evil.test")[0] == 403
         assert request(target_path, "admin", {**payload,"role":"admin","capabilities":[]}, "PATCH")[0] == 403
+        with Session(engine) as db:
+            db.execute(text('DELETE FROM rate_limit_buckets')); db.commit()
         assert "invitations.manage" not in {c["key"] for c in request("/auth/team","admin")[1]["capabilities"]}
         for invalid in ({"capabilities":["invitations.manage"]},{"capabilities":["team.manage"]},{"capabilities":["businesses.publish"]},{"capabilities":["reports.view","reports.view"]},{"role":"admin"},{"active":1},{"version":True}):
             response=request(target_path,"admin",{**payload,**invalid},"PATCH")
@@ -143,6 +148,17 @@ def main():
         with Session(engine) as db:
             assert db.scalar(select(func.count()).select_from(User).where(User.active.is_(True),User.role=='admin'))==1
             assert db.scalar(select(func.count()).select_from(TeamEvent))==3
+            actor_label = 'admin' if db.get(User,ids['admin']).role == 'admin' else 'member'
+            other_label = 'member' if actor_label == 'admin' else 'admin'
+            other = db.get(User,ids[other_label]); other.role = 'admin'; other.capabilities = []
+            other_version = other.version
+            db.execute(text('DELETE FROM rate_limit_buckets')); db.commit()
+        # An invited administrator can be disabled and restored without silently changing their role.
+        administrator_change = {**payload,'role':'admin','capabilities':[],'active':False,'version':other_version,'request_id':str(uuid4())}
+        disabled = request(f'/auth/team/{ids[other_label]}',actor_label,administrator_change,'PATCH')
+        assert disabled[0] == 200 and disabled[1]['role'] == 'admin' and not disabled[1]['active']
+        restored = request(f'/auth/team/{ids[other_label]}',actor_label,{**administrator_change,'active':True,'version':disabled[1]['version'],'request_id':str(uuid4())},'PATCH')
+        assert restored[0] == 200 and restored[1]['role'] == 'admin' and restored[1]['active']
         assert password not in json.dumps(saved[1]) and 'fingerprint' not in json.dumps(saved[1])
         print('PASS: migration preservation, staff permissions, administrator-only invites and blocked promotions, staff assignments, admin-only account/team gates, reauthentication/rate limits, no self escalation, version conflicts, retries/concurrency, last-administrator protection, session/reset revocation and private audit history. No external mail or real changes.')
     except Exception:

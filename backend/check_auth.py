@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from .check_support import wait_for_server
 from .app.auth import EmailInput, digest, invite, now, password_hash
 from .app.database import DATABASE_URL
-from .app.models import Invitation, LoginSession, User
+from .app.models import AccountEvent, Invitation, LoginSession, User
 
 
 def main():
@@ -92,9 +92,9 @@ def main():
         invalid = request("/auth/accept", {"token": "secret-invalid", "name": "A", "password": "short"})
         assert invalid[0] == 422 and "short" not in json.dumps(invalid[1]) and "secret-invalid" not in json.dumps(invalid[1])
 
-        def invitation_token(email):
+        def invitation_token(email, access=None):
             previous_ids = {item["ID"] for item in mail("/messages")["messages"]}
-            assert request("/auth/invitations", {"email": email}, admin_cookie)[0] == 201
+            assert request("/auth/invitations", {"email": email, **(access or {})}, admin_cookie)[0] == 201
             messages = mail("/messages")["messages"]
             message = next(item for item in messages if item["ID"] not in previous_ids and any(to["Address"] == email for to in item["To"]))
             body = mail("/message/" + message["ID"])["Text"]
@@ -193,6 +193,75 @@ def main():
             replacement = invitation_token(email)
             assert replacement != bad_token
             assert request("/auth/invitation", {"token": bad_token})[0] == 400
+
+        # Invited staff receive exactly the chosen permissions on first sign-in.
+        staff_email = f"staff-{suffix}@example.test"
+        grants = ['inquiries.manage', 'reports.view']
+        access = {'role':'staff', 'capabilities':grants, 'password':password}
+        for change in [{'role':'owner','capabilities':[]}, {'role':'admin'}, {'role':'admin','capabilities':[],'password':''}, {'role':'staff','capabilities':[]},
+                       {'role':'member','capabilities':grants}, {'capabilities':['reports.view','reports.view']},
+                       {'capabilities':['invitations.manage']}, {'capabilities':['businesses.publish']},
+                       {'capabilities':['unknown']}, {'password':''}]:
+            invalid = request('/auth/invitations', {'email':staff_email, **access, **change}, admin_cookie)
+            assert invalid[0] == 422 and password not in json.dumps(invalid[1]), change
+        assert request('/auth/invitations', {'email':staff_email, **access, 'password':'wrong'}, admin_cookie)[0] == 403
+        staff_token = invitation_token(staff_email, access)
+        staff_invite = next(row for row in request('/auth/invitations', cookie=admin_cookie)[1] if row['email'] == staff_email)
+        assert staff_invite['role'] == 'staff' and staff_invite['capabilities'] == grants
+        assert 'password' not in staff_invite and 'token_hash' not in staff_invite
+        assert request('/auth/accept', {'token':staff_token, 'name':'Staff sample', 'password':password, 'capabilities':['invitations.manage']})[0] == 422
+        assert request('/auth/accept', {'token':staff_token, 'name':'Staff sample', 'password':password})[0] == 201
+        status, staff_user, staff_headers = request('/auth/login', {'email':staff_email, 'password':password})
+        assert status == 200 and staff_user['role'] == 'member' and staff_user['capabilities'] == grants
+        staff_cookie = staff_headers['Set-Cookie'].split(';')[0]
+        assert request('/auth/contact-inquiries', cookie=staff_cookie)[0] == 200
+        for route in ['/auth/invitations', '/auth/team', '/auth/businesses']:
+            assert request(route, cookie=staff_cookie)[0] == 403
+        assert request('/auth/invitations', {'email':f'forbidden-{suffix}@example.test', **access}, staff_cookie)[0] == 403
+        withdrawn_token = invitation_token(f'withdrawn-staff-{suffix}@example.test', access)
+        with Session(db_engine) as db:
+            db.scalar(select(User).where(User.email == admin_email)).active = False
+            db.commit()
+        assert request('/auth/accept', {'token':withdrawn_token, 'name':'Should not activate', 'password':password})[0] == 400
+        with Session(db_engine) as db:
+            db.scalar(select(User).where(User.email == admin_email)).active = True
+            db.execute(text('DELETE FROM rate_limit_buckets'))
+            db.commit()
+
+        # Administrator invitations grant full access only after the inviter reauthenticates.
+        admin_access = {'role':'admin', 'capabilities':[], 'password':password}
+        invited_admin_email = f'invited-admin-{suffix}@example.test'
+        assert request('/auth/invitations', {'email':invited_admin_email, **admin_access, 'password':'wrong'}, admin_cookie)[0] == 403
+        assert request('/auth/invitations', {'email':invited_admin_email, **admin_access}, staff_cookie)[0] == 403
+        admin_token = invitation_token(invited_admin_email, admin_access)
+        admin_invite = next(row for row in request('/auth/invitations', cookie=admin_cookie)[1] if row['email'] == invited_admin_email)
+        assert admin_invite['role'] == 'admin' and admin_invite['capabilities'] == []
+        assert request('/auth/accept', {'token':admin_token, 'name':'Invited administrator', 'password':password, 'role':'member'})[0] == 422
+        assert request('/auth/accept', {'token':admin_token, 'name':'Invited administrator', 'password':password})[0] == 201
+        assert request('/auth/accept', {'token':admin_token, 'name':'Invited administrator', 'password':password})[0] == 400
+        status, invited_admin, invited_headers = request('/auth/login', {'email':invited_admin_email, 'password':password})
+        invited_cookie = invited_headers['Set-Cookie'].split(';')[0]
+        assert status == 200 and invited_admin['role'] == 'admin'
+        for route in ['/auth/invitations', '/auth/team', '/auth/businesses', '/auth/contact-inquiries', '/auth/reports']:
+            assert request(route, cookie=invited_cookie)[0] == 200, route
+        with Session(db_engine) as db:
+            invited_user = db.scalar(select(User).where(User.email == invited_admin_email))
+            assert invited_user.role == 'admin' and invited_user.capabilities == []
+            assert db.scalar(select(AccountEvent).where(AccountEvent.subject_id == invited_user.id, AccountEvent.action == 'admin_invitation_accepted'))
+        revoked_admin_email = f'revoked-admin-{suffix}@example.test'
+        revoked_admin_token = invitation_token(revoked_admin_email, admin_access)
+        revoked_admin = next(row for row in request('/auth/invitations', cookie=admin_cookie)[1] if row['email'] == revoked_admin_email)
+        assert request(f"/auth/invitations/{revoked_admin['id']}", cookie=admin_cookie, method='DELETE')[0] == 204
+        assert request('/auth/accept', {'token':revoked_admin_token, 'name':'Revoked administrator', 'password':password})[0] == 400
+        withdrawn_admin_token = invitation_token(f'withdrawn-admin-{suffix}@example.test', admin_access)
+        with Session(db_engine) as db:
+            db.scalar(select(User).where(User.email == admin_email)).role = 'member'
+            db.commit()
+        assert request('/auth/accept', {'token':withdrawn_admin_token, 'name':'Should not activate', 'password':password})[0] == 400
+        with Session(db_engine) as db:
+            db.scalar(select(User).where(User.email == admin_email)).role = 'admin'
+            db.execute(text('DELETE FROM rate_limit_buckets'))
+            db.commit()
 
         with Session(db_engine) as db:
             admin_user = db.scalar(select(User).where(User.email == admin_email))

@@ -5,12 +5,13 @@ from datetime import date
 from typing import Literal
 from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query
-from pydantic import Field, field_validator
-from sqlalchemy import select
+from pydantic import Field, StrictBool, field_validator
+from sqlalchemy import delete, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from .auth import InquiryManager, DB, Input, now, throttle
 from .access import allowed, eligible
-from .models import ContactInquiry, InquiryEvent, User
+from .models import ContactInquiry, InquiryEvent, InquiryRead, User
 from .contact import serialize
 router = APIRouter()
 LABELS = {'open': 'Open', 'in_progress': 'In progress', 'closed': 'Closed'}
@@ -46,9 +47,9 @@ def find(db, inquiry_id, lock=False):
     return row
 
 
-def details(row, db):
+def details(row, db, user_id):
     owner = db.get(User, row.assignee_id) if row.assignee_id else None
-    return serialize(row, owner.name if owner else None)
+    return serialize(row, owner.name if owner else None, db.get(InquiryRead, (row.id, user_id)) is not None)
 
 
 @router.get('/auth/contact-inquiries/assignees')
@@ -58,7 +59,23 @@ def assignees(user: InquiryManager, db: DB):
 
 @router.get('/auth/contact-inquiries/{inquiry_id}')
 def detail(inquiry_id: int, user: InquiryManager, db: DB):
-    return details(find(db, inquiry_id), db)
+    return details(find(db, inquiry_id), db, user.id)
+
+
+class ReadInput(Input):
+    is_read: StrictBool
+
+
+@router.put('/auth/contact-inquiries/{inquiry_id}/read')
+def read_state(inquiry_id: int, data: ReadInput, user: InquiryManager, db: DB):
+    find(db, inquiry_id)
+    throttle('inquiry-read:' + str(user.id), 180)
+    if data.is_read:
+        db.execute(insert(InquiryRead).values(inquiry_id=inquiry_id, user_id=user.id, read_at=now()).on_conflict_do_nothing())
+    else:
+        db.execute(delete(InquiryRead).where(InquiryRead.inquiry_id == inquiry_id, InquiryRead.user_id == user.id))
+    db.commit()
+    return {'id': inquiry_id, 'is_read': data.is_read}
 
 
 @router.get('/auth/contact-inquiries/{inquiry_id}/activity')
@@ -79,7 +96,7 @@ def update(inquiry_id: int, data: FollowUpInput, user: InquiryManager, db: DB):
     if previous:
         if previous.inquiry_id != row.id or previous.actor_id != user.id or previous.fingerprint != signature:
             raise HTTPException(409, 'This request was already used for another change. Reload before saving.')
-        return details(row, db)
+        return details(row, db, user.id)
     if row.version != data.version:
         raise HTTPException(409, 'Another administrator updated this inquiry. Reload the saved version before saving.')
     throttle('inquiry-followup:'+str(user.id), 80)
@@ -103,4 +120,4 @@ def update(inquiry_id: int, data: FollowUpInput, user: InquiryManager, db: DB):
         db.rollback(); raise HTTPException(409, 'This request was already used. Reload before saving.') from None
     except SQLAlchemyError:
         db.rollback(); raise HTTPException(503, 'Could not confirm the saved follow-up. Retry with the same details.') from None
-    return details(row, db)
+    return details(row, db, user.id)

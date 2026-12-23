@@ -40,7 +40,7 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
   view: View; onViewChange: (view: View) => void;
   onProfileSaved: (name: string) => void;
   loadInvitations: (signal: AbortSignal) => Promise<Invitation[]>;
-  sendInvitation: (email: string) => Promise<{ message: string }>;
+  sendInvitation: (email: string, access: import('./invitation-access').InvitationAccess) => Promise<{ message: string }>;
   revokeInvitation: (id: number) => Promise<void>;
   loadInquiries: (signal: AbortSignal, before?: number) => Promise<InquiryPage>;
   retryInquiryEmail: (id: number) => Promise<Inquiry>;
@@ -259,7 +259,7 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
     </div>
     <main ref={workspace} id="dashboard-content" className={styles.workspace} tabIndex={-1}>
       <div className={styles.content}>
-        {view !== "account" && !(view === "reports" && can(user,"reports.view")) && !(view === "businesses" && can(user,"businesses.edit")) && <header className={`${styles.heading} ${view === "home" ? styles.overviewHero : ""}`}>
+        {view !== "account" && !(view === "inquiries" && can(user,"inquiries.manage")) && !(view === "reports" && can(user,"reports.view")) && !(view === "businesses" && can(user,"businesses.edit")) && <header className={`${styles.heading} ${view === "home" ? styles.overviewHero : ""}`}>
           <div className={styles.overviewWelcome}><h1 ref={heading} tabIndex={-1}><span className={styles.desktopPageTitle}>{view === "home" ? `Welcome, ${firstName}` : pageTitle}</span><span className={styles.mobilePageTitle}>{view === "home" ? `Hi, ${firstName}` : pageTitle}</span></h1>
             {view !== "home" && <p>{preview?.subtitle || (view === "invitations" ? "Manage access invitations." : "Account help and cooperative information.")}</p>}
           </div>

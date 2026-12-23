@@ -13,7 +13,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from .auth import InquiryManager, DB, EmailInput, now, throttle
-from .models import ContactInquiry, InquiryEvent, User
+from .models import ContactInquiry, InquiryEvent, InquiryRead, User
 from .preview_config import HOSTED
 from .mail import mail_mode as transport, send_message
 
@@ -102,12 +102,12 @@ def notify(db, inquiry_id):
     return row
 
 
-def serialize(row, assignee_name=None):
+def serialize(row, assignee_name=None, is_read=False):
     return {"id": row.id, "name": row.name, "email": row.email, "topic": row.topic,
             "message": row.message, "created_at": row.created_at, "email_status": row.email_status,
             "email_mode": row.email_mode, "email_sent_at": row.email_sent_at,
             "status": row.status, "assignee_id": row.assignee_id, "assignee_name": assignee_name,
-            "follow_up_on": row.follow_up_on, "version": row.version, "updated_at": row.updated_at}
+            "follow_up_on": row.follow_up_on, "version": row.version, "updated_at": row.updated_at, "is_read": is_read}
 
 
 @router.post("/contact", status_code=201)
@@ -149,11 +149,14 @@ def list_inquiries(user: InquiryManager, db: DB, before: int | None = Query(defa
                    status: Literal['all', 'active', 'open', 'in_progress', 'closed'] = 'all',
                    assignment: Literal['all', 'mine', 'unassigned'] = 'all',
                    due: Literal['all', 'due', 'overdue', 'unscheduled'] = 'all',
-                   delivery: Literal['all', 'pending', 'failed', 'sent'] = 'all'):
+                   delivery: Literal['all', 'pending', 'failed', 'sent'] = 'all',
+                   read: Literal['all', 'unread', 'read'] = 'all'):
     query = select(ContactInquiry)
+    has_read = select(InquiryRead.inquiry_id).where(InquiryRead.inquiry_id == ContactInquiry.id, InquiryRead.user_id == user.id).exists()
+    if read != 'all': query = query.where(has_read if read == 'read' else ~has_read)
     if q.strip():
         term = '%' + q.strip().replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_') + '%'
-        query = query.where(or_(ContactInquiry.name.ilike(term, escape='\\'), ContactInquiry.email.ilike(term, escape='\\'), ContactInquiry.topic.ilike(term, escape='\\')))
+        query = query.where(or_(ContactInquiry.name.ilike(term, escape='\\'), ContactInquiry.email.ilike(term, escape='\\'), ContactInquiry.topic.ilike(term, escape='\\'), ContactInquiry.message.ilike(term, escape='\\')))
     if status == 'active': query = query.where(ContactInquiry.status != 'closed')
     elif status != 'all': query = query.where(ContactInquiry.status == status)
     if assignment == 'mine': query = query.where(ContactInquiry.assignee_id == user.id)
@@ -164,8 +167,8 @@ def list_inquiries(user: InquiryManager, db: DB, before: int | None = Query(defa
     if delivery != 'all': query = query.where(ContactInquiry.email_status == delivery)
     total = db.scalar(select(func.count()).select_from(query.subquery()))
     if before is not None: query = query.where(ContactInquiry.id < before)
-    rows = list(db.execute(query.add_columns(User.name).outerjoin(User, User.id == ContactInquiry.assignee_id).order_by(ContactInquiry.id.desc()).limit(26)))
-    return {"items": [serialize(row, name) for row, name in rows[:25]], "total": total,
+    rows = list(db.execute(query.add_columns(User.name, has_read).outerjoin(User, User.id == ContactInquiry.assignee_id).order_by(ContactInquiry.id.desc()).limit(26)))
+    return {"items": [serialize(row, name, is_read) for row, name, is_read in rows[:25]], "total": total,
             "next_cursor": rows[24][0].id if len(rows) > 25 else None, "today": now().date()}
 
 

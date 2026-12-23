@@ -1,0 +1,12 @@
+.access { border: 0; padding: 0; margin: 22px 0; min-width: 0; }
+.access > label { display: grid; gap: 8px; }
+.access select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--workspace-border); border-radius: 6px; font: inherit; color: var(--workspace-ink); background: var(--workspace-surface); }
+.access p { margin: 7px 0 16px; color: var(--workspace-muted); font-size: 12px; line-height: 1.5; }
+.grants { display: grid; gap: 0; margin: 16px 0 20px; border: 1px solid var(--workspace-border); border-radius: 8px; overflow: hidden; }
+.access .grants label { display: flex; align-items: flex-start; padding: 12px; gap: 10px; font-weight: 400; cursor: pointer; }
+.grants label + label { border-top: 1px solid var(--workspace-border); }
+.grants label:has(:checked) { background: var(--workspace-soft); }
+.grants input[type="checkbox"] { width: 16px; height: 16px; min-height: 16px; flex: 0 0 16px; margin: 3px 0 0; padding: 0; accent-color: var(--button-primary); }
+.grants strong { display: block; font-size: 13px; font-weight: 600; }
+.grants small { display: block; font-size: 12px; color: var(--workspace-muted); line-height: 1.5; margin-top: 3px; }
+@media(max-width:560px) { .access select { font-size: 16px; } }

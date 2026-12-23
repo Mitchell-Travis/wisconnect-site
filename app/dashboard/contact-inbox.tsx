@@ -1,87 +1,145 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { accountRequest } from '../account-api';
 import { newRequestId } from '../local-api';
+import { CatalogActions } from './catalog-controls';
 import DataState from './data-state';
+import Icon from './workspace-icon';
 import styles from './dashboard.module.css';
+import inbox from './contact-inbox.module.css';
 
-export type Inquiry = {id:number;name:string;email:string;topic:string;message:string;created_at:string;email_status:'pending'|'failed'|'sent'|'dashboard';email_mode:string;email_sent_at:string|null;status:'open'|'in_progress'|'closed';assignee_id:number|null;assignee_name:string|null;follow_up_on:string|null;version:number;updated_at:string};
+export type Inquiry = {id:number;name:string;email:string;topic:string;message:string;created_at:string;email_status:'pending'|'failed'|'sent'|'dashboard';email_mode:string;email_sent_at:string|null;status:'open'|'in_progress'|'closed';assignee_id:number|null;assignee_name:string|null;follow_up_on:string|null;version:number;updated_at:string;is_read?:boolean};
 export type InquiryPage = {items:Inquiry[];next_cursor:number|null;total?:number;today?:string};
 type History = {items:{id:number;actor_name:string;summary:string;note:string;created_at:string}[];next_cursor:number|null};
 const labels={open:'Open',in_progress:'In progress',closed:'Closed'};
-const delivery=(row:Inquiry)=>row.email_status==='dashboard'?'Saved in dashboard only':row.email_status==='sent'?(row.email_mode==='local'?'Captured in local test inbox':'Accepted by email service'):row.email_status==='failed'?'Notification failed':'Notification pending';
-const dateLabel=(value:string)=>new Date(value+'T12:00:00Z').toLocaleDateString(undefined,{timeZone:'UTC',year:'numeric',month:'short',day:'numeric'});
-export default function ContactInbox({request=accountRequest}: {
-  request?:typeof accountRequest;
-  loadInquiries?: (signal:AbortSignal,before?:number)=>Promise<InquiryPage>;
-  retryInquiryEmail?: (id:number)=>Promise<Inquiry>;
-}) {
-  const [data,setData]=useState<InquiryPage|null>(null);const [loading,setLoading]=useState(true);const [more,setMore]=useState(false);const [error,setError]=useState('');
-  const [query,setQuery]=useState('');const [q,setQ]=useState('');const [status,setStatus]=useState('active');const [assignment,setAssignment]=useState('all');const [due,setDue]=useState('all');const [mail,setMail]=useState('all');
-  const [attempt,setAttempt]=useState(0);const [selected,setSelected]=useState<number|null>(null);const heading=useRef<HTMLHeadingElement>(null);const active=useRef<AbortController|null>(null);
-  const params=new URLSearchParams({q,status,assignment,due,delivery:mail}).toString();
-  useEffect(()=>{if(selected!==null)return;const controller=new AbortController();active.current=controller;setLoading(true);setData(null);setError('');setMore(false);
-    request(`/contact-inquiries?${params}`,'GET',undefined,controller.signal).then(value=>{if(!controller.signal.aborted)setData(value);}).catch(err=>{if(!controller.signal.aborted)setError(err.message);}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});return()=>controller.abort();
-  },[params,attempt,selected,request]);
-  async function loadMore(){const controller=active.current;if(!controller||!data?.next_cursor||more)return;setMore(true);setError('');try{const next=await request(`/contact-inquiries?${params}&before=${data.next_cursor}`,'GET',undefined,controller.signal);if(!controller.signal.aborted)setData(old=>({...next,items:[...(old?.items??[]),...next.items]}));}catch(err){if(!controller.signal.aborted)setError(err instanceof Error?err.message:'Could not load more inquiries.');}finally{if(!controller.signal.aborted)setMore(false);}}
-  if(selected!==null)return <InquiryEditor id={selected} request={request} onClose={()=>{setSelected(null);setAttempt(n=>n+1);requestAnimationFrame(()=>heading.current?.focus());}}/>;
-  return <section className={`${styles.directoryPanel} ${styles.inquiryWorkspace}`} aria-label="Website contact inquiries">
-    <header className={styles.directoryPanelHeading}><h2 ref={heading} tabIndex={-1}>Inquiry follow-up{!loading&&!error&&<span>{data?.total??0}</span>}</h2><button className={styles.textButton} disabled={loading||more} onClick={()=>setAttempt(n=>n+1)}>Refresh</button></header>
-    <form className={styles.directoryFilters} onSubmit={e=>{e.preventDefault();setQ(query.trim());}}>
-      <label><span className={styles.visuallyHidden}>Search inquiries</span><input value={query} maxLength={100} placeholder="Search name, email or topic" onChange={e=>setQuery(e.target.value)}/></label>
-      <label><span className={styles.visuallyHidden}>Follow-up status</span><select value={status} onChange={e=>setStatus(e.target.value)}><option value="active">Open & in progress</option><option value="all">All statuses</option>{Object.entries(labels).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>
-      <label><span className={styles.visuallyHidden}>Assignment</span><select value={assignment} onChange={e=>setAssignment(e.target.value)}><option value="all">All administrators</option><option value="mine">Assigned to me</option><option value="unassigned">Unassigned</option></select></label>
-      <label><span className={styles.visuallyHidden}>Follow-up date filter</span><select value={due} onChange={e=>setDue(e.target.value)}><option value="all">All dates</option><option value="due">Due today or earlier</option><option value="overdue">Overdue</option><option value="unscheduled">No follow-up date</option></select></label>
-      <label><span className={styles.visuallyHidden}>Notification delivery</span><select value={mail} onChange={e=>setMail(e.target.value)}><option value="all">All notifications</option><option value="failed">Notification failed</option><option value="pending">Notification pending</option><option value="sent">Notification sent</option></select></label>
-      <button className={styles.secondaryAction}>Search</button><button type="button" className={styles.textButton} onClick={()=>{setQuery('');setQ('');setStatus('active');setAssignment('all');setDue('all');setMail('all');}}>Reset filters</button>
-    </form>
-    <p className={styles.recordFootnote}>Follow-up dates use the UTC calendar day. Email notification delivery does not mean an inquiry has been answered.</p>
-    {loading?<DataState state="loading" title="Loading inquiries…"/>:<>
-      {error&&<DataState state="error" title="Could not load inquiries" description={error}><button className={styles.secondaryAction} onClick={()=>setAttempt(n=>n+1)}>Try again</button></DataState>}
-      {data?.items.length?<ul className={styles.inquiryFollowupList}>{data.items.map(row=><li key={row.id}><button onClick={()=>setSelected(row.id)} aria-label={`Review inquiry ${row.id} from ${row.name}`}><span><strong>{row.name}</strong><small>{row.topic} · #{row.id}</small><small>{row.assignee_name||'Unassigned'}{row.follow_up_on?` · Follow up ${dateLabel(row.follow_up_on)}`:' · No follow-up date'}</small></span><span><span className={styles.roleBadge}>{labels[row.status]}</span>{row.status!=='closed'&&row.follow_up_on&&data.today&&row.follow_up_on<=data.today&&<small className={styles.inquiryDue}>{row.follow_up_on<data.today?'Overdue':'Due today'}</small>}<small>{delivery(row)}</small></span></button></li>)}</ul>:!error&&<DataState state="empty" title="No inquiries match" description="Change the filters or wait for a new website inquiry."/>}
-      <footer className={styles.directoryPagination}><p role="status">Showing {data?.items.length??0} of {data?.total??0} inquiries</p>{data?.next_cursor&&<button className={styles.secondaryAction} disabled={more} onClick={()=>void loadMore()}>{more?'Loading…':'Load older inquiries'}</button>}</footer>
-    </>}
+const folders={active:'Inbox',all:'All messages',unread:'Unread',mine:'Assigned to me',unassigned:'Unassigned',open:'Open',in_progress:'In progress',closed:'Closed'};
+const delivery=(row:Inquiry)=>row.email_status==='dashboard'?'Saved in dashboard only':row.email_status==='sent'?(row.email_mode==='local'?'Captured in local test inbox':'Notification sent'):row.email_status==='failed'?'Notification failed':'Notification pending';
+const initials=(name:string)=>name.trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]).join('').toUpperCase();
+const received=(date:string)=>new Date(date).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+
+export default function ContactInbox({request=accountRequest}:{request?:typeof accountRequest;loadInquiries?:(signal:AbortSignal,before?:number)=>Promise<InquiryPage>;retryInquiryEmail?:(id:number)=>Promise<Inquiry>}) {
+  const [data,setData]=useState<InquiryPage|null>(null),[loading,setLoading]=useState(true),[more,setMore]=useState(false),[error,setError]=useState('');
+  const [query,setQuery]=useState(''),[q,setQ]=useState(''),[folder,setFolder]=useState<keyof typeof folders>('active');
+  const [filters,setFilters]=useState({assignment:'all',due:'all',delivery:'all'}),[filterDraft,setFilterDraft]=useState(filters);
+  const [attempt,setAttempt]=useState(0),[selected,setSelected]=useState<number|null>(null),[dirty,setDirty]=useState(false),[busy,setBusy]=useState(false);
+  const [navigation,setNavigation]=useState<{run:()=>void}|null>(null);
+  const active=useRef<AbortController|null>(null),loadingMore=useRef(false),lastParams=useRef('');
+  const search=useRef<HTMLInputElement>(null),filterDialog=useRef<HTMLDialogElement>(null),filterTrigger=useRef<HTMLButtonElement>(null),discardDialog=useRef<HTMLDialogElement>(null),list=useRef<HTMLUListElement>(null);
+  const status=['active','open','in_progress','closed'].includes(folder)?folder:'all';
+  const params=new URLSearchParams({q,status,...filters,assignment:folder==='mine'?'mine':folder==='unassigned'?'unassigned':filters.assignment,read:folder==='unread'?'unread':'all'}).toString();
+  const filterCount=Object.values(filters).filter(value=>value!=='all').length;
+  useEffect(()=>{const timer=setTimeout(()=>setQ(query.trim()),300);return()=>clearTimeout(timer);},[query]);
+  useEffect(()=>{
+    const controller=new AbortController();active.current=controller;loadingMore.current=false;setLoading(true);setError('');setMore(false);
+    if(lastParams.current!==params)setData(null);lastParams.current=params;
+    request(`/contact-inquiries?${params}`,'GET',undefined,controller.signal).then(value=>{if(!controller.signal.aborted)setData(value);}).catch(err=>{if(!controller.signal.aborted)setError(err instanceof Error?err.message:'Could not load messages.');}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
+    return()=>controller.abort();
+  },[params,attempt,request]);
+  useEffect(()=>{if(navigation)discardDialog.current?.showModal();},[navigation]);
+  const updateRow=useCallback((value:Partial<Inquiry>&{id:number})=>setData(old=>old?{...old,items:old.items.map(row=>row.id===value.id?{...row,...value}:row)}:old),[]);
+  const refreshAfterChange=useCallback(()=>setAttempt(value=>value+1),[]);
+  function navigate(run:()=>void){if(busy)return;if(dirty)setNavigation({run});else run();}
+  function openMessage(id:number){if(id!==selected)navigate(()=>{setDirty(false);setSelected(id);});}
+  function closeMessage(){const previous=selected;navigate(()=>{setDirty(false);setSelected(null);requestAnimationFrame(()=>(list.current?.querySelector<HTMLButtonElement>(`[data-inquiry="${previous}"]`)??search.current)?.focus());});}
+  function resetFilters(){setFolder('active');setFilters({assignment:'all',due:'all',delivery:'all'});setQuery('');setQ('');search.current?.focus();}
+  async function loadMore(){
+    const controller=active.current;if(!controller||!data?.next_cursor||loadingMore.current||loading)return;
+    loadingMore.current=true;setMore(true);setError('');
+    try{const next:InquiryPage=await request(`/contact-inquiries?${params}&before=${data.next_cursor}`,'GET',undefined,controller.signal);if(!controller.signal.aborted)setData(old=>({...next,items:[...(old?.items??[]),...next.items]}));}
+    catch(err){if(!controller.signal.aborted)setError(err instanceof Error?err.message:'Could not load older messages.');}
+    finally{if(!controller.signal.aborted){loadingMore.current=false;setMore(false);}}
+  }
+  return <section className={inbox.shell} data-reading={selected!==null} aria-label="Contact inbox">
+    <header className={inbox.heading}><div><h1>Inbox</h1><span>Contact inquiries</span></div><p>Messages from your website, all in one place.</p></header>
+    <div className={inbox.workspace}>
+      <aside className={inbox.messages} aria-label="Message list">
+        <div className={inbox.listTools}>
+          <div className={inbox.folderBar}><label><span className={styles.visuallyHidden}>Message folder</span><select value={folder} onChange={event=>setFolder(event.target.value as keyof typeof folders)}>{Object.entries(folders).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><button type="button" className={inbox.iconButton} disabled={loading||more} aria-label="Refresh inbox" onClick={()=>setAttempt(n=>n+1)}><Icon kind="rotate" size={17}/></button><button ref={filterTrigger} type="button" className={inbox.iconButton} aria-label={`Filter messages${filterCount?`, ${filterCount} active`:''}`} aria-haspopup="dialog" onClick={()=>{setFilterDraft(filters);filterDialog.current?.showModal();}}><Icon kind="filter" size={17}/>{filterCount>0&&<span className={inbox.filterDot}/>}</button></div>
+          <form role="search" aria-label="Search inbox" className={inbox.search} onSubmit={event=>{event.preventDefault();setQ(query.trim());}}><Icon kind="search" size={16}/><label className={styles.visuallyHidden} htmlFor="inbox-search">Search messages</label><input id="inbox-search" ref={search} type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search messages" maxLength={100}/>{query&&<button type="button" aria-label="Clear message search" onClick={()=>{setQuery('');setQ('');search.current?.focus();}}><Icon kind="close" size={14}/></button>}</form>
+          {(filterCount>0||q)&&<button type="button" className={inbox.clearFilters} onClick={resetFilters}>Clear filters</button>}
+        </div>
+        <div className={inbox.listContent} aria-busy={loading||more}>
+          {loading&&!data?<DataState state="loading" title="Loading messages…"/>:<>
+            {loading&&<div className={inbox.refreshing} role="status"><span className={styles.spinner}/>Updating inbox…</div>}
+            {error&&<div className={inbox.listError} role="alert"><p>{error}</p><button className={styles.textButton} onClick={()=>setAttempt(n=>n+1)}>Try again</button></div>}
+            {data?.items.length?<ul ref={list} className={inbox.messageList}>{data.items.map(row=><li key={row.id}><button type="button" data-inquiry={row.id} data-unread={!row.is_read} aria-current={selected===row.id?'true':undefined} aria-label={`Open message from ${row.name}${!row.is_read?', unread':''}`} disabled={busy||loading} onClick={()=>openMessage(row.id)}>
+              <span className={inbox.avatar} aria-hidden="true">{initials(row.name)}</span><span className={inbox.preview}><span className={inbox.sender}><strong>{row.name}</strong><time dateTime={row.created_at}>{new Date(row.created_at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</time></span><span className={inbox.topic}>{row.topic}</span><span className={inbox.excerpt}>{row.message.replace(/\s+/g,' ')}</span><span className={inbox.rowMeta}>{labels[row.status]}{row.assignee_name?` · ${row.assignee_name}`:''}{row.status!=='closed'&&row.follow_up_on&&data.today&&row.follow_up_on<=data.today&&<em>{row.follow_up_on<data.today?'Overdue':'Due today'}</em>}</span></span>{!row.is_read&&<span className={inbox.unreadDot} aria-hidden="true"/>}
+            </button></li>)}</ul>:!error&&<div className={inbox.emptyList}><Icon kind="email" size={28}/><h2>{q||filterCount||folder!=='active'?'No matching messages':'Your inbox is clear'}</h2><p>{q||filterCount||folder!=='active'?'Try another search or change your filters.':'New contact form messages will appear here.'}</p>{(q||filterCount||folder!=='active')&&<button className={styles.textButton} onClick={resetFilters}>Reset filters</button>}</div>}
+            {data&&<footer className={inbox.listFooter}><p>{data.items.length} of {data.total??data.items.length} messages</p>{data.next_cursor&&<button type="button" className={styles.textButton} disabled={more||loading} onClick={()=>void loadMore()}>{more?'Loading…':'Load older messages'}</button>}</footer>}
+          </>}
+        </div>
+      </aside>
+      <div className={inbox.readingPane}>{selected!==null?<InquiryReader key={selected} id={selected} request={request} onClose={closeMessage} onUpdate={updateRow} onChange={refreshAfterChange} onDirty={setDirty} onBusy={setBusy}/>:<div className={inbox.welcome}><span className={inbox.welcomeIcon}><Icon kind="message" size={32}/></span><h2>A place for every conversation.</h2><p>Choose a message to read, reply by email, or plan the next step with your team.</p><div><span><Icon kind="email" size={17}/>Website messages</span><span><Icon kind="people" size={17}/>Shared follow-up</span><span><Icon kind="shield" size={17}/>Private team notes</span></div></div>}</div>
+    </div>
+    <dialog ref={filterDialog} className={inbox.filterDialog} aria-labelledby="inbox-filters-title" onClose={()=>filterTrigger.current?.focus()}>
+      <header><h2 id="inbox-filters-title">Filter messages</h2><button type="button" className={inbox.iconButton} aria-label="Close message filters" onClick={()=>filterDialog.current?.close()}><Icon kind="close"/></button></header>
+      <div className={inbox.filterFields}><label>Assignment<select value={filterDraft.assignment} onChange={event=>setFilterDraft(old=>({...old,assignment:event.target.value}))}><option value="all">All team members</option><option value="mine">Assigned to me</option><option value="unassigned">Unassigned</option></select></label><label>Follow-up date<select value={filterDraft.due} onChange={event=>setFilterDraft(old=>({...old,due:event.target.value}))}><option value="all">All dates</option><option value="due">Due today or earlier</option><option value="overdue">Overdue</option><option value="unscheduled">No follow-up date</option></select></label><label>Notification delivery<select value={filterDraft.delivery} onChange={event=>setFilterDraft(old=>({...old,delivery:event.target.value}))}><option value="all">All notifications</option><option value="failed">Failed</option><option value="pending">Pending</option><option value="sent">Sent</option></select></label></div>
+      <footer><button className={styles.textButton} onClick={()=>setFilterDraft({assignment:'all',due:'all',delivery:'all'})}>Clear all</button><button className={styles.primaryAction} onClick={()=>{setFilters(filterDraft);if(folder==='mine'||folder==='unassigned')setFolder('active');filterDialog.current?.close();}}>Apply filters</button></footer>
+    </dialog>
+    <dialog ref={discardDialog} className={inbox.discardDialog} aria-labelledby="inbox-discard-title" onCancel={()=>setNavigation(null)}><h2 id="inbox-discard-title">Leave this message?</h2><p>You have unsaved follow-up changes. Save them first, or discard them to continue.</p><div><button autoFocus className={styles.secondaryAction} onClick={()=>{discardDialog.current?.close();setNavigation(null);}}>Keep editing</button><button className={styles.primaryAction} onClick={()=>{discardDialog.current?.close();navigation?.run();setNavigation(null);}}>Discard changes</button></div></dialog>
   </section>;
 }
 
-function InquiryEditor({id,request,onClose}:{id:number;request:typeof accountRequest;onClose:()=>void}){
-  const [row,setRow]=useState<Inquiry|null>(null);const [people,setPeople]=useState<{id:number;name:string}[]>([]);const [history,setHistory]=useState<History>({items:[],next_cursor:null});
-  const [status,setStatus]=useState<Inquiry['status']>('open');const [owner,setOwner]=useState('');const [date,setDate]=useState('');const [note,setNote]=useState('');
-  const [loading,setLoading]=useState(true);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [historyError,setHistoryError]=useState('');const [notice,setNotice]=useState('');const [attempt,setAttempt]=useState(0);
-  const [confirm,setConfirm]=useState<'close'|'discard'|'reload'|null>(null);const cancel=useRef<HTMLButtonElement>(null);const heading=useRef<HTMLHeadingElement>(null);const pending=useRef(false);const retry=useRef<{signature:string;body:object}|null>(null);
-  function hydrate(value:Inquiry){setRow(value);setStatus(value.status);setOwner(value.assignee_id===null?'':String(value.assignee_id));setDate(value.follow_up_on??'');setNote('');retry.current=null;}
-  useEffect(()=>{const controller=new AbortController();setLoading(true);setError('');Promise.all([request(`/contact-inquiries/${id}`,'GET',undefined,controller.signal),request('/contact-inquiries/assignees','GET',undefined,controller.signal),request(`/contact-inquiries/${id}/activity`,'GET',undefined,controller.signal)]).then(([value,owners,events])=>{if(!controller.signal.aborted){hydrate(value);setPeople(owners);setHistory(events);requestAnimationFrame(()=>heading.current?.focus());}}).catch(err=>{if(!controller.signal.aborted)setError(err.message);}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});return()=>controller.abort();},[id,attempt,request]);
+function InquiryReader({id,request,onClose,onUpdate,onChange,onDirty,onBusy}:{id:number;request:typeof accountRequest;onClose:()=>void;onUpdate:(value:Partial<Inquiry>&{id:number})=>void;onChange:()=>void;onDirty:(dirty:boolean)=>void;onBusy:(busy:boolean)=>void}) {
+  const [row,setRow]=useState<Inquiry|null>(null),[people,setPeople]=useState<{id:number;name:string}[]>([]),[history,setHistory]=useState<History>({items:[],next_cursor:null});
+  const [status,setStatus]=useState<Inquiry['status']>('open'),[owner,setOwner]=useState(''),[date,setDate]=useState(''),[note,setNote]=useState('');
+  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[historyError,setHistoryError]=useState(''),[readError,setReadError]=useState(''),[notice,setNotice]=useState(''),[attempt,setAttempt]=useState(0);
+  const [confirm,setConfirm]=useState<'close'|'reload'|null>(null);
+  const cancel=useRef<HTMLButtonElement>(null),heading=useRef<HTMLHeadingElement>(null),pending=useRef(false),retry=useRef<{signature:string;body:object}|null>(null);
+  function hydrate(value:Inquiry){setRow(value);setStatus(value.status);setOwner(value.assignee_id===null?'':String(value.assignee_id));setDate(value.follow_up_on??'');setNote('');retry.current=null;onUpdate(value);}
+  useEffect(()=>{
+    const controller=new AbortController();setLoading(true);setError('');
+    Promise.all([request(`/contact-inquiries/${id}`,'GET',undefined,controller.signal),request('/contact-inquiries/assignees','GET',undefined,controller.signal),request(`/contact-inquiries/${id}/activity`,'GET',undefined,controller.signal)])
+      .then(async([value,owners,events])=>{
+        if(controller.signal.aborted)return;hydrate(value);setPeople(owners);setHistory(events);setLoading(false);requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}));
+        if(!value.is_read){try{const result=await request(`/contact-inquiries/${id}/read`,'PUT',{is_read:true},controller.signal);if(!controller.signal.aborted){setRow(old=>old?{...old,is_read:result.is_read}:old);onUpdate(result);onChange();}}catch(err){if(!controller.signal.aborted)setReadError(err instanceof Error?err.message:'Could not mark as read.');}}
+      }).catch(err=>{if(!controller.signal.aborted)setError(err instanceof Error?err.message:'Could not load message.');}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
+    return()=>controller.abort();
+    // Hydration follows the message identity, not editable field values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[id,attempt,request,onUpdate,onChange]);
   const dirty=Boolean(row&&(status!==row.status||owner!==String(row.assignee_id??'')||date!==(row.follow_up_on??'')||note));
+  useEffect(()=>{onDirty(dirty);},[dirty,onDirty]);
   useEffect(()=>{if(confirm)cancel.current?.focus();},[confirm]);
-  useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>e.preventDefault();window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
-  async function activity(more=false){setHistoryError('');try{const result=await request(`/contact-inquiries/${id}/activity${more&&history.next_cursor?`?before=${history.next_cursor}`:''}`);setHistory(old=>more?{...result,items:[...old.items,...result.items]}:result);}catch(err){setHistoryError(err instanceof Error?err.message:'Could not load history.');}}
-  async function act(kind:'save'|'reload'|'retry-email'|'history'){
-    if(pending.current||!row)return;pending.current=true;setBusy(true);setError('');setNotice('');
+  useEffect(()=>{if(!dirty)return;const warn=(event:BeforeUnloadEvent)=>event.preventDefault();window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
+  async function activity(more=false){setHistoryError('');try{const result=await request(`/contact-inquiries/${id}/activity${more&&history.next_cursor?`?before=${history.next_cursor}`:''}`);setHistory(old=>more?{...result,items:[...old.items,...result.items]}:result);}catch(err){setHistoryError(err instanceof Error?err.message:'Could not load activity.');}}
+  async function act(kind:'save'|'reload'|'retry-email'|'history'|'read'){
+    if(pending.current||!row)return;pending.current=true;setBusy(true);onBusy(true);setError('');setNotice('');
     try{
       if(kind==='save'){
-        const values={version:row.version,status,assignee_id:owner?Number(owner):null,follow_up_on:date||null,note};const signature=JSON.stringify(values);
+        const values={version:row.version,status,assignee_id:owner?Number(owner):null,follow_up_on:date||null,note},signature=JSON.stringify(values);
         if(retry.current?.signature!==signature)retry.current={signature,body:{...values,request_id:newRequestId()}};
-        hydrate(await request(`/contact-inquiries/${id}`,'PATCH',retry.current.body));setConfirm(null);setNotice('Follow-up saved. No reply was sent.');await activity();
+        hydrate(await request(`/contact-inquiries/${id}`,'PATCH',retry.current.body));onChange();setConfirm(null);setNotice('Follow-up saved. No reply was sent.');await activity();
       }else if(kind==='reload'){hydrate(await request(`/contact-inquiries/${id}`));setConfirm(null);setNotice('Saved follow-up reloaded.');await activity();}
       else if(kind==='history')await activity(Boolean(history.next_cursor));
-      else{const result=await request(`/contact-inquiries/${id}/retry-email`,'POST',{});setRow(old=>old?{...old,email_status:result.email_status,email_mode:result.email_mode,email_sent_at:result.email_sent_at}:old);setNotice(delivery(result)+'. Follow-up status is unchanged.');}
-    }catch(err){setError(err instanceof Error?err.message:'Could not complete this action.');}finally{pending.current=false;setBusy(false);}
+      else if(kind==='read'){const result=await request(`/contact-inquiries/${id}/read`,'PUT',{is_read:!row.is_read});setRow(old=>old?{...old,is_read:result.is_read}:old);onUpdate(result);onChange();setReadError('');setNotice(result.is_read?'Marked as read.':'Marked as unread.');}
+      else{const result:Inquiry=await request(`/contact-inquiries/${id}/retry-email`,'POST',{});const update={id:row.id,email_status:result.email_status,email_mode:result.email_mode,email_sent_at:result.email_sent_at};setRow(old=>old?{...old,...update}:old);onUpdate(update);onChange();setNotice(delivery(result)+'. Follow-up status is unchanged.');}
+    }catch(err){setError(err instanceof Error?err.message:'Could not complete this action.');}finally{pending.current=false;setBusy(false);onBusy(false);}
   }
-  if(loading)return <DataState state="loading" title="Loading inquiry…"/>;
-  if(!row)return <DataState state="error" title="Could not load inquiry" description={error}><button className={styles.secondaryAction} onClick={()=>setAttempt(n=>n+1)}>Try again</button><button className={styles.textButton} onClick={onClose}>Back to inquiries</button></DataState>;
-  return <section className={`${styles.businessEditor} ${styles.profileEditor} ${styles.inquiryEditor}`} aria-label="Inquiry review">
-    <header className={styles.businessEditorHeading}><div><h2 ref={heading} tabIndex={-1}>{row.name} · Inquiry #{row.id}</h2><p>{row.topic} · Received {new Date(row.created_at).toLocaleString()}</p></div><button disabled={busy} className={styles.secondaryAction} onClick={()=>dirty?setConfirm('discard'):onClose()}>Back to inquiries</button></header>
-    {confirm&&<div className={styles.businessConfirmation} role="alert"><p>{confirm==='close'?'Close this inquiry? This records your follow-up decision and does not send a reply. You can reopen it later.':confirm==='reload'?'Discard unsaved changes and reload the saved follow-up?':'Discard your unsaved follow-up changes?'}</p><div className={styles.dialogActions}><button ref={cancel} disabled={busy} className={styles.secondaryAction} onClick={()=>setConfirm(null)}>Keep editing</button><button disabled={busy} className={styles.primaryAction} onClick={()=>confirm==='discard'?onClose():void act(confirm==='close'?'save':'reload')}>{confirm==='close'?'Confirm close':confirm==='reload'?'Discard and reload':'Discard changes'}</button></div></div>}
-    <section className={styles.profileFormPanel} aria-label="Original inquiry"><header className={styles.profilePanelHeading}><h3>Original message</h3><a href={`mailto:${row.email}?subject=${encodeURIComponent('Re: WisConnect — '+row.topic)}`}>{row.email}</a></header><div className={styles.profileFormBody}><p className={styles.inquiryMessage}>{row.message}</p><p className={styles.profileExplanation}>Reply through your email app. This workspace does not send or automatically track replies.</p><div className={styles.inquiryDelivery}><p>{delivery(row)}</p>{(row.email_status==='failed'||row.email_status==='pending')&&<button disabled={busy} className={styles.secondaryAction} onClick={()=>void act('retry-email')}>Retry notification</button>}</div></div></section>
-    <form className={`${styles.accountForm} ${styles.profileFormPanel}`} aria-label="Inquiry follow-up" onSubmit={e=>{e.preventDefault();if(status==='closed'&&row.status!=='closed')setConfirm('close');else void act('save');}}>
-      <header className={styles.profilePanelHeading}><h3>Follow-up</h3><p>Private to administrators. Dates use the UTC calendar day.</p></header><div className={styles.profileFormBody}><fieldset className={styles.profileFields} disabled={busy}><legend className={styles.visuallyHidden}>Follow-up details</legend>
-        <label>Status<select value={status} onChange={e=>setStatus(e.target.value as Inquiry['status'])}>{Object.entries(labels).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>
-        <label>Assigned administrator<select value={owner} onChange={e=>setOwner(e.target.value)}><option value="">Unassigned</option>{owner&&!people.some(p=>String(p.id)===owner)&&<option value={owner}>{row.assignee_name||'Previous administrator'} (unavailable)</option>}{people.map(person=><option key={person.id} value={person.id}>{person.name}</option>)}</select></label>
-        <label>Follow-up date<input type="date" value={date} onChange={e=>setDate(e.target.value)}/><small>Closed inquiries are excluded from due and overdue counts.</small></label>
-        <label className={styles.profileBio}>Add a private note<textarea rows={4} maxLength={2000} value={note} onChange={e=>setNote(e.target.value)}/><small>Saved notes stay in the activity history.</small></label>
-      </fieldset>{error&&<div className={styles.inlineError} role="alert"><p>{error}</p><button type="button" className={styles.secondaryAction} disabled={busy} onClick={()=>dirty?setConfirm('reload'):void act('reload')}>Reload saved follow-up</button><small>Your entered values are kept until you leave or reload.</small></div>}</div>
-      <footer className={styles.profileFormFooter}><p role="status">{notice}</p><button className={styles.primaryAction} disabled={busy||!dirty}>{busy?'Working…':'Save follow-up'}</button></footer>
-    </form>
-    <section className={styles.profileFormPanel} aria-label="Inquiry activity"><header className={styles.profilePanelHeading}><h3>Activity history</h3></header><ol className={styles.introductionActivity}>{history.items.map(event=><li key={event.id}><strong>{event.summary}</strong>{event.note&&<p className={styles.inquiryMessage}>{event.note}</p>}<small>{event.actor_name} · {new Date(event.created_at).toLocaleString()}</small></li>)}</ol><div className={styles.profileFormBody}>{historyError&&<p role="alert">{historyError}</p>}<button className={styles.textButton} disabled={busy} onClick={()=>void act('history')}>{history.next_cursor?'Load older activity':'Refresh activity'}</button></div></section>
+  if(loading)return <DataState state="loading" title="Opening message…"/>;
+  if(!row)return <DataState state="error" title="Could not open message" description={error}><button className={styles.secondaryAction} onClick={()=>setAttempt(n=>n+1)}>Try again</button><button className={styles.textButton} onClick={onClose}>Back to inbox</button></DataState>;
+  return <section className={inbox.reader} aria-label="Message details">
+    <header className={inbox.readerHeading}><button type="button" className={inbox.iconButton} aria-label="Back to inbox" onClick={onClose} disabled={busy}><Icon kind="arrowLeft" size={19}/></button><span className={inbox.avatar} aria-hidden="true">{initials(row.name)}</span><div><h2 ref={heading} tabIndex={-1}>{row.name}</h2><a href={`mailto:${row.email}`}>{row.email}</a></div><CatalogActions name="this message" disabled={busy} actions={[{label:row.is_read?'Mark as unread':'Mark as read',onSelect:()=>void act('read')}]}/></header>
+    <div className={inbox.readerScroll}>
+      {confirm&&<div className={inbox.confirmation} role="alert"><p>{confirm==='close'?'Close this inquiry? You can reopen it later. This does not send a reply.':'Discard unsaved changes and reload the saved follow-up?'}</p><div><button ref={cancel} disabled={busy} className={styles.secondaryAction} onClick={()=>setConfirm(null)}>Keep editing</button><button disabled={busy} className={styles.primaryAction} onClick={()=>void act(confirm==='close'?'save':'reload')}>{confirm==='close'?'Confirm close':'Discard and reload'}</button></div></div>}
+      {readError&&<p role="alert" className={inbox.notice}>{readError}<button className={styles.textButton} disabled={busy} onClick={()=>void act('read')}>Retry read status</button></p>}
+      <div className={inbox.messageLayout}>
+        <div className={inbox.conversation}>
+          <div className={inbox.received}><Icon kind="globe" size={14}/><span>Contact form</span><time dateTime={row.created_at}>{received(row.created_at)}</time></div>
+          <article className={inbox.messageCard} aria-label="Original message"><h3>{row.topic}</h3><p>{row.message}</p><footer>From {row.name}</footer></article>
+          <div className={inbox.reply}><a className={styles.primaryAction} href={`mailto:${row.email}?subject=${encodeURIComponent('Re: WisConnect — '+row.topic)}`}><Icon kind="email" size={16}/>Reply by email</a><p>Opens your email app. Replies are not tracked here.</p></div>
+          <section className={inbox.activity} aria-label="Message activity"><h3>Activity &amp; team notes</h3><ol>{history.items.map(event=><li key={event.id}><span className={inbox.eventDot}/><div><strong>{event.summary}</strong>{event.note&&<p>{event.note}</p>}<small>{event.actor_name} · {received(event.created_at)}</small></div></li>)}</ol>{historyError&&<p role="alert">{historyError}</p>}<button className={styles.textButton} disabled={busy} onClick={()=>void act('history')}>{history.next_cursor?'Load older activity':'Refresh activity'}</button></section>
+        </div>
+        <aside className={inbox.contactDetails} aria-label="Contact and follow-up">
+          <div className={inbox.contactHeading}><h3>Contact details</h3><span>Inquiry #{row.id}</span></div><dl><dt>Name</dt><dd>{row.name}</dd><dt>Email</dt><dd><a href={`mailto:${row.email}`}>{row.email}</a></dd></dl>
+          <form aria-label="Inquiry follow-up" onSubmit={event=>{event.preventDefault();if(status==='closed'&&row.status!=='closed')setConfirm('close');else void act('save');}}>
+            <h3>Follow-up</h3><fieldset disabled={busy}><legend className={styles.visuallyHidden}>Follow-up details</legend><label>Status<select value={status} onChange={event=>setStatus(event.target.value as Inquiry['status'])}>{Object.entries(labels).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label><label>Assigned to<select value={owner} onChange={event=>setOwner(event.target.value)}><option value="">Unassigned</option>{owner&&!people.some(person=>String(person.id)===owner)&&<option value={owner}>{row.assignee_name||'Previous assignee'} (unavailable)</option>}{people.map(person=><option key={person.id} value={person.id}>{person.name}</option>)}</select></label><label>Follow-up date<input type="date" value={date} onChange={event=>setDate(event.target.value)}/><small>Dates use UTC. Closed inquiries are excluded from due counts.</small></label><label>Private note<textarea rows={4} maxLength={2000} placeholder="Add a note for your team…" value={note} onChange={event=>setNote(event.target.value)}/><small>Visible only to your team with inbox access.</small></label></fieldset>
+            {error&&<div className={inbox.saveError} role="alert"><p>{error}</p><button type="button" className={styles.textButton} disabled={busy} onClick={()=>dirty?setConfirm('reload'):void act('reload')}>Reload saved follow-up</button><small>Your edits are kept until you leave or reload.</small></div>}
+            <button className={styles.primaryAction} disabled={busy||!dirty}>{busy?'Working…':'Save follow-up'}</button><p className={inbox.notice} role="status">{notice}</p>
+          </form>
+          <details className={inbox.notification}><summary>Notification delivery</summary><p>{delivery(row)}</p><p>A notification does not mean this message has been answered.</p>{(row.email_status==='failed'||row.email_status==='pending')&&<button disabled={busy} className={styles.textButton} onClick={()=>void act('retry-email')}>Retry notification</button>}</details>
+        </aside>
+      </div>
+    </div>
   </section>;
 }

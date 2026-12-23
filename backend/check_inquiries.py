@@ -68,6 +68,27 @@ def main():
         second=request('/auth/contact-inquiries?before='+str(first['next_cursor']),role='admin')[1]
         assert first['total']==29 and len(first['items'])==25 and len(second['items'])==4
         assert not ({r['id'] for r in first['items']} & {r['id'] for r in second['items']})
+        # Read state belongs to the signed-in person, not the shared workflow.
+        read_path = path + '/read'
+        assert legacy['is_read'] is False
+        assert request(read_path, {'is_read':True}, method='PUT')[0] == 401
+        assert request(read_path, {'is_read':True}, 'member', method='PUT')[0] == 403
+        assert request(read_path, {'is_read':True}, 'inactive', method='PUT')[0] == 401
+        assert request(read_path, {'is_read':True}, 'admin', method='PUT', origin='https://untrusted.test')[0] == 403
+        assert request(read_path, {'is_read':'true'}, 'admin', method='PUT')[0] == 422
+        assert request('/auth/contact-inquiries?read=invalid', role='admin')[0] == 422
+        for _ in range(2):
+            assert request(read_path, {'is_read':True}, 'admin', method='PUT')[1]['is_read'] is True
+        assert request(path, role='admin')[1]['is_read'] is True
+        assert request(path, role='other')[1]['is_read'] is False
+        assert request('/auth/contact-inquiries?read=unread', role='admin')[1]['total'] == 28
+        assert request('/auth/contact-inquiries?read=unread', role='other')[1]['total'] == 29
+        assert request('/auth/contact-inquiries?read=read', role='admin')[1]['total'] == 1
+        assert request(path, role='admin')[1]['version'] == 0
+        assert len(request(path+'/activity', role='admin')[1]['items']) == 1
+        assert request(read_path, {'is_read':False}, 'admin', method='PUT')[1]['is_read'] is False
+        assert request('/auth/contact-inquiries?read=unread', role='admin')[1]['total'] == 29
+        assert request('/auth/contact-inquiries/999999/read', {'is_read':True}, 'admin', method='PUT')[0] == 404
         data={'request_id':str(uuid4()),'version':0,'status':'in_progress','assignee_id':ids['admin'],'follow_up_on':today.isoformat(),'note':'Private follow-up note'}
         assert request(path,data,'member',method='PATCH')[0]==403
         assert request(path,data,'admin',method='PATCH',origin='https://untrusted.test')[0]==403

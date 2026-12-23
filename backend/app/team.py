@@ -74,8 +74,6 @@ class ChangeInput(Input):
 
 @router.patch("/{user_id}")
 def change(user_id: int, data: ChangeInput, user: Admin, db: DB):
-    if data.role == "admin" and user_id != user.id:
-        raise HTTPException(403, "Additional administrators cannot be created.")
     actor_id = user.id
     throttle("team-reauth:" + str(actor_id), 5)
     # All administrator/staff changes share one transaction lock. Refresh the
@@ -89,6 +87,8 @@ def change(user_id: int, data: ChangeInput, user: Admin, db: DB):
         if not password_matches(data.password, actor.password_hash): raise HTTPException(403, "Your password was not confirmed. Check it and try again.")
         target = people.get(user_id)
         if not target: raise HTTPException(404, "Account not found.")
+        if data.role == "admin" and target.role != "admin":
+            raise HTTPException(403, "Add new administrators through an account invitation.")
         fingerprint = hashlib.sha256(json.dumps(data.model_dump(exclude={"password", "request_id"}), sort_keys=True).encode()).hexdigest()
         previous = db.scalar(select(TeamEvent).where(TeamEvent.request_id == str(data.request_id)))
         if previous:
