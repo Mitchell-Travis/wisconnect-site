@@ -52,14 +52,14 @@ const networkStories = [
   ]}
 ] as const;
 const beliefPillars = [
-  {label:'Land',href:'/stories/wisdom-connection-initiative/',action:'Explore the Roseland project',title:'A place to take root.',description:'We aim to connect people and enterprises with land and commercial spaces that create room to grow.'},
-  {label:'Capital',href:'/join/',action:'Explore membership',title:'Make room for the next step.',description:'Through a community investment vehicle, we pool resources from our members and residents from the surrounding neighborhoods to raise community capital for collective use.'},
-  {label:'Communities',href:'/businesses/',action:'Meet the businesses',title:'Let business growth reach further.',description:'We aim for growth that supports families, serves neighborhoods and builds stronger local economies through local work.'}
+  {label:'Land',href:'https://wci.wisconnect.coop/',action:'Explore the initiative',title:'The Wisdom Connection Initiative',description:'The Wisdom Connection Initiative is a community wealth-building initiative that connects underutilized land and real property with capital raised from nearby communities under common control of cooperative members and local residents.'},
+  {label:'Capital',href:'https://wci.wisconnect.coop/#capital',action:'Explore Capital',title:'Make room for the next step.',description:'Through a community investment vehicle, we pool resources from our members and residents from the surrounding neighborhoods to raise community capital for collective use.'},
+  {label:'Communities',href:'https://wci.wisconnect.coop/#communities',action:'Explore Communities',title:'Business, investment and ownership opportunities.',description:'We connect local residents in the neighborhoods that we serve with business, investment and ownership opportunities at the Wisdom Connection Initiative.'}
 ] as const;
 const pillarIds = beliefPillars.map(pillar=>pillar.label.toLowerCase());
 const cooperativeCards = [
   {id:'capital',label:'Capital',step:'02',heading:'Give good ideas',accent:'room to grow.',description:beliefPillars[1].description,detail:beliefPillars[1].title,image:'account-join-conversation-1200.webp',alt:'Illustrative photograph of women sharing ideas around a table'},
-  {id:'communities',label:'Communities',step:'03',heading:'Stronger businesses.',accent:'Stronger communities.',description:beliefPillars[2].description,detail:beliefPillars[2].title,image:'momentum-cafe-960.webp',alt:'People gathering at Momentum Coffee'}
+  {id:'communities',label:'Communities',step:'03',heading:'A place to take root.',accent:'Room to grow.',description:beliefPillars[2].description,detail:beliefPillars[2].title,image:'momentum-cafe-960.webp',alt:'People gathering at Momentum Coffee'}
 ] as const;
 // Sector list supplied by Elizabeth Carter on September 26, 2026 (Chicago).
 const sectorStories: Record<Sector,{image:string|null;alt:string;position:string;description:string}> = {
@@ -288,7 +288,7 @@ export default function Home(){
         <div className={styles.beliefCopy}>
           <div>
             <p data-type="eyebrow" className={styles.beliefEyebrow}><span>Land · What we bring together</span></p>
-            <h2 id="belief-title" data-section-headline>A place to take root.<span>Room to grow.</span></h2>
+            <h2 id="belief-title" data-section-headline>The Wisdom<span>Connection Initiative.</span></h2>
             <p data-section-description className={styles.beliefDescription}>{beliefPillars[0].description}</p>
           </div>
           <div className={styles.beliefBottom}>
@@ -296,7 +296,7 @@ export default function Home(){
               {beliefPillars.map((pillar,index)=><button key={pillar.label} type="button" aria-pressed={beliefPillar===index} aria-controls="belief-detail" onClick={()=>setBeliefPillar(index)}><span aria-hidden="true">0{index+1}</span>{pillar.label}</button>)}
             </div>
             <div id="belief-detail" className={styles.beliefDetail} aria-live="polite" aria-atomic="true">{beliefPillar===0?<p><strong>Roseland pilot.</strong> The Wisdom Connection Initiative is a proposed development in Greater Roseland, Chicago.</p>:<p><strong>{beliefPillars[beliefPillar].title}</strong> {beliefPillars[beliefPillar].description}</p>}</div>
-            <div className={styles.beliefActions}><Link href="/join">Introduce yourself <ArrowUpRightIcon/></Link><a href="#belief-capital">Explore the cooperative <ArrowUpRightIcon/></a></div>
+            <div className={styles.beliefActions}><Link href="/join">Introduce yourself <ArrowUpRightIcon/></Link><a href={beliefPillars[0].href}>{beliefPillars[0].action} <ArrowUpRightIcon/></a></div>
             <Link className={styles.beliefMobileLink} href={beliefPillars[0].href}>{beliefPillars[0].action} <Icon kind="arrow" size={18}/></Link>
           </div>
         </div>
@@ -316,7 +316,7 @@ export default function Home(){
           </div>
           <div className={styles.beliefBottom}>
             <div className={styles.beliefDetail}><p><strong>{card.detail}</strong></p></div>
-            <div className={styles.beliefActions}><Link href="/join">Introduce yourself <ArrowUpRightIcon/></Link><a href={card.id==='capital'?'#belief-communities':'#businesses'}>{card.id==='capital'?'Explore communities':'Explore business sectors'} <ArrowUpRightIcon/></a></div>
+            <div className={styles.beliefActions}><Link href="/join">Introduce yourself <ArrowUpRightIcon/></Link><a href={beliefPillars[index+1].href}>{beliefPillars[index+1].action} <ArrowUpRightIcon/></a></div>
             <Link className={styles.beliefMobileLink} href={beliefPillars[index+1].href}>{beliefPillars[index+1].action} <Icon kind="arrow" size={18}/></Link>
           </div>
         </div>
