@@ -119,7 +119,7 @@ export function InvitationsList({ loadInvitations, revokeInvitation, version, on
               <td><CatalogIdentity name={invitation.email} secondary={invitation.source_application_id?`Introduction #${invitation.source_application_id}`:undefined} summary={<><span>{labels[invitation.status]||invitation.status}</span><span>Expires {new Date(invitation.expires_at).toLocaleDateString()}</span></>}><span className={catalog.thumbnail} aria-hidden="true"><Icon kind="email" size={18}/></span></CatalogIdentity></td>
               <td><span className={catalog.status} data-status={invitation.status}>{labels[invitation.status]||invitation.status}</span></td>
               <td><time dateTime={invitation.expires_at}>{new Date(invitation.expires_at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</time></td>
-              <td>{invitation.status==='pending'&&<CatalogActions name={invitation.email} disabled={revoking!==null} actions={[{label:revoking===invitation.id?'Revoking…':'Revoke invitation',icon:'trash',onSelect:()=>void revoke(invitation)}]}/>}</td>
+              <td>{invitation.status==='pending'&&<CatalogActions name={invitation.email} disabled={loading||revoking!==null} actions={[{label:revoking===invitation.id?'Revoking…':'Revoke invitation',icon:'trash',onSelect:()=>void revoke(invitation)}]}/>}</td>
             </tr>)}</tbody>
           </table>
         </div>}
