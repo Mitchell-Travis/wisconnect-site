@@ -33,6 +33,8 @@ const icons = {
   message: <><path d="M8 4h8c3 0 4.5 1.5 4.5 4.5v5c0 3-1.5 4.5-4.5 4.5H9l-5.5 3V8.5C3.5 5.5 5 4 8 4Z"/><path d="M8 9h8M8 13h5"/></>,
   calendar: <><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path strokeLinecap="round" d="M8 3v4M16 3v4M3.5 10h17M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></>,
   search: <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.2 15.2 5.3 5.3"/></>,
+  filter: <path d="M4 5h16v3l-6 6v5l-4 2v-7L4 8V5Z"/>,
+  edit: <><path d="m14 5 5 5M4 20l5-1L20 8a2.1 2.1 0 0 0-5-5L4 14l-1 7Z"/></>,
   plus: <path d="M12 5v14M5 12h14"/>,
   more: <><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></>,
   moon: <path d="M20 13.5A8.5 8.5 0 1 1 10.5 4 6.5 6.5 0 0 0 20 13.5Z"/>,
