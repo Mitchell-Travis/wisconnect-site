@@ -1,9 +1,6 @@
 "use client";
 
-import Icon from "../site-icon";
-
 import Link from "next/link";
-import { assetPath } from "../assets";
 import AccountField from "../account-field";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "../member-access.module.css";
@@ -51,21 +48,14 @@ export default function LoginForm({ busy, error, onEdit, onSignIn }: {
     {error && <p ref={serviceError} className={styles.loginErrors} role="alert" tabIndex={-1}>{error}</p>}
     <fieldset disabled={busy} className={styles.loginFields}>
       <legend className={styles.srOnly}>Sign in with your member account</legend>
-      <AccountField id="email" label="Enter your email" name="email" type="email" aria-label="Email address" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={254} aria-invalid={!!errors.email} aria-describedby={errors.email ? 'login-email-error' : undefined} onChange={() => { setErrors(previous => ({ ...previous, email: undefined })); onEdit(); }}>
+      <AccountField id="email" label="Email address" name="email" type="email" aria-label="Email address" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={254} aria-invalid={!!errors.email} aria-describedby={errors.email ? 'login-email-error' : undefined} onChange={() => { setErrors(previous => ({ ...previous, email: undefined })); onEdit(); }}>
         {errors.email && <p className={styles.loginFieldError} id="login-email-error">{errors.email}</p>}
       </AccountField>
       <AccountField id="password" label="Password" name="password" type={show ? 'text' : 'password'} autoComplete="current-password" required aria-invalid={!!errors.password} aria-describedby={errors.password ? 'login-password-error' : undefined} onChange={() => { setErrors(previous => ({ ...previous, password: undefined })); onEdit(); }} control={<button type="button" className={styles.revealPassword} aria-label={show ? 'Hide password' : 'Show password'} aria-controls="password" aria-pressed={show} onClick={() => setShow(value => !value)}>{show ? 'Hide' : 'Show'}</button>}>
         {errors.password && <p className={styles.loginFieldError} id="login-password-error">{errors.password}</p>}
       </AccountField>
       <Link className={styles.loginHelp} href="/reset-password">Forgot your password?</Link>
-      <button type="submit" className={styles.signInButton}>{busy ? 'Signing in…' : 'Sign in'}<Icon kind="arrow" size={16}/></button>
+      <button type="submit" className={styles.signInButton}>{busy && <span className={styles.buttonSpinner} aria-hidden="true"/>}{busy ? 'Logging in…' : 'Log in'}</button>
     </fieldset>
-    <div className={styles.socialSignIn}>
-      <div className={styles.signInDivider} aria-hidden="true"><span>or</span></div>
-      <button className={styles.googleButton} type="button" disabled aria-label="Continue with Google" aria-describedby="google-coming-soon">
-        <img src={assetPath("google-g-logo.png")} alt="" width="20" height="20" aria-hidden="true"/>
-        <span className={styles.googleButtonLabel}><span>Continue with Google</span><span className={styles.comingSoon} id="google-coming-soon">Coming soon</span></span>
-      </button>
-    </div>
   </form>;
 }

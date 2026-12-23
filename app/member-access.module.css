@@ -1,151 +1,106 @@
-.page { font-family: var(--font-sans), Arial, sans-serif; min-height: 100svh; background: #fcfaf7; }
-.main { min-height: calc(100svh - 116px); }
-.content { width: min(580px, calc(100% - 128px)); margin: auto; padding-block: clamp(48px, 7vw, 96px); }
-.content h1 { font-size: clamp(36px, 4vw, 54px); line-height: 1.08; margin: 18px 0 24px; overflow-wrap: anywhere; }
-.content h2 { font-size: 27px; margin: 0 0 20px; }
-.content p { color: var(--muted); overflow-wrap: anywhere; }
-.content form { display: grid; gap: 22px; margin: 32px 0 22px; }
-.content label { display: grid; gap: 8px; font-size: 14px; font-weight: 600; }
-.content input { width: 100%; min-height: 52px; padding: 12px 14px; border: 1px solid #a1a1aa; border-radius: var(--radius-control); background: white; color: var(--ink); font: inherit; font-size: 16px; }
-.content button { min-height: 48px; padding: 12px 18px; border: 1px solid var(--purple); border-radius: var(--radius-control); background: var(--purple); color: white; font-weight: 600; cursor: pointer; }
-.content button:disabled { opacity: .65; cursor: wait; }
-.content .secondary { background: transparent; color: var(--purple); }
-.page :is(a, button, input):focus-visible { outline: 2px solid #71717a; outline-offset: 4px; }
-.content .hint { font-size: 14px; line-height: 1.7; margin-top: 0; }
-.content form .hint { margin: -14px 0 0; }
-.hint a, .textLink { color: var(--purple); text-decoration: underline; text-underline-offset: 4px; }
-.textLink { display: inline-flex; align-items: center; min-height: 44px; margin-block: 12px; }
-.content .notice { border-left: 3px solid var(--purple); padding: 12px 16px; background: var(--mist); color: var(--plum); }
-@media (max-width: 620px) {
-  .content { width: calc(100% - 64px); padding-block: 44px; }
+.page {
+  --account-ink: #000624;
+  --account-muted: #4f515d;
+  --account-blue: #3456ff;
+  --account-error: #a51b2c;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: #f3f1f2;
+  color: var(--account-ink);
+  font-family: var(--account-font), Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
 }
-
-/* Shared login and signup presentation. */
-.loginPage { --muted: #51465c; display: flex; flex-direction: column; min-height: 100svh; background: #fff; }
-.loginPage .main { flex: 1; display: grid; align-items: center; width: min(1280px, calc(100% - 48px)); min-height: 640px; margin: 12px auto 0; padding: 72px 40px; border-radius: var(--radius-panel); background: var(--entry-gradient); }
-.loginPage .main::before, .loginPage .main::after { display: none; }
-.loginPage .content { width: min(608px, 100%); padding: 40px; border-radius: var(--radius-card); background: #fff; box-shadow: 0 18px 40px -16px rgb(41 24 51 / 24%); text-align: left; }
-.loginPage .content h1 { margin: 0 0 12px; color: var(--plum); font-family: var(--font-display); font-size: var(--type-form); font-weight: 400; letter-spacing: -.025em; line-height: 1.15; }
-.loginPage .content > p { margin: 0; font-size: 16px; line-height: 1.6; color: #51465c; }
-.loginPage .content form { gap: 20px; margin: 32px 0 0; text-align: left; }
-.loginPage .content label { gap: 10px; font-size: 15px; font-weight: 600; color: var(--plum); }
-.loginPage .content input { min-height: 52px; border: 1px solid #a1a1aa; border-radius: var(--radius-control); padding-inline: 20px; background: #faf8fc; font-weight: 400; transition: border-color .16s; }
-.loginPage .content input::placeholder { color: #65566e; opacity: 1; }
-.loginPage .content input:not(:placeholder-shown) { border-color: #a1a1aa; }
-.loginPage .content input:focus { background: #fff; }
-.page .content input:focus { border-color: var(--form-field-focus); outline: 1px solid var(--form-field-focus); outline-offset: -2px; box-shadow: none; }
-.loginPage .content button, .continueLink { min-height: 52px; border-radius: var(--radius-control); }
-.loginPage .content button[type=submit], .continueLink { margin-top: 8px; background: var(--purple); font-size: 14px; font-weight: 600; transition: background .16s; }
-.loginPage .content button[type=submit]:hover:not(:disabled), .continueLink:hover { background: var(--plum); }
-.loginPage .content .notice { margin: 20px 0; border: 0; border-radius: 10px; padding: 14px 16px; font-size: 14px; color: var(--plum); text-align: left; }
-.loginPage .content .notice[data-tone="error"] { background: #fff3f3; color: #842e42; }
-.loginPage .content .entryEyebrow { margin: 0 0 18px; color: var(--purple); font-size: 10px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
-.loginPage .content .invitationEmail { font-size: 15px; }
-.invitationEmail strong { overflow-wrap: anywhere; color: var(--plum); }
-.loginPage .content .passwordToggle { justify-self: end; min-height: 44px; margin: -12px 0 -16px; padding: 8px 0; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--purple); font-size: 14px; }
-.loginPage .content .retryButton { margin-top: 20px; padding: 10px 24px; background: #fff; color: var(--purple); font-size: 13px; }
-.entryLinks { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 20px; }
-.entryLinks a { display: inline-flex; align-items: center; min-height: 44px; color: var(--purple); font-size: 14px; }
-.loading { padding-block: 28px; }
-.loading::before { content: ''; display: block; width: 24px; height: 24px; margin: 0 auto 16px; border: 2px solid var(--mist); border-top-color: var(--purple); border-radius: 50%; animation: access-spin .9s linear infinite; }
-@keyframes access-spin { to { transform: rotate(360deg); } }
-.loginFooter a { color: var(--purple); text-decoration: underline; text-underline-offset: 3px; }
-.continueLink { display: flex; align-items: center; justify-content: center; padding: 14px 20px; color: #fff; margin-block: 28px 16px; }
-.loginFooter { width: min(440px, calc(100% - 64px)); margin: 0 auto; padding: 20px 0 28px; background: transparent; text-align: center; color: #51465c; font-size: 12px; }
-.loginFooter summary { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; min-width: 76px; padding: 10px 18px; border-radius: var(--radius-control); background: #f5f3f7; color: #534a5d; list-style: none; font-size: 14px; cursor: pointer; }
-.loginFooter summary::-webkit-details-marker { display: none; }
-.loginFooter summary:focus-visible { outline: 3px solid var(--purple); outline-offset: 4px; }
-.loginFooter details p { margin: 16px auto; max-width: 360px; line-height: 1.7; }
-.loginFooter > p { margin: 16px 0 0; }
-@media (max-width: 620px) {
-  .loginPage .main { width: 100%; min-height: 0; margin: 0; padding: 36px 24px; border-radius: 0; background: #fff; }
-  .loginPage .content { padding: 0; border-radius: 0; box-shadow: none; }
-  .loginPage .content h1 { font-size: var(--type-form); }
-  .loginPage .content > p { font-size: 15px; }
-  .loginFooter { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .loading::before { animation: none; }
-  .loginPage .content input, .loginPage .content button[type=submit], .continueLink { transition: none; }
-}
-
-.content form .passwordFeedback { margin: -12px 0 0; font-size: 13px; line-height: 1.5; color: #51465c; }
-.content form .passwordFeedback[data-invalid="true"] { color: #842e42; }
-.loginPage .content input[aria-invalid="true"] { border-color: #842e42; }
-
-/* Returning-member flow: a white card within a purple-and-gold color field. */
-.focusedLogin .main {
-  position: relative; isolation: isolate;
-  width: calc(100% - 48px); min-height: 640px; margin-top: 0; padding: 56px 24px;
-  /* Broad, overlapping pools of color: amethyst, lilac light and warm gold. */
-  background:
-    radial-gradient(ellipse 72% 105% at -8% 112%, #321743 0%, #583072 32%, transparent 70%),
-    radial-gradient(ellipse 68% 95% at 108% -8%, #694083 0%, transparent 72%),
-    radial-gradient(ellipse 76% 76% at 92% 108%, #d7a955 0%, #f0d9a5 34%, transparent 72%),
-    radial-gradient(ellipse 64% 74% at 16% -12%, #d4bee9 0%, transparent 74%),
-    linear-gradient(125deg, #80569e 0%, #c4a9db 36%, #eee4f1 57%, #fbefcf 76%, #b98e4c 100%);
-}
-.focusedLogin .content { position: relative; z-index: 1; width: min(464px, 100%); padding: 32px 48px; border-radius: 24px; box-shadow: 0 18px 32px -16px rgb(41 24 51 / 30%); }
-.focusedLogin .content h1 { margin: 0; font-size: 34px; line-height: 1.15; scroll-margin-top: 144px; }
-.focusedLogin .content > p { line-height: 1.75; }
-.focusedLogin .content h1 ~ p:not(.membershipPrompt) { margin-top: 16px; }
-.focusedLogin .content .signInForm { display: block; margin: 24px 0 0; }
-.loginFields { display: grid; gap: 24px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.loginFields:disabled { opacity: .7; }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.page :is(a, button, summary):focus-visible { outline: 2px solid #166bff; outline-offset: 4px; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 88px; padding: 20px 40px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.brand img { object-fit: contain; }
+.headerHelp { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.skip { position: absolute; top: -100px; left: 24px; z-index: 10; padding: 12px; background: #fff; }
+.skip:focus { top: 16px; }
+.main { flex: 1; display: grid; place-items: center; padding: 32px 24px 48px; }
+.main::before, .main::after { display: none; }
+.card { width: min(536px, 100%); min-width: 0; background: #fff; border-radius: 12px; box-shadow: 0 12px 34px rgb(0 0 0 / 14%); }
+.content { width: min(320px, calc(100% - 64px)); margin: 0 auto; padding: 48px 0 36px; }
+.content h1 { margin: 0; color: var(--account-ink); font-family: var(--account-display), Arial, sans-serif; font-size: 36px; font-weight: 500; letter-spacing: -.04em; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.content p { margin: 20px 0 0; color: var(--account-muted); overflow-wrap: anywhere; text-align: center; }
+.content .membershipPrompt { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 4px; margin: 14px 0 0; color: var(--account-ink); font-size: 14px; line-height: 24px; }
+.membershipPrompt a, .textLink { color: var(--account-blue); }
+.membershipPrompt a:hover, .textLink:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cardFooter { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; border-top: 1px solid #f0f0f2; border-radius: 0 0 12px 12px; padding: 10px 24px; background: #fff; color: var(--account-ink); font-size: 12px; }
+.cardFooter a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 2px; }
+.pageFooter { padding: 20px 24px max(24px, env(safe-area-inset-bottom)); background: transparent; color: var(--account-muted); text-align: center; font-size: 12px; }
+.signInForm, .accountForm { margin: 32px 0 0; text-align: left; }
+.loginFields { display: grid; gap: 20px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .loginField { display: grid; gap: 8px; min-width: 0; }
-.focusedLogin .content .loginField label { font-size: 14px; }
-.focusedLogin .content .loginField input { min-height: 48px; padding: 12px 16px; border-color: #c5bec9; border-radius: 8px; background: #fff; line-height: 1.4; transition: border-color .15s, box-shadow .15s; scroll-margin-block: 144px 32px; }
-.focusedLogin .content .loginField input:focus { border-color: var(--purple); outline: none; box-shadow: 0 0 0 4px rgb(86 53 120 / 20%); }
-.focusedLogin .content .loginField input[aria-invalid="true"] { border-color: #842e42; box-shadow: 0 0 0 4px rgb(132 46 66 / 20%); }
 .floatingControl { position: relative; }
-.focusedLogin .content .floatingControl label { position: absolute; top: 50%; left: 16px; max-width: calc(100% - 32px); transform: translateY(-50%); padding: 0; color: #65566e; font-size: 16px; font-weight: 400; line-height: 1.4; pointer-events: none; white-space: nowrap; transition: top .15s, left .15s, font-size .15s, padding .15s; }
-.focusedLogin .content .floatingControl input:focus + label,
-.focusedLogin .content .floatingControl input:not(:placeholder-shown) + label,
-.focusedLogin .content .floatingControl input:autofill + label { top: 0; left: 12px; padding: 0 4px; background: #fff; font-size: 14px; }
-.passwordControl { position: relative; }
-.focusedLogin .content .passwordControl input { padding-right: 76px; }
-.focusedLogin .content .revealPassword { position: absolute; right: 2px; top: 2px; min-width: 60px; min-height: 44px; padding: 8px; border: 0; background: transparent; color: var(--purple); font: inherit; font-size: 13px; font-weight: 600; }
-.focusedLogin .content .revealPassword:hover { background: var(--mist); }
-.focusedLogin .content .revealPassword:focus-visible { outline-offset: -2px; }
-.loginHelp { justify-self: end; display: inline-flex; align-items: center; min-height: 44px; margin-top: -18px; color: var(--purple); font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
-.focusedLogin .content .signInButton { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 50px; margin-top: -8px; border-radius: 12px; font-size: 15px; }
-.socialSignIn { margin-top: 16px; text-align: center; }
-.signInDivider { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; color: var(--muted); font-size: 12px; line-height: 16px; }
-.signInDivider::before, .signInDivider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.focusedLogin .content .googleButton { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; padding: 10px 12px; border: 1px solid #747775; border-radius: 12px; background: #fff; color: #1f1f1f; font: inherit; font-size: 14px; font-weight: 500; opacity: 1; cursor: not-allowed; }
-.googleButton img { display: block; flex: none; width: 20px; height: 20px; object-fit: contain; }
-.googleButtonLabel { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px; }
-.focusedLogin .content .comingSoon { display: inline-block; padding: 2px 7px; border-radius: 20px; background: var(--mist); color: var(--purple); font-size: 10px; font-weight: 600; line-height: 16px; white-space: nowrap; }
-.focusedLogin .content .membershipPrompt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; }
-.membershipPrompt a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--purple); font-weight: 600; }
-.membershipPrompt a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.membershipPrompt svg { flex: none; }
-.focusedLogin .content .loginErrors { margin: 0 0 22px; padding: 14px 16px; border-left: 3px solid #842e42; background: #fff3f3; color: #842e42; font-size: 14px; line-height: 1.6; scroll-margin-top: 144px; }
-.loginErrors:focus { outline: 2px solid #842e42; outline-offset: 3px; }
+.loginField input { display: block; width: 100%; height: 54px; padding: 20px 15px 5px; border: 1px solid #8b8daa; border-radius: 6px; background: #fff; color: var(--account-ink); font: inherit; font-size: 16px; line-height: 1.4; transition: border-color .15s, box-shadow .15s; scroll-margin-block: 24px; }
+.floatingControl label { position: absolute; top: 50%; left: 16px; max-width: calc(100% - 32px); transform: translateY(-50%); color: var(--account-muted); font-size: 16px; font-weight: 400; line-height: 1.4; pointer-events: none; transition: top .15s, font-size .15s; }
+.floatingControl input:focus + label,
+.floatingControl input:not(:placeholder-shown) + label,
+.floatingControl input:autofill + label { top: 15px; font-size: 12px; }
+.loginField input:hover:not(:disabled) { border-color: var(--account-blue); }
+.loginField input:focus { border-color: #166bff; outline: 2px solid #166bff; outline-offset: 2px; box-shadow: none; }
+.loginField input[aria-invalid=true] { border-color: var(--account-error); }
+.loginField input[aria-invalid=true]:focus { outline-color: var(--account-error); }
+.loginField input:disabled { color: var(--account-muted); background: #fafafa; }
+.passwordControl input { padding-right: 70px; }
+.passwordControl label { max-width: calc(100% - 90px); }
+.content button { font-family: inherit; cursor: pointer; }
+.content button:disabled { cursor: wait; }
+.content .revealPassword { position: absolute; top: 5px; right: 2px; min-width: 60px; min-height: 44px; padding: 8px; border: 0; border-radius: 4px; background: transparent; color: var(--account-ink); font-size: 12px; }
+.revealPassword:hover:not(:disabled) { text-decoration: underline; }
+.page .revealPassword:focus-visible { outline-offset: -4px; }
+.loginHelp { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; margin-block: -16px -6px; text-decoration: underline; text-underline-offset: 2px; }
+.signInButton, .accountSubmit, .continueLink { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 44px; padding: 11px 16px; border: 1px solid transparent; border-radius: 6px; background: var(--account-blue); color: #fff; font-size: 14px; font-weight: 500; line-height: 20px; text-align: center; transition: background .15s; }
+.signInButton:hover:not(:disabled), .accountSubmit:hover:not(:disabled), .continueLink:hover { background: #2445df; }
+.signInButton:disabled, .accountSubmit:disabled { background: #647eff; }
+.continueLink { margin-top: 28px; }
+.secondary, .retryButton { display: block; width: 100%; min-height: 44px; margin-top: 20px; padding: 10px 16px; border: 1px solid var(--account-blue); border-radius: 6px; background: #fff; color: var(--account-blue); font-size: 14px; }
+.secondary:hover:not(:disabled), .retryButton:hover:not(:disabled) { background: #f4f6ff; }
+.passwordToggle { justify-self: end; min-height: 44px; margin: -12px 0; padding: 8px 0; border: 0; background: transparent; color: var(--account-ink); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.content .invitationEmail { margin-top: 28px; font-size: 13px; line-height: 1.6; }
+.invitationEmail strong { color: var(--account-ink); font-weight: 500; }
+.content .invitationIntro { margin-top: 32px; font-size: 15px; line-height: 1.7; }
+.accountHelp { margin-top: 24px; border-top: 1px solid #eeeef1; padding-top: 8px; text-align: center; }
+.accountHelp summary { min-height: 44px; padding-block: 12px; color: var(--account-muted); font-size: 12px; cursor: pointer; }
+.content .accountHelp p { margin: 4px 0; font-size: 13px; line-height: 1.7; }
+.accountHelp a { color: var(--account-blue); text-decoration: underline; text-underline-offset: 3px; }
+.textLink, .accountBackLink { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 16px; font-size: 14px; }
+.accountBackLink:hover { text-decoration: underline; text-underline-offset: 3px; }
+.accountTextButton { display: block; width: 100%; min-height: 44px; margin-top: 12px; padding: 8px; border: 0; background: transparent; color: var(--account-blue); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.content .fieldHint, .content .fieldFeedback { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 12px; line-height: 1.5; text-align: left; }
+.fieldFeedback svg { flex: none; }
+.content .fieldFeedback[data-invalid=true], .content .loginFieldError { color: var(--account-error); }
+.content .loginFieldError { margin: 0; font-size: 13px; text-align: left; }
+.content .notice, .content .loginErrors { margin: 20px 0; padding: 12px 14px; border: 1px solid #c7e5d2; border-radius: 6px; background: #f0faf3; color: #225835; font-size: 13px; line-height: 1.6; text-align: left; }
+.content .notice[data-tone=error], .content .loginErrors { border-color: #f2c5cd; background: #fff4f5; color: var(--account-error); }
+.content .loginErrors { margin: 0 0 24px; scroll-margin-block: 24px; }
+.loginErrors:focus { outline: 2px solid var(--account-error); outline-offset: 3px; }
 .loginErrors ul { padding-left: 18px; margin: 8px 0 0; }
 .loginErrors li + li { margin-top: 6px; }
 .loginErrors a { text-decoration: underline; text-underline-offset: 3px; }
-.focusedLogin .content .loginFieldError { margin: 0; color: #842e42; font-size: 13px; line-height: 1.6; }
-.focusedLogin .content .accountForm { display: block; margin: 24px 0 0; }
-.accountForm .loginFields { gap: 20px; }
-.focusedLogin .content .fieldHint, .focusedLogin .content .fieldFeedback { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
-.focusedLogin .content .fieldFeedback[data-invalid=true] { color: #842e42; }
-.focusedLogin .content .accountSubmit { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 50px; margin: 0; border-radius: 12px; font-size: 14px; }
-.focusedLogin .content .continueLink { border-radius: 12px; min-height: 50px; }
-.accountBackLink { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 16px; color: var(--purple); font-size: 13px; }
-.accountBackLink:hover { text-decoration: underline; text-underline-offset: 4px; }
-.focusedLogin .content .accountTextButton { display: block; width: 100%; min-height: 44px; margin-top: 12px; padding: 8px; border: 0; background: transparent; color: var(--purple); font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
-.accountHelp { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-.accountHelp summary { min-height: 44px; padding-block: 12px; color: var(--purple); font-size: 13px; cursor: pointer; }
-.accountHelp p { margin: 0 0 8px; font-size: 13px; line-height: 1.7; }
-.accountHelp a { color: var(--purple); text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 620px) {
-  .focusedLogin .main { flex: none; width: calc(100% - 16px); min-height: 0; margin: 0 auto; padding: 32px 16px; border-radius: 32px; }
-  .focusedLogin .content { margin: 0 auto; padding: 28px 24px; }
-  .focusedLogin .content h1 { font-size: 28px; }
-  .focusedLogin .content .signInForm { margin-top: 24px; }
+.content .loading { padding-block: 28px; }
+.loading::before { content: ''; display: block; width: 28px; height: 28px; margin: 0 auto 16px; border: 2px solid #e6eaff; border-top-color: var(--account-blue); border-radius: 50%; animation: access-spin .8s linear infinite; }
+.buttonSpinner { width: 16px; height: 16px; flex: none; border: 2px solid rgb(255 255 255 / 35%); border-top-color: #fff; border-radius: 50%; animation: access-spin .8s linear infinite; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes access-spin { to { transform: rotate(360deg); } }
+@media (max-width: 600px) {
+  .page { background: #fff; }
+  .header { min-height: 72px; padding: 12px 24px; gap: 12px; }
+  .brand { gap: 5px; }
+  .brand img:first-child { width: 32px; height: 32px; }
+  .brand img:last-child { width: 104px; height: 36px; }
+  .headerHelp { font-size: 12px; }
+  .main { align-items: start; padding: 16px 24px 32px; }
+  .card { width: min(320px, 100%); border-radius: 0; box-shadow: none; }
+  .content { width: 100%; padding: 4px 0 36px; }
+  .content h1 { font-size: 30px; }
+  .cardFooter { padding: 16px 0 0; gap: 0 12px; }
+  .pageFooter { padding-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .focusedLogin .content .floatingControl label, .focusedLogin .content .loginField input { transition: none; }
+  .loading::before, .buttonSpinner { animation: none; }
+  .floatingControl label, .loginField input, .signInButton, .accountSubmit, .continueLink { transition: none; }
 }

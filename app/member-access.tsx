@@ -157,8 +157,9 @@ export default function MemberAccess({ mode }: { mode: Mode }) {
 
   const isSignup = mode === "signup";
   const invitationProblem = isSignup && ready && local && !invitedEmail && !!error;
-  const title = isSignup ? (created ? "You’re part of WisConnect." : invitationProblem ? "Let’s get you connected." : "Activate your member account.")
-    : user ? "You’re signed in." : "Log in to your account";
+  const needsInvitation = invitationProblem && !token.current;
+  const title = isSignup ? (created ? "You’re part of WisConnect." : "Sign up")
+    : user ? "You’re signed in." : "Log in";
   const retryAccess = () => { if (isSignup) setReady(false); setError(""); setSessionError(""); setSessionAttempt(value => value + 1); };
 
   return <AccountShell title={title} busy={!ready || busy}>
@@ -168,11 +169,12 @@ export default function MemberAccess({ mode }: { mode: Mode }) {
           <Link className={styles.continueLink} href="/contact">Contact WisConnect</Link>
           <Link className={styles.textLink} href="/join">Explore membership</Link>
         </> : <>
-          {(error || sessionError) && (isSignup || !!user) && <p className={styles.notice} data-tone="error" role="alert">{error || sessionError}</p>}
+          {isSignup && !created && <p className={styles.membershipPrompt}><span>Already have an account?</span><Link href="/login/">Log in</Link></p>}
+          {(error || sessionError) && !needsInvitation && (isSignup || !!user) && <p className={styles.notice} data-tone="error" role="alert">{error || sessionError}</p>}
           {message && <p className={styles.notice} data-tone="success" role="status">{message}</p>}
           {isSignup ? <>
             {invitedEmail && !created && <>
-              <p className={styles.invitationEmail}>Your invitation is for <strong>{invitedEmail}</strong>.</p>
+              <p className={styles.invitationEmail}>Create your member account for<br/><strong>{invitedEmail}</strong></p>
               <form className={styles.accountForm} onSubmit={submit} aria-label="Create your member account">
                 <fieldset disabled={busy} className={styles.loginFields}>
                 <legend className={styles.srOnly}>Activate your member account</legend>
@@ -185,26 +187,26 @@ export default function MemberAccess({ mode }: { mode: Mode }) {
                   <p id="password-match" className={styles.fieldFeedback} data-invalid={confirmationBlurred && confirmation !== password} role="status">{confirmation ? confirmation === password ? <><Icon kind="check" size={16}/> Passwords match</> : "Passwords do not match yet." : "Enter the same password again."}</p>
                 </AccountField>
                 <button className={styles.passwordToggle} type="button" aria-pressed={showPasswords} aria-controls="new-password confirm-password" onClick={()=>setShowPasswords(value=>!value)}>{showPasswords ? "Hide passwords" : "Show passwords"}</button>
-                <button className={styles.accountSubmit} type="submit" disabled={busy}>{busy ? "Creating your account…" : "Create my account"}<Icon kind="arrow" size={16}/></button>
+                <button className={styles.accountSubmit} type="submit" disabled={busy}>{busy && <span className={styles.buttonSpinner} aria-hidden="true"/>}{busy ? "Creating your account…" : "Create account"}</button>
                 </fieldset>
               </form>
             </>}
             {invitationProblem && <>
-              <p>Open the invitation from your cooperative administrator. If it has expired or was already used, ask for a fresh link.</p>
+              <p className={styles.invitationIntro}>{needsInvitation ? "WisConnect member accounts are created by invitation. Open the link in your invitation email to get started." : "If your invitation has expired or was already used, ask your cooperative administrator for a fresh link."}</p>
               {token.current && <button className={styles.retryButton} type="button" onClick={retryAccess}>Check invitation again</button>}
-              <Link className={styles.continueLink} href="/contact">Get help with your invitation</Link>
+              <Link className={styles.continueLink} href={needsInvitation ? "/join/" : "/contact/"}>{needsInvitation ? "Explore membership" : "Get help with your invitation"}</Link>
             </>}
-            <Link className={created ? styles.continueLink : styles.textLink} href="/login">{created ? "Sign in to your account" : "Already activated? Sign in"}</Link>
+            {created && <Link className={styles.continueLink} href="/login/">Log in to your account</Link>}
             {!created && <details className={styles.accountHelp}><summary>Need help with your invitation?</summary><p>Use the invitation from your cooperative administrator to activate your account. <Link href="/contact">Contact WisConnect</Link> if you need help.</p></details>}
           </> : !user ? <>
             {sessionError && <button className={styles.retryButton} type="button" onClick={retryAccess}>Try connecting again</button>}
+            <p className={styles.membershipPrompt}><span>Don’t have an account?</span><Link href="/signup/">Sign up</Link></p>
             <LoginForm busy={busy} error={error || sessionError} onEdit={() => setError("")} onSignIn={(email, password) => action(async () => {
               const result: User = await api("/login", "POST", { email, password });
               setSessionError("");
               setUser(result);
               if (mode === "login") location.assign("/dashboard/");
             })}/>
-            <p className={styles.membershipPrompt}><span>New to WisConnect?</span><Link href="/join">Explore membership <Icon kind="arrow" size={16}/></Link></p>
           </> : <>
             <p>You’re already signed in as {user.email}.</p>
             <Link className={styles.continueLink} href="/dashboard">Open member workspace</Link>
