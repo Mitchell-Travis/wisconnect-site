@@ -4,6 +4,7 @@ import LocalInboxLink from '../local-inbox-link';
 import { useEffect, useRef, useState } from "react";
 import Icon from "./workspace-icon";
 import DataState from "./data-state";
+import TableLoading from "./table-loading";
 import styles from "./dashboard.module.css";
 
 export type Invitation = { id: number; email: string; expires_at: string; status: string; source_application_id?: number | null };
@@ -124,5 +125,5 @@ function InvitationColumns() {
   return <thead><tr><th scope="col">Recipient</th><th scope="col">Status</th><th scope="col">Expires</th><th scope="col"><span className={styles.visuallyHidden}>Actions</span></th></tr></thead>;
 }
 function InvitationsLoading() {
-  return <div role="status"><span className={styles.visuallyHidden}>Loading invitations…</span><div className={styles.memberTableScroll} aria-hidden="true"><table className={`${styles.memberTable} ${styles.directorySkeleton}`}><InvitationColumns/><tbody>{[0,1,2].map(row => <tr key={row}><td><div className={styles.skeletonPerson}><i/><span><i/></span></div></td><td><i/></td><td><i/></td><td><i/></td></tr>)}</tbody></table></div></div>;
+  return <TableLoading columns={<InvitationColumns/>} title="Loading invitations…"/>;
 }

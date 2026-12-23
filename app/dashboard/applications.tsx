@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { accountRequest } from '../account-api';
 import styles from './dashboard.module.css';
 import DataState from './data-state';
+import TableLoading from './table-loading';
 import Icon from './workspace-icon';
 
 const statuses = {new: 'New', reviewing: 'Reviewing', waiting: 'Waiting for information'};
@@ -65,7 +66,7 @@ function ApplicationColumns() {
   return <thead><tr>{['Applicant','Review status','Reviewer','Submitted'].map(label=><th scope="col" key={label}>{label}</th>)}<th scope="col"><span className={styles.visuallyHidden}>Actions</span></th></tr></thead>;
 }
 function ApplicationsLoading() {
-  return <div role="status"><span className={styles.visuallyHidden}>Loading introductions…</span><div className={styles.memberTableScroll} aria-hidden="true"><table className={`${styles.memberTable} ${styles.applicationTable} ${styles.directorySkeleton}`}><ApplicationColumns/><tbody>{[0,1,2].map(row=><tr key={row}>{[0,1,2,3,4].map(column=><td key={column}><i/></td>)}</tr>)}</tbody></table></div></div>;
+  return <TableLoading columns={<ApplicationColumns/>} title="Loading introductions…"/>;
 }
 
 function ReviewDialog({id,onClose,request,canInvite}: {id: number; onClose: ()=>void; request: typeof accountRequest; canInvite:boolean}) {

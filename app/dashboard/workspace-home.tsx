@@ -8,7 +8,7 @@ import type { MemberRecord } from "./member-profile";
 import type { Invitation } from "./invitations";
 import type { InquiryPage } from "./contact-inbox";
 import Icon from "./workspace-icon";
-import { assetPath } from "../assets";
+import DataState from "./data-state";
 import styles from "./dashboard.module.css";
 
 type Resource<T> = { data: T | null; error: string; loading: boolean };
@@ -58,13 +58,13 @@ export default function WorkspaceHome({ admin, onViewChange, onReviewApplication
   </section>;
 
   function state<T>(resource: Resource<T>) {
-    if (resource.loading) return <p className={styles.overviewState} role="status">Loading…</p>;
+    if (resource.loading) return <DataState state="loading" title="Loading records…"/>;
     if (resource.error) return <div className={styles.overviewState} role="alert"><p>{resource.error}</p><button type="button" className={styles.textButton} onClick={() => setAttempt(value => value + 1)}>Try again</button></div>;
     return null;
   }
 
   return <div className={styles.operationsOverview}>
-    <section aria-labelledby="overview-attention-title">
+    <section className={styles.attentionPanel} aria-labelledby="overview-attention-title">
       <header className={styles.attentionHeading}><div><h2 id="overview-attention-title">Needs your attention</h2><p>New introductions, invitations and follow-up across the cooperative.</p></div><button className={styles.textButton} type="button" disabled={applications.loading || stats.loading} onClick={() => setAttempt(value => value + 1)}>Refresh</button></header>
       <div className={styles.attentionList}>
         <button className={styles.attentionRow} type="button" onClick={onReviewApplications}>

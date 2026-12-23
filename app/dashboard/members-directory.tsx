@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { accountRequest } from '../account-api';
 import styles from './dashboard.module.css';
 import DataState from './data-state';
+import TableLoading from './table-loading';
 import Icon from './workspace-icon';
 import MemberProfile, { MemberRecord } from './member-profile';
 export type { MemberRecord } from './member-profile';
@@ -37,24 +38,23 @@ export default function MembersDirectory({ onInvite }: { onInvite: () => void })
     restoreFocus.current = null;
   }, [loading, selected, directory]);
   const filtered = Boolean(search || status !== 'all');
-  const ready = !loading && !error;
   const clearFilters = () => {setQuery('');setSearch('');setStatus('all');setPage(1);requestAnimationFrame(() => searchInput.current?.focus({preventScroll: true}));};
   return <section ref={directoryElement} tabIndex={-1} className={styles.membersDirectory} aria-label="Member directory">
     <div className={styles.directoryPanel}>
-    <header className={styles.directoryPanelHeading}><h2>Member accounts{ready && directory && <span>{directory.total}</span>}</h2><span>{filtered ? 'Filtered results' : 'All accounts'}</span></header>
+    <header className={styles.visuallyHidden}><h2>Member accounts</h2></header>
     <form className={styles.directoryFilters} aria-label="Search members" onSubmit={event => { event.preventDefault(); setSearch(query.trim()); setPage(1); }}>
-      <label className={styles.directorySearch}><span className={styles.visuallyHidden}>Search members</span><Icon kind="search"/><input ref={searchInput} type="search" maxLength={100} placeholder="Search by name or email…" value={query} onChange={event => setQuery(event.target.value)}/></label>
-      <label><span className={styles.visuallyHidden}>Account status</span><select value={status} onChange={event => {setStatus(event.target.value); setPage(1);}}><option value="all">All accounts</option><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
+      <label className={styles.directorySearch}><span className={styles.visuallyHidden}>Search members</span><Icon kind="search"/><input ref={searchInput} type="search" maxLength={100} placeholder="Search by name or email…" value={query} onChange={event => setQuery(event.target.value)}/>{loading && directory && <span className={styles.tableSearchLoading} role="status" aria-label="Updating members"/>}</label>
+      <label><span className={styles.visuallyHidden}>Account status</span><select value={status} onChange={event => {setStatus(event.target.value); setPage(1);}}><option value="all">All accounts{directory ? ` (${directory.total})` : ""}</option><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
       <button className={styles.secondaryAction} type="submit">Search</button>
       {(search || status !== 'all') && <button className={styles.textButton} type="button" onClick={clearFilters}>Clear filters</button>}
     </form>
     <div className={styles.directoryResults} aria-busy={loading}>
-    {loading ? <DirectoryLoading/> : error ? <DataState state="error" title="Could not load members" description={error}><button className={styles.secondaryAction} onClick={() => setAttempt(value => value + 1)}>Try again</button></DataState> : <>
+    {loading && !directory ? <DirectoryLoading/> : error ? <DataState state="error" title="Could not load members" description={error}><button className={styles.secondaryAction} onClick={() => setAttempt(value => value + 1)}>Try again</button></DataState> : <>
       {directory?.items.length ? <div className={styles.memberTableScroll} role="region" aria-label="Members" tabIndex={0}><table className={styles.memberTable}><caption className={styles.visuallyHidden}>Cooperative accounts</caption>
         <DirectoryColumns/>
         <tbody>{directory.items.map(member => <tr key={member.id}><td><div className={styles.memberPerson}><span className={styles.memberAvatar} aria-hidden="true">{member.name.trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]).join('').toUpperCase()}</span><span><strong>{member.name}</strong><small>{member.email}</small></span></div></td><td><span className={styles.roleBadge}>{accessLabel(member)}</span></td><td><span className={member.active ? styles.activeAccount : styles.inactiveAccount}>{member.active ? 'Active' : 'Inactive'}</span></td><td><button data-member-id={member.id} className={styles.textButton} aria-label={`View profile for ${member.name}`} onClick={() => setSelected(member)}>View profile<Icon kind="chevron"/></button></td></tr>)}</tbody>
       </table></div> : <DirectoryEmpty filtered={filtered} page={page} onClear={clearFilters} onInvite={onInvite} onFirstPage={() => setPage(1)}/> }
-      <div className={styles.directoryPagination}><p role="status">{directory?.total || 0} {directory?.total === 1 ? 'account' : 'accounts'}{Boolean(directory?.total) && <> · Page {page} of {Math.max(1, Math.ceil((directory?.total || 0) / (directory?.page_size || 25)))}</>}</p>{(Boolean(directory?.total) || page > 1) && <div className={styles.paginationActions}><button className={styles.secondaryAction} disabled={page === 1} onClick={() => setPage(value => value - 1)}>Previous</button><button className={styles.secondaryAction} disabled={!directory || page * directory.page_size >= directory.total} onClick={() => setPage(value => value + 1)}>Next</button></div>}</div>
+      <div className={styles.directoryPagination}><p role="status">{directory?.total || 0} {directory?.total === 1 ? 'account' : 'accounts'}{Boolean(directory?.total) && <> · Page {page} of {Math.max(1, Math.ceil((directory?.total || 0) / (directory?.page_size || 25)))}</>}</p>{(Boolean(directory?.total) || page > 1) && <div className={styles.paginationActions}><button className={styles.secondaryAction} disabled={loading || page === 1} onClick={() => setPage(value => value - 1)}>Previous</button><button className={styles.secondaryAction} disabled={loading || !directory || page * directory.page_size >= directory.total} onClick={() => setPage(value => value + 1)}>Next</button></div>}</div>
     </>}
     </div>
     </div>
@@ -66,12 +66,7 @@ function DirectoryColumns() {
   return <thead><tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col">Account status</th><th scope="col"><span className={styles.visuallyHidden}>Actions</span></th></tr></thead>;
 }
 export function DirectoryLoading() {
-  return <div role="status">
-    <span className={styles.visuallyHidden}>Loading members…</span>
-    <div className={styles.memberTableScroll} aria-hidden="true"><table className={`${styles.memberTable} ${styles.directorySkeleton}`}><DirectoryColumns/><tbody>{[0,1,2].map(row => <tr key={row}>
-      <td><div className={styles.skeletonPerson}><i/><span><i/><i/></span></div></td><td><i/></td><td><i/></td><td><i/></td>
-    </tr>)}</tbody></table></div>
-  </div>;
+  return <TableLoading columns={<DirectoryColumns/>} title="Loading members…"/>;
 }
 export function DirectoryEmpty({filtered, page, onClear, onInvite, onFirstPage}: {filtered: boolean; page: number; onClear: () => void; onInvite: () => void; onFirstPage: () => void}) {
   const pastEnd = page > 1;

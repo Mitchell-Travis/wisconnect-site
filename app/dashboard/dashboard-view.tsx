@@ -16,6 +16,7 @@ import SectionPreview from "./section-preview";
 import WorkspaceHome from "./workspace-home";
 import Icon from "./workspace-icon";
 import DataState from "./data-state";
+import WorkspaceSearch from "./workspace-search";
 import ThemeToggle from "./theme-toggle";
 import { InviteDialog, InvitationsList, Invitation } from "./invitations";
 import MembersDirectory from "./members-directory";
@@ -24,7 +25,8 @@ import AccountSessions from "./account-sessions";
 import ContactInbox, { Inquiry, InquiryPage } from "./contact-inbox";
 import { memberItems, sections, SectionKey, View } from "./sections";
 
-const inter = localFont({ src: "./fonts/InterVariable.woff2", weight: "100 900", style: "normal", display: "swap" });
+const madefor = localFont({ src: "./fonts/WixMadeforText.ttf", weight: "400 800", style: "normal", display: "swap" });
+const madeforDisplay = localFont({ src: "./fonts/WixMadeforDisplay.ttf", weight: "400 800", style: "normal", display: "swap", variable: "--workspace-display" });
 
 export type { View } from "./sections";
 type User = WorkspaceUser;
@@ -56,8 +58,8 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
   const mobileMenu = useRef<HTMLDialogElement>(null);
   const mobileMenuButton = useRef<HTMLButtonElement>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [overviewDate, setOverviewDate] = useState("");
-  const [greeting, setGreeting] = useState("Welcome back");
+  const [memberNavigationOpen, setMemberNavigationOpen] = useState(["members", "invitations"].includes(view));
+  const [searchOpen, setSearchOpen] = useState(false);
   const [adminDevelopmentOpen, setAdminDevelopmentOpen] = useState(() => ["payments", "investments", "projects", "documents"].includes(view));
   const [navTooltip, setNavTooltip] = useState<{label: string; top: number; left: number} | null>(null);
   const [openPanel, setOpenPanel] = useState<"account" | "notifications" | null>(null);
@@ -77,11 +79,14 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
   const pageTitle = preview ? preview.title : view === "home" ? "Overview" : view === "account" ? "Settings" : view === "invitations" ? "Invitations" : "Support";
 
   useEffect(() => {
-    if (view !== "home" || user.role !== "admin") return;
-    const now = new Date();
-    setOverviewDate(new Intl.DateTimeFormat(undefined, {weekday: "long", month: "long", day: "numeric"}).format(now));
-    setGreeting(now.getHours() < 12 ? "Good morning" : now.getHours() < 18 ? "Good afternoon" : "Good evening");
-  }, [view, user.role]);
+    const shortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" && !document.querySelector("dialog[open]")) {
+        event.preventDefault(); setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
 
   useEffect(() => {
     const close = () => { setOpenPanel(null); mobileMenu.current?.close(); };
@@ -120,9 +125,10 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
     if (!panel) return;
     const rect = trigger.getBoundingClientRect();
     if (next === "account") {
-      panel.style.left = `${Math.max(8, Math.min(rect.left, innerWidth - 288))}px`;
-      panel.style.maxHeight = `${Math.max(120, rect.top - 12)}px`;
-      panel.style.bottom = `${innerHeight - rect.top + 4}px`;
+      panel.style.left = `${Math.max(8, Math.min(rect.right - 280, innerWidth - 288))}px`;
+      panel.style.top = `${rect.bottom + 8}px`;
+      panel.style.bottom = "auto";
+      panel.style.maxHeight = `${Math.max(120, innerHeight - rect.bottom - 24)}px`;
     } else {
       panel.style.top = `${rect.bottom + 8}px`;
       panel.style.right = `${Math.max(16, innerWidth - rect.right)}px`;
@@ -133,8 +139,10 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
 
   function selectView(next: View, status: "all" | "new" = "all") {
     setApplicationStatus(status);
+    if (["members", "invitations"].includes(next)) setMemberNavigationOpen(true);
     if (["payments", "investments", "projects", "documents"].includes(next)) setAdminDevelopmentOpen(true);
     setOpenPanel(null);
+    setNavTooltip(null);
     mobileMenu.current?.close();
     onViewChange(next);
     requestAnimationFrame(() => { workspace.current?.scrollTo(0, 0); if (innerWidth < 640) window.scrollTo(0, 0); heading.current?.focus({ preventScroll: true }); });
@@ -149,17 +157,25 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
     if (label) setNavTooltip(current => current?.label === label && current.top === rect.top + rect.height / 2 ? current : {label, top: rect.top + rect.height / 2, left: rect.right + 8});
   }
 
-  return <div className={`${inter.className} ${styles.dashboard}`} data-dashboard-view={view} data-sidebar-collapsed={sidebarCollapsed}>
+  return <div className={`${madefor.className} ${madeforDisplay.variable} ${styles.dashboard}`} data-dashboard-view={view} data-sidebar-collapsed={sidebarCollapsed} data-workspace-style="wix">
     <a className={styles.skip} href="#dashboard-content">Skip to dashboard</a>
     <aside className={styles.sidebar} aria-label="Member workspace">
-      <Link className={styles.brand} href="/" aria-label="WisConnect home"><img src={assetPath("logo-horizontal.webp")} alt="WisConnect" width="154" height="36" /><span className={styles.brandMark} aria-hidden="true">W</span></Link>
-      <button className={styles.sidebarToggle} type="button" aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!sidebarCollapsed} aria-controls="dashboard-navigation" onClick={() => { setNavTooltip(null); setSidebarCollapsed(value => !value); }}><Icon kind="sidebar"/><span className={styles.navText}>Collapse sidebar</span></button>
-      <div className={styles.workspaceIdentity}><span className={styles.workspaceMark} aria-hidden="true">W</span><span className={styles.navText}><strong>WisConnect</strong><small>{user.role === "admin" || isStaff ? "Cooperative workspace" : "Member workspace"}</small></span></div>
+      <div className={styles.sidebarTools}><span className={styles.navText}>Workspace</span>
+        <button className={styles.sidebarToggle} type="button" aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!sidebarCollapsed} aria-controls="dashboard-navigation" onClick={() => { setNavTooltip(null); setSidebarCollapsed(value => !value); }}><Icon kind="sidebar"/></button>
+      </div>
+      <div className={styles.workspaceIdentity}><span className={styles.workspaceMark} aria-hidden="true">W</span><span className={styles.navText}><strong>{user.role === "admin" || isStaff ? "Cooperative workspace" : "Your member workspace"}</strong><small>{role}</small></span></div>
       <nav id="dashboard-navigation" className={styles.navigation} aria-label="Dashboard navigation" onPointerOver={event => showNavTooltip(event.target)} onPointerLeave={() => setNavTooltip(null)} onFocus={event => showNavTooltip(event.target)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setNavTooltip(null); }} onScroll={() => setNavTooltip(null)}>
         <button type="button" data-tooltip="Overview" aria-label="Overview" aria-current={view === "home" ? "page" : undefined} onClick={() => selectView("home")}><Icon kind="home" /><span className={styles.navText}>Overview</span></button>
         {user.role === "admin" ? <>
+          <p className={`${styles.navigationLabel} ${styles.navText}`}>Cooperative</p>
           <div role="group" aria-label="Core admin menu">
-            {adminCoreItems.map(key => <button key={key} type="button" data-tooltip={adminItemLabel(key)} aria-label={adminItemLabel(key)} aria-current={activeItem === key ? "page" : undefined} onClick={() => selectView(key)}><Icon kind={adminItemIcon(key)} /><span className={styles.navText}>{adminItemLabel(key)}</span></button>)}
+            {adminCoreItems.map(key => key === "members" ? <div key={key}>
+              <button type="button" className={styles.navigationMore} data-tooltip="Members" aria-label="Members" aria-expanded={memberNavigationOpen} aria-controls="member-navigation" data-active={memberArea || undefined} onClick={() => { if (sidebarCollapsed) { setSidebarCollapsed(false); selectView("members"); return; } setMemberNavigationOpen(value => !value); if (!memberNavigationOpen) selectView("members"); }}><Icon kind="people"/><span className={styles.navText}>Members</span><Icon className={styles.moreChevron} kind="chevron"/></button>
+              <div id="member-navigation" className={styles.navigationSubmenu} role="group" aria-label="Member management" hidden={!memberNavigationOpen || sidebarCollapsed}>
+                <button type="button" aria-current={view === "members" ? "page" : undefined} onClick={() => selectView("members")}>Member directory</button>
+                <button type="button" aria-current={view === "invitations" ? "page" : undefined} onClick={() => selectView("invitations")}>Invitations</button>
+              </div>
+            </div> : <button key={key} type="button" data-tooltip={adminItemLabel(key)} aria-label={adminItemLabel(key)} aria-current={activeItem === key ? "page" : undefined} onClick={() => selectView(key)}><Icon kind={adminItemIcon(key)} /><span className={styles.navText}>{adminItemLabel(key)}</span></button>)}
           </div>
           <button className={styles.navigationMore} type="button" data-tooltip="In development" aria-label="In development" aria-expanded={adminDevelopmentOpen} aria-controls="admin-development-navigation" data-active={developmentArea || undefined} onClick={() => setAdminDevelopmentOpen(open => !open)}><Icon kind="more"/><span className={styles.navText}>In development</span><Icon className={styles.moreChevron} kind="chevron"/></button>
           <div id="admin-development-navigation" className={styles.navigationSubmenu} role="group" aria-label="In development" hidden={!adminDevelopmentOpen}>
@@ -169,7 +185,19 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
         <div className={styles.navigationDivider}/>
         <button type="button" data-tooltip="Help & support" aria-label="Help & support" aria-current={view === "help" ? "page" : undefined} onClick={() => selectView("help")}><Icon kind="help" /><span className={styles.navText}>Help & support</span></button>
       </nav>
-      <div className={styles.sidebarAccount}>
+      <div className={styles.sidebarBottom}>
+        <button type="button" onClick={() => selectView("account")} aria-label="Account settings" aria-current={view === "account" ? "page" : undefined} title={sidebarCollapsed ? "Account settings" : undefined}><Icon kind="settings"/><span className={styles.navText}>Account settings</span></button>
+        <Link href="/" target="_blank" rel="noopener noreferrer" aria-label="View website (opens in a new tab)" title={sidebarCollapsed ? "View website" : undefined}><Icon kind="external"/><span className={styles.navText}>View website</span></Link>
+      </div>
+    </aside>
+
+    <header className={styles.workspaceHeader} aria-label="Workspace context">
+      <Link className={styles.headerBrand} href="/" aria-label="WisConnect home"><img src={assetPath("logo-nav.webp")} alt="WisConnect" width="120" height="40"/></Link>
+      <button className={styles.workspaceHomeButton} type="button" onClick={() => selectView("home")} title="Open workspace overview">WisConnect <span>{role}</span></button>
+      <button type="button" className={styles.workspaceSearch} onClick={() => setSearchOpen(true)}><Icon kind="search"/><span>Search workspace</span><kbd>⌘ K</kbd></button>
+      <button className={styles.headerHelp} type="button" onClick={() => selectView("help")} aria-label="Help & support"><Icon kind="help"/></button>
+      <button ref={notificationsButton} className={styles.notificationsButton} type="button" aria-controls="notifications-panel" onClick={event => togglePanel("notifications", event.currentTarget)} aria-label="Notifications" aria-haspopup="dialog" aria-expanded={openPanel === "notifications"}><Icon kind="bell" /></button>
+      <div className={`${styles.sidebarAccount} ${styles.headerAccount}`}>
         <button ref={accountButton} className={styles.identity} type="button" aria-controls="account-menu" onClick={event => togglePanel("account", event.currentTarget)} aria-label={`Account menu for ${user.name}`} aria-haspopup="menu" aria-expanded={openPanel === "account"} onKeyDown={event => {
           if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); if (openPanel !== "account") togglePanel("account", event.currentTarget); }
         }}>
@@ -198,11 +226,6 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
           <div className={styles.accountMenuFooter}><ThemeToggle onSelect={() => { setOpenPanel(null); accountButton.current?.focus(); }} /><button type="button" role="menuitem" tabIndex={-1} disabled={busy} onClick={onSignOut}>{busy ? <span className={styles.spinner} aria-hidden="true" /> : <Icon kind="logout" />}{busy ? "Signing out…" : "Sign out"}</button></div>
         </div>
       </div>
-    </aside>
-
-    <header className={styles.workspaceHeader} aria-label="Workspace context">
-      <span>WisConnect</span><span aria-hidden="true">/</span><strong>{pageTitle}</strong>
-      <button ref={notificationsButton} className={styles.notificationsButton} type="button" aria-controls="notifications-panel" onClick={event => togglePanel("notifications", event.currentTarget)} aria-label="Notifications" aria-haspopup="dialog" aria-expanded={openPanel === "notifications"}><Icon kind="bell" /></button>
     </header>
     <header className={styles.mobileHeader}>
       <button ref={mobileMenuButton} type="button" className={styles.mobileBack} aria-label="Open workspace menu" aria-haspopup="dialog" aria-expanded="false" onClick={() => { mobileMenu.current?.showModal(); mobileMenu.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true }); mobileMenuButton.current?.setAttribute("aria-expanded", "true"); }}><Icon kind="menu"/></button>
@@ -241,15 +264,20 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
             <a href="#account-support"><Icon kind="help" />Support</a>
           </div>
         </div>}
-        <header className={`${styles.heading} ${view === "home" && user.role === "admin" ? styles.overviewHero : ""}`}>
-          <div className={styles.overviewWelcome}>{view === "home" && user.role === "admin" && <p className={styles.overviewDate}>{overviewDate}</p>}<h1 ref={heading} tabIndex={-1}><span className={styles.desktopPageTitle}>{view === "account" ? "Account settings" : view === "home" && user.role === "admin" ? `${greeting}, ${firstName}` : pageTitle}</span><span className={styles.mobilePageTitle}>{view === "home" ? `Hi, ${firstName}` : view === "account" ? "Account settings" : pageTitle}</span></h1>
-            {view !== "account" && <p><span className={styles.desktopPageSubtitle}>{preview ? preview.subtitle : view === "home" ? (user.role === "admin" ? "Here’s what’s happening across WisConnect." : "Your account and cooperative information.") : view === "invitations" ? "Manage access invitations." : "Account help and cooperative information."}</span><span className={styles.mobilePageSubtitle}>{view === "home" ? "Your workspace" : preview?.subtitle || (view === "invitations" ? "Manage access invitations." : "Account help and cooperative information.")}</span></p>}
+        <header className={`${styles.heading} ${view === "home" ? styles.overviewHero : ""}`}>
+          <div className={styles.overviewWelcome}><h1 ref={heading} tabIndex={-1}><span className={styles.desktopPageTitle}>{view === "account" ? "Account settings" : view === "home" ? `Welcome, ${firstName}` : pageTitle}</span><span className={styles.mobilePageTitle}>{view === "home" ? `Hi, ${firstName}` : view === "account" ? "Account settings" : pageTitle}</span></h1>
+            {view !== "account" && view !== "home" && <p>{preview?.subtitle || (view === "invitations" ? "Manage access invitations." : "Account help and cooperative information.")}</p>}
           </div>
-          {can(user,"invitations.manage") && view === "home" && <button className={styles.primaryAction} type="button" onClick={() => setInviteOpen(true)}>Invite member <Icon kind="plus" /></button>}
-          {view === "home" && user.role === "admin" && <div className={styles.overviewVisual} aria-hidden="true"><img src={assetPath("cooperative-shop.jpg")} alt="" width="1600" height="1067" /></div>}
+          {view === "home" && <>
+            <button type="button" className={styles.overviewSearch} onClick={() => setSearchOpen(true)}><Icon kind="search"/><span>What would you like to work on?</span><Icon kind="arrow"/></button>
+            <div className={styles.overviewShortcuts} aria-label="Workspace shortcuts">
+              {(user.role === "admin" ? ["applications", "members", "inquiries"] as const : isStaff ? staffItems.slice(0, 3) : memberItems).map(key => <button key={key} type="button" onClick={() => selectView(key)}>{navInfo(key).title}</button>)}
+            </div>
+          </>}
+          {can(user,"invitations.manage") && (view === "home" || memberArea) && <button className={styles.primaryAction} type="button" onClick={() => setInviteOpen(true)}>Invite member <Icon kind="plus" /></button>}
         </header>
         {error && <p className={styles.error} role="alert">{error}</p>}
-        {user.role === "admin" && memberArea && <MemberNavigation view={view} onViewChange={selectView} onInvite={() => setInviteOpen(true)}/>}
+        {user.role === "admin" && memberArea && <MemberNavigation view={view} onViewChange={selectView}/>}
         {user.role === "admin" && financeArea && <div className={styles.areaNavigation} role="group" aria-label="Finance">
           {([['payments', 'Payments'], ['investments', 'Investments']] as const).map(([key, label]) => <button key={key} type="button" aria-current={view === key ? "page" : undefined} onClick={() => selectView(key)}>{label}</button>)}
         </div>}
@@ -283,18 +311,23 @@ export default function DashboardView({ user, busy, error, onSignOut, view, onVi
           <Link className={styles.textButton} href="/">Visit the WisConnect website <Icon kind="arrow" /></Link>
           <h3>What’s available right now?</h3><p>Your account details and sign-in access are connected. Cooperative updates, business management, and marketplace tools are not connected yet.</p>
         </section>}
-        <p className={styles.localNote}>WisConnect member workspace <span aria-hidden="true">·</span> Local development</p>
+        <p className={styles.localNote}>WisConnect Holding Cooperative</p>
       </div>
     </main>
     {sidebarCollapsed && navTooltip && typeof document !== "undefined" ? createPortal(<div className={styles.navTooltip} role="tooltip" style={{top: navTooltip.top, left: navTooltip.left}}>{navTooltip.label}</div>, document.body) : null}
+    {searchOpen && <WorkspaceSearch pages={[
+      {key: "home", title: "Overview", icon: "home"},
+      ...(user.role === "admin" ? [...adminCoreItems, "invitations" as const, ...adminDevelopmentItems] : isStaff ? staffItems : memberItems).map(key => ({key, title: navInfo(key).title, icon: navInfo(key).icon})),
+      {key: "account", title: "Account settings", icon: "settings"}, {key: "help", title: "Help & support", icon: "help"},
+    ]} onClose={() => setSearchOpen(false)} onSelect={selectView}/>}
     {inviteOpen && can(user,"invitations.manage") && <InviteDialog sendInvitation={sendInvitation} onSent={() => setInvitationsVersion(value => value + 1)} onClose={() => setInviteOpen(false)} />}
   </div>;
 }
 
 export function DashboardGate({ error, onRetry }: { error: string; onRetry: () => void }) {
-  return <div className={`${inter.className} ${styles.dashboard}`}>
-    <aside className={styles.sidebar} aria-label="WisConnect"><Link className={styles.brand} href="/"><img src={assetPath("logo-horizontal.webp")} alt="WisConnect" width="154" height="36" /></Link></aside>
-    <header className={styles.workspaceHeader}><span>WisConnect</span></header>
-    <main className={styles.workspace}><div className={styles.content}><DataState state={error ? "error" : "loading"} title={error ? "Could not load your workspace" : "Loading your workspace…"} description={error || undefined}>{error && <button className={styles.secondaryAction} type="button" onClick={onRetry}>Try again</button>}</DataState></div></main>
+  return <div className={`${madefor.className} ${madeforDisplay.variable} ${styles.dashboard}`} data-workspace-style="wix" data-workspace-gate="true">
+    <header className={styles.workspaceHeader} aria-label="Workspace context"><Link className={styles.headerBrand} href="/"><img src={assetPath("logo-nav.webp")} alt="WisConnect" width="120" height="40"/></Link><span className={styles.gateContext}>Member workspace</span></header>
+    <aside className={styles.sidebar} aria-hidden="true"><div className={styles.gateNavigation}>{[0,1,2,3,4,5].map(item => <span key={item}/>)}</div></aside>
+    <main className={styles.workspace}><div className={styles.gateContent}><DataState state={error ? "error" : "loading"} title={error ? "Could not load your workspace" : "Loading your workspace…"} description={error || undefined}>{error && <button className={styles.secondaryAction} type="button" onClick={onRetry}>Try again</button>}</DataState></div></main>
   </div>;
 }

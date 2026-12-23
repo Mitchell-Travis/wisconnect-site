@@ -5,6 +5,7 @@ import { newRequestId } from '../local-api';
 import { assetPath } from '../assets';
 import type { PublicBusiness } from '../businesses';
 import DataState from './data-state';
+import TableLoading from './table-loading';
 import styles from './dashboard.module.css';
 
 type PublicFields = Omit<PublicBusiness, 'id'>;
@@ -38,7 +39,7 @@ export default function Businesses({request=accountRequest,canPublish=true}:{req
       <button className={styles.secondaryAction}>Search</button><button type="button" disabled={loading} className={styles.textButton} onClick={()=>setAttempt(value=>value+1)}>Refresh</button>
       {(search||status!=='all')&&<button type="button" className={styles.textButton} onClick={()=>{setQuery('');setSearch('');setStatus('all');setPage(1);}}>Clear filters</button>}
     </form>
-    <div aria-busy={loading}>{loading?<DataState state="loading" title="Loading businesses…"/>:error?<DataState state="error" title="Could not load businesses" description={error}><button className={styles.secondaryAction} onClick={()=>setAttempt(value=>value+1)}>Try again</button></DataState>:<>
+    <div aria-busy={loading}>{loading?<TableLoading columns={<thead><tr>{["Business","Owner account","Publication","Actions"].map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>} title="Loading businesses…"/>:error?<DataState state="error" title="Could not load businesses" description={error}><button className={styles.secondaryAction} onClick={()=>setAttempt(value=>value+1)}>Try again</button></DataState>:<>
       {result?.items.length?<div className={styles.memberTableScroll} tabIndex={0} role="region" aria-label="Business records"><table className={styles.memberTable}><thead><tr><th>Business</th><th>Owner account</th><th>Publication</th><th><span className={styles.visuallyHidden}>Actions</span></th></tr></thead><tbody>{result.items.map(row=><tr key={row.id}><td><strong>{row.public.name}</strong><small>{row.public.location} · {row.public.sector}</small></td><td>{row.owner_name||'Not linked'}</td><td><span className={styles.roleBadge}>{labels[row.status]}</span>{row.status==='published'&&row.has_unpublished_changes&&<small>Unpublished edits</small>}</td><td><button className={styles.textButton} aria-label={`Edit ${row.public.name}`} onClick={()=>setSelected(row.id)}>Edit business</button></td></tr>)}</tbody></table></div>:<DataState state="empty" title="No businesses found" description="Try another search or add a business draft."/>}
       <footer className={styles.directoryPagination}><p role="status">{result?.total??0} businesses · Page {page}</p><div className={styles.paginationActions}><button className={styles.secondaryAction} disabled={page===1} onClick={()=>setPage(value=>value-1)}>Previous</button><button className={styles.secondaryAction} disabled={!result||page*25>=result.total} onClick={()=>setPage(value=>value+1)}>Next</button></div></footer>
     </>}</div>
