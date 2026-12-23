@@ -43,5 +43,11 @@
       "width": 1200,
       "height": 1600
     }
-  ]
+  ],
+  "heroRetinaAsset": {
+    "source": "IMG_6895 (1).HEIC",
+    "asset": "roseland-building-1600.webp",
+    "width": 1600,
+    "height": 2133
+  }
 }
