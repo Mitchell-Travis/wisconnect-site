@@ -67,7 +67,7 @@ export default function MemberProfile({ memberId, onSaved, accountLayout = false
     <span className={styles.visuallyHidden} role="status">{saving ? 'Saving changes…' : ''}</span>
     {memberId !== undefined && record.role === 'member' && !record.capabilities?.length && <section className={styles.profileAccess} aria-label="Account access">
       <header className={styles.profilePanelHeading}><h3>Account access</h3></header><div className={styles.profileFormBody}><p>{record.active ? 'Active' : 'Inactive'} · This controls sign-in access, not membership approval or dues.</p>
-      {confirmAccess ? <div><p>{record.active ? 'Deactivate this account? They will be signed out on every device. Their profile and records will be retained.' : 'Reactivate this account? They will be able to sign in again with their existing password.'}</p>
+      {confirmAccess ? <div><p>{record.active ? 'Deactivate this account? They will be signed out on every device. Their profile and records will be retained.' : 'Reactivate this account? They will be able to sign in again with a code sent to their email.'}</p>
         <div className={styles.dialogActions}><button disabled={saving} className={styles.secondaryAction} onClick={() => setConfirmAccess(false)}>Cancel</button><button disabled={saving} className={styles.primaryAction} onClick={() => void save({active: !record.active, version: record.version}, `/members/${record.id}/access`)}>{saving ? 'Saving…' : record.active ? 'Confirm deactivation' : 'Confirm reactivation'}</button></div></div>
       : <button disabled={saving} className={styles.secondaryAction} onClick={() => setConfirmAccess(true)}>{record.active ? 'Deactivate account' : 'Reactivate account'}</button>}</div>
     </section>}
