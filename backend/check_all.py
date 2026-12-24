@@ -4,7 +4,7 @@ import sys
 
 
 CHECKS = (
-    "request_limits", "rate_limits", "auth", "foundation", "sessions",
+    "request_limits", "rate_limits", "auth", "email_login", "foundation", "sessions",
     "applications", "application_invitations", "businesses", "inquiries",
     "contact", "newsletter", "mail", "reports", "team", "hosting",
 )

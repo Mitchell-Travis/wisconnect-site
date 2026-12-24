@@ -39,7 +39,7 @@ export default function RecoveryForm() {
     </> : mode === 'invalid' ? <>
       <p className={styles.notice} data-tone="error" role="alert">This reset link is incomplete. Request a new link to continue.</p>
       <button className={styles.accountSubmit} type="button" onClick={requestFreshLink}>Request a new link <Icon kind="arrow" size={16}/></button>
-    </> : mode === 'done' ? <p>Your previous sessions have been signed out. Sign in using your new password.</p> : <>
+    </> : mode === 'done' ? <p>Your previous sessions have been signed out. Sign in using a code sent to your email.</p> : <>
       <p>{mode === 'request' ? 'Enter your member email and we’ll help you get back into your account.' : 'Choose a strong password to protect your member account.'}</p>
       <form className={styles.accountForm} key={`${mode}-${linkVersion}`} aria-label={mode === 'reset' ? 'Choose new password' : 'Request password reset'} onSubmit={async event => {
       event.preventDefault(); if(pending.current)return;

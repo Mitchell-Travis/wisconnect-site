@@ -109,3 +109,14 @@
 }
 
 @media (max-width: 560px) { .page { background: #fff; } }
+
+/* Email-code sign-in uses the same account card, fields and WisConnect buttons. */
+.content .codeIntro { margin-top: 20px; font-size: 14px; }
+.codeIntro strong { display: block; margin-top: 6px; color: var(--account-ink); font-weight: 600; overflow-wrap: anywhere; }
+.signInForm input[name=code] { font-size: 22px; letter-spacing: .25em; font-variant-numeric: tabular-nums; }
+.codeActions { margin-top: 12px; }
+.codeActions .accountTextButton { margin-top: 0; }
+.codeActions .accountTextButton:disabled { cursor: default; color: var(--account-muted); text-decoration: none; }
+.content .codeHelp { margin-top: 12px; font-size: 12px; line-height: 1.6; }
+.codeHelp a { text-decoration: underline; text-underline-offset: 3px; }
+.content .codeExpired { margin: 0; color: var(--account-error); font-size: 13px; text-align: left; }

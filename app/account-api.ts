@@ -2,7 +2,7 @@ import { fullApiAvailable, localApiUrl, requestSignal } from './local-api';
 export const accountAvailable = fullApiAvailable;
 
 export class ApiError extends Error {
-  constructor(message: string, public status: number) { super(message); }
+  constructor(message: string, public status: number, public retryAfter?: number) { super(message); }
 }
 
 export async function accountRequest(path: string, method = "GET", body?: object, signal?: AbortSignal) {
@@ -16,7 +16,10 @@ export async function accountRequest(path: string, method = "GET", body?: object
     });
     if (response.status >= 500) throw new ApiError("The account service is unavailable. Please try again in a moment.", response.status);
     const data = response.status === 204 ? null : await response.json();
-    if (!response.ok) throw new ApiError(data.detail || "Something went wrong. Please try again.", response.status);
+    if (!response.ok) {
+      const retry = Number(response.headers.get("Retry-After"));
+      throw new ApiError(data.detail || "Something went wrong. Please try again.", response.status, Number.isFinite(retry) && retry > 0 ? Math.min(retry, 3600) : undefined);
+    }
     return data;
   } catch (err) {
     if (signal?.aborted || err instanceof ApiError) throw err;

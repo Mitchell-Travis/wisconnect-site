@@ -15,7 +15,7 @@ from sqlalchemy import delete, func, or_, select
 
 from .auth import (AccountInput, Admin, DB, EmailInput, Input, ORIGIN, ProfileInput,
                    TokenInput, current_user, digest, now, password_hash, profile, throttle)
-from .models import AccountEvent, ContactInquiry, Invitation, LoginSession, PasswordReset, User
+from .models import EmailLoginCode, AccountEvent, ContactInquiry, Invitation, LoginSession, PasswordReset, User
 
 router = APIRouter(prefix="/auth")
 CurrentUser = Annotated[User, Depends(current_user)]
@@ -146,6 +146,7 @@ def update_access(member_id: int, data: AccessInput, user: Admin, db: DB):
         # Reactivation never revives an old session or password-reset link.
         db.execute(delete(LoginSession).where(LoginSession.user_id == row.id))
         db.execute(delete(PasswordReset).where(PasswordReset.user_id == row.id))
+        db.execute(delete(EmailLoginCode).where(EmailLoginCode.user_id == row.id))
         event(db, user.id, row.id, "account_reactivated" if row.active else "account_deactivated")
     db.commit()
     return member_profile(member_id, user, db)
@@ -205,7 +206,8 @@ def confirm_reset(data: ResetInput, db: DB):
     user.password_hash = password_hash(data.password)
     user.version += 1
     db.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
+    db.execute(delete(EmailLoginCode).where(EmailLoginCode.user_id == user.id))
     db.execute(delete(LoginSession).where(LoginSession.user_id == user.id))
     event(db, user.id, user.id, "password_reset_completed")
     db.commit()
-    return {"message": "Password updated. Sign in with your new password."}
+    return {"message": "Password updated. Sign in with a code sent to your email."}

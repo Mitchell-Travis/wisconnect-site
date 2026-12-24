@@ -112,6 +112,17 @@ class LoginSession(Base):
     client_name: Mapped[str] = mapped_column(String(80), server_default="Existing session")
 
 
+class EmailLoginCode(Base):
+    __tablename__ = "email_login_codes"
+    __table_args__ = (CheckConstraint("attempts BETWEEN 0 AND 5", name="email_login_code_attempts"),)
+    challenge_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True)
+    code_hash: Mapped[str] = mapped_column(String(64))
+    attempts: Mapped[int] = mapped_column(default=0, server_default="0")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class ContactInquiry(Base):
     __tablename__ = "contact_inquiries"
     __table_args__ = (CheckConstraint("status IN ('open', 'in_progress', 'closed')", name="inquiry_status"),)

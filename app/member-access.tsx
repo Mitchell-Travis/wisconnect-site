@@ -32,6 +32,7 @@ export default function MemberAccess({ mode }: { mode: Mode }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [created, setCreated] = useState(false);
+  const [loginCodeSent, setLoginCodeSent] = useState(false);
   const [showPasswords, setShowPasswords] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -130,12 +131,7 @@ export default function MemberAccess({ mode }: { mode: Mode }) {
         token.current = "";
         setPassword(""); setConfirmation("");
         setCreated(true);
-        setMessage("Your account is ready. Sign in with your email and the password you just chose.");
-      } else {
-        const result: User = await api("/login", "POST", { email: data.get("email"), password: data.get("password") });
-        form.reset();
-        setUser(result);
-        if (mode === "login") location.assign("/dashboard/");
+        setMessage("Your account is ready. Sign in with a code sent to your email.");
       }
     });
   }
@@ -159,7 +155,7 @@ export default function MemberAccess({ mode }: { mode: Mode }) {
   const invitationProblem = isSignup && ready && local && !invitedEmail && !!error;
   const needsInvitation = invitationProblem && !token.current;
   const title = isSignup ? (created ? "You’re part of WisConnect." : "Sign up")
-    : user ? "You’re signed in." : "Log in";
+    : user ? "You’re signed in." : loginCodeSent ? "Check your email" : "Log in";
   const retryAccess = () => { if (isSignup) setReady(false); setError(""); setSessionError(""); setSessionAttempt(value => value + 1); };
 
   return <AccountShell title={title} busy={!ready || busy}>
@@ -201,12 +197,12 @@ export default function MemberAccess({ mode }: { mode: Mode }) {
           </> : !user ? <>
             {sessionError && <button className={styles.retryButton} type="button" onClick={retryAccess}>Try connecting again</button>}
             <p className={styles.membershipPrompt}><span>Don’t have an account?</span><Link href="/signup/">Sign up</Link></p>
-            <LoginForm busy={busy} error={error || sessionError} onEdit={() => setError("")} onSignIn={(email, password) => action(async () => {
-              const result: User = await api("/login", "POST", { email, password });
+            <LoginForm busy={busy} error={error || sessionError} onEdit={() => setError("")} onStepChange={setLoginCodeSent} onSignIn={result => {
               setSessionError("");
               setUser(result);
               if (mode === "login") location.assign("/dashboard/");
-            })}/>
+            }}/>
+
           </> : <>
             <p>You’re already signed in as {user.email}.</p>
             <Link className={styles.continueLink} href="/dashboard">Open member workspace</Link>

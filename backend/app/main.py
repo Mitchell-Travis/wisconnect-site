@@ -24,6 +24,7 @@ from .sessions import router as sessions_router
 from .businesses import router as businesses_router
 from .reports import router as reports_router
 from .team import router as team_router
+from .email_login import router as email_login_router
 from .preview_config import HOSTED, GATEWAY_SECRET, ALLOWED_HOSTS, LAN_ORIGIN, LAN_HOST, allowed_client
 from .mail import validate_mail_config
 from .request_limits import RequestBodyLimitMiddleware, is_private_api
@@ -90,6 +91,8 @@ async def local_auth_boundary(request: Request, call_next):
 
 @app.exception_handler(RequestValidationError)
 async def invalid_input(request: Request, error: RequestValidationError):
+    if request.url.path.startswith("/auth/login-code/"):
+        return JSONResponse({"detail": "Enter a valid email address or the six-digit code from your latest sign-in email."}, status_code=422)
     if request.url.path.startswith("/auth/team"):
         return JSONResponse({"detail": "Check the account role, permissions, access status and version. Publishing requires business editing. Confirm your password to save."}, status_code=422)
     if request.url.path.startswith("/auth/reports"):
@@ -120,6 +123,7 @@ async def invalid_input(request: Request, error: RequestValidationError):
 
 
 app.include_router(router)
+app.include_router(email_login_router)
 app.include_router(contact_router)
 app.include_router(inquiries_router)
 app.include_router(newsletter_router)

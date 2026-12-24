@@ -11,7 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .access import STAFF_GRANTS, capabilities
 from .auth import Admin, DB, Input, now, password_matches, throttle
-from .models import AccountEvent, LoginSession, PasswordReset, TeamEvent, User
+from .models import EmailLoginCode, AccountEvent, LoginSession, PasswordReset, TeamEvent, User
 
 router = APIRouter(prefix="/auth/team")
 
@@ -107,6 +107,7 @@ def change(user_id: int, data: ChangeInput, user: Admin, db: DB):
         target.version += 1
         db.execute(delete(LoginSession).where(LoginSession.user_id == target.id))
         db.execute(delete(PasswordReset).where(PasswordReset.user_id == target.id))
+        db.execute(delete(EmailLoginCode).where(EmailLoginCode.user_id == target.id))
         db.add(TeamEvent(subject_id=target.id, actor_id=actor.id, actor_name=actor.name, before=before, after=after,
                          request_id=str(data.request_id), fingerprint=fingerprint, created_at=now()))
         db.add(AccountEvent(actor_id=actor.id, subject_id=target.id, action="team_access_changed", created_at=now()))

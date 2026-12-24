@@ -49,6 +49,21 @@ class HostedMail(unittest.TestCase):
             self.assertIn(self.origin + "/newsletter/#unsubscribe=test-unsubscribe", data[part])
             self.assertNotIn("re_test_only", data[part])
 
+    def test_sign_in_code(self):
+        self.msg.replace_header("Subject", "Your WisConnect sign-in code")
+        self.msg.set_content("Synthetic sign-in code: 012345. Expires in 10 minutes.")
+        transactional.sign_in_code_email(self.msg, "012345")
+        mail.send_message(self.msg)
+        payload = json.loads(self.http.request.call_args.args[2])
+        self.assertIn("012345", payload["text"])
+        self.assertIn("012345", payload["html"])
+        self.assertNotIn("012345", payload["subject"])
+        self.assertIn('lang="en"', payload["html"])
+        self.assertIn("10 minutes", payload["html"])
+        self.assertIn(self.origin + "/contact/", payload["html"])
+        self.assertNotIn("http://", payload["html"])
+        self.assertNotIn("?code=", payload["html"])
+
     def test_rejection_and_redirect(self):
         for code in (301, 401, 422, 429, 500):
             self.http.getresponse.return_value.status = code
