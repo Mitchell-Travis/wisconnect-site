@@ -9,7 +9,7 @@ import styles from './marketplace-enhancements.module.css';
 const SEEN_KEY = 'wisconnect-marketplace-invitation-seen';
 const JOINED_KEY = 'wisconnect-marketplace-waitlist-joined';
 
-export function MarketplaceInvitation({ children }: { children: ReactNode }) {
+export function MarketplaceInvitation({ children, autoInvite = true }: { children: ReactNode; autoInvite?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
   const scrollStyle = useRef('');
@@ -37,14 +37,14 @@ export function MarketplaceInvitation({ children }: { children: ReactNode }) {
     let seen = false;
     try { seen = Boolean(sessionStorage.getItem(SEEN_KEY) || localStorage.getItem(JOINED_KEY)); } catch { /* Keep manual signup available. */ }
     // Never interrupt a deep link, another dialog, or someone using a control.
-    const timer = !seen && !location.hash ? window.setTimeout(() => {
+    const timer = autoInvite && !seen && !location.hash ? window.setTimeout(() => {
       let joined = false;
       try { joined = Boolean(localStorage.getItem(JOINED_KEY)); } catch {}
       if (joined || document.visibilityState !== 'visible' || document.querySelector('dialog[open]') || document.activeElement?.matches('input,textarea,select,button,a,summary')) return;
       open();
     }, 12000) : undefined;
     return () => { window.clearTimeout(timer); restore(); };
-  }, [open, restore]);
+  }, [autoInvite, open, restore]);
 
   return <div className={styles.enhanced} onClick={event => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;

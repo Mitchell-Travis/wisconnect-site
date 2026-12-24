@@ -1,9 +1,7 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { useRef, useState } from 'react';
 import { assetPath } from '../assets';
-import { clearBusinessReturn, getBusinessReturn, rememberBusinessReturn } from '../business-return';
 import Icon from '../site-icon';
 import styles from './page.module.css';
 
@@ -45,23 +43,6 @@ type Collection = {
 
 export function MarketplacePreview({ collections }: { collections: Collection[] }) {
   const [active, setActive] = useState('Featured');
-  useLayoutEffect(() => {
-    const saved = getBusinessReturn();
-    if (!saved?.source.startsWith('market-item-')) return;
-    const collection = collections.find(store => store.id === saved.id);
-    const category = saved.source.startsWith('market-item-Featured-') ? 'Featured' : collection?.label;
-    if (category && category !== active) {
-      setActive(category);
-      return;
-    }
-    const restore = () => {
-      window.scrollTo({ top: saved.y, behavior: 'instant' });
-      document.getElementById(saved.source)?.focus({ preventScroll: true });
-    };
-    restore();
-    const frame = requestAnimationFrame(() => { restore(); clearBusinessReturn(); });
-    return () => cancelAnimationFrame(frame);
-  }, [active, collections]);
   const selection = collections.flatMap(store => {
     const items = active === 'Featured'
       ? store.items.filter(item => item.image === store.featured)
@@ -84,14 +65,10 @@ export function MarketplacePreview({ collections }: { collections: Collection[] 
           </div>
           <h3>{item.title}</h3>
         </a>
-        <Link className={styles.seller} href={store.path} id={`market-item-${active}-${index}`}
-          onClick={event => {
-            if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
-              rememberBusinessReturn(store.id, event.currentTarget);
-          }}>
+        <a className={styles.seller} href={store.path} id={`market-item-${active}-${index}`}>
           {store.portrait && <img src={assetPath(store.portrait)} width="28" height="28" alt="" loading="lazy"/>}
           {store.name}
-        </Link>
+        </a>
       </li>)}
     </ul>
   </>;

@@ -1,0 +1,109 @@
+.storePage { --paper: #fff9ee; --ink: #35251f; --font-display: var(--font-sans); --type-page: clamp(52px, 5.8vw, 90px); --type-heading: clamp(32px, 3.3vw, 48px); color: #2d2038; background: white; font-family: var(--font-sans); }
+.storePage[data-store=momentum] { --paper: #f7f5dc; --ink: #263e2b; }
+.storePage[data-store=exquisite-catering] { --paper: #fff5e8; --ink: #563624; }
+.storePage[data-store=bdavis] { --paper: #eef4fb; --ink: #223e58; }
+.navigation { display: flex; align-items: center; justify-content: space-between; gap: 22px; min-height: 72px; padding: 12px clamp(20px, 5vw, 80px); border-bottom: 1px solid #e8e2ec; background: #fff; }
+.navigation a { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; font-size: 14px; color: #563578; }
+.navigation > span { font-size: 16px; letter-spacing: -.02em; }
+.navigation a:last-child { border-bottom: 1px solid #563578; }
+.businessBar { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 26px clamp(20px, 5vw, 80px); }
+.businessBar h1 { --type-page: clamp(26px, 2.4vw, 36px); margin: 0; }
+.businessBar nav { display: flex; align-items: center; gap: 32px; font-size: 14px; }
+.businessBar a { display: inline-flex; align-items: center; min-height: 44px; }
+.businessBar a:hover { color: #563578; }
+.hero { display: grid; grid-template-columns: 1fr 1fr; background: var(--paper); color: var(--ink); }
+.hero > .heroCopy { padding: clamp(36px, 6vw, 96px); align-self: center; }
+.heroMedia { overflow: hidden; position: relative; min-height: 540px; }
+.eyebrow { font-size: 12px; font-weight: 500; letter-spacing: .07em; line-height: 1.5; text-transform: uppercase; }
+.hero .eyebrow { margin: 0 0 26px; }
+.hero h2 { --type-heading: var(--type-page); margin: 0 0 26px; font: 400 var(--type-page)/1.02 var(--font-sans); letter-spacing: -.05em; }
+.hero .description { max-width: 490px; font-size: clamp(17px, 1.5vw, 22px); line-height: 1.5; margin: 0 0 28px; }
+.founder { display: flex; align-items: center; gap: 11px; font-size: 14px; line-height: 1.4; }
+.founder img { flex: none; border-radius: 50%; width: 40px; height: 40px; object-fit: cover; }
+.hero .cover { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.storePage[data-store=ilava] .cover { object-position: 50% 0%; }
+.heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin: 30px 0; }
+.merchantLink { display: flex; align-items: center; justify-content: center; gap: 16px; width: fit-content; border-radius: 40px; background: #563578; color: white; padding: 15px 26px; font-size: 16px; min-height: 54px; }
+.merchantLink:hover { background: #3d2556; }
+.websiteLink { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-size: 13px; color: #563578; text-decoration: underline; text-underline-offset: 5px; }
+.offerings, .story { scroll-margin-top: 96px; }
+.offerings, .related { width: min(calc(100% - 2 * clamp(20px, 5vw, 80px)), 1340px); margin: clamp(56px, 6vw, 96px) auto; }
+.offerings header { display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-bottom: 36px; }
+.offerings h2, .related h2 { margin: 0; letter-spacing: -.035em; }
+.offerings header p { max-width: 430px; font-size: 16px; line-height: 1.5; color: #6a5c72; margin: 0; }
+.offerings ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; padding: 0; margin: 0; list-style: none; }
+.productPhoto { aspect-ratio: 4/5; border-radius: 15px; overflow: hidden; background: #f5f0e9; }
+.productPhoto img { width: 100%; height: 100%; object-fit: cover; }
+.storePage[data-store=bdavis] .productPhoto img { object-fit: contain; padding: 15px; }
+.offerings h3 { --type-card: clamp(18px, 1.5vw, 23px); margin: 18px 0 9px; }
+.offerings li span { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #694a80; min-height: 36px; }
+.story { width: min(calc(100% - 2 * clamp(20px, 5vw, 80px)), 1340px); margin: 0 auto; padding: 32px 0; border-top: 1px solid #e8e2ec; border-bottom: 1px solid #e8e2ec; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
+.story > div { display: flex; align-items: center; gap: 20px; }
+.story img { border-radius: 50%; object-fit: cover; width: 64px; height: 64px; flex: none; }
+.story p { margin: 0 0 6px; color: #786682; font-size: 12px; }
+.story h2 { --type-heading: clamp(20px, 2vw, 28px); margin: 0; }
+.story a { display: inline-flex; align-items: center; gap: 12px; color: #563578; min-height: 44px; font-size: 15px; text-decoration: underline; text-underline-offset: 5px; }
+.related header { margin-bottom: 34px; }
+.related .eyebrow { margin: 0 0 18px; color: #786682; }
+.relatedGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.relatedPhoto { aspect-ratio: 1.45; border-radius: 15px; overflow: hidden; background: #f5f0e9; }
+.relatedPhoto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; }
+.relatedGrid a > span { display: block; font-size: 12px; color: #786682; margin: 18px 0 9px; }
+.relatedGrid h3 { --type-card: 25px; display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.relatedGrid h3 svg { flex: none; }
+.storePage a:focus-visible { outline: 2px solid #563578; outline-offset: 5px; }
+.waitlist { padding: clamp(56px, 6vw, 96px) clamp(20px, 5vw, 80px); scroll-margin-top: 90px; background: radial-gradient(ellipse at 85% 0%, #ffeac0, transparent 65%), linear-gradient(140deg, #f1e7fa, #fff4e6); }
+.waitlistInner { max-width: 1180px; margin: auto; display: grid; grid-template-columns: 1.1fr 1fr; gap: 10%; align-items: center; }
+.waitlist h2 { --type-heading: clamp(36px, 4vw, 58px); margin: 20px 0; }
+.waitlist p[data-type=intro] { max-width: 360px; font-size: 18px; line-height: 1.5; }
+.waitlist form > button[type=submit] { background: #563578; color: white; }
+.waitlist form > button[type=submit]:hover { background: #3d2556; }
+.waitlist form > button[type=submit]:disabled { opacity: .6; }
+@media (max-width: 900px) {
+  .navigation > span { display: none; }
+  .hero > .heroCopy { padding: 36px; }
+  .heroMedia { min-height: 510px; }
+  .storePage { --type-page: clamp(42px, 5.5vw, 62px); }
+  .offerings header { display: block; }
+  .offerings header p { margin-top: 18px; }
+  .offerings ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 22px; }
+  .story { align-items: flex-start; flex-direction: column; gap: 20px; }
+  .relatedGrid { gap: 18px; }
+  .relatedGrid h3 { --type-card: 20px; }
+  .waitlistInner { gap: 6%; }
+}
+@media (max-width: 600px) {
+  .navigation { min-height: 60px; padding: 9px 20px; gap: 10px; }
+  .navigation a { font-size: 12px; gap: 5px; }
+  .navigation a:last-child { font-size: 11px; }
+  .navigation svg { width: 15px; }
+  .businessBar { padding: 19px 24px; flex-wrap: wrap; gap: 8px 22px; }
+  .businessBar h1 { --type-page: 28px; }
+  .businessBar nav { gap: 24px; font-size: 13px; }
+  .hero { grid-template-columns: 1fr; }
+  .hero > .heroCopy { padding: 44px 24px; }
+  .hero .eyebrow { font-size: 10px; margin-bottom: 22px; }
+  .hero h2 { --type-page: clamp(48px, 13vw, 70px); margin-bottom: 22px; }
+  .hero .description { font-size: 18px; margin-bottom: 24px; }
+  .founder { font-size: 13px; }
+  .heroMedia { min-height: 0; aspect-ratio: 1; }
+  .merchantLink { font-size: 15px; min-height: 50px; }
+  .offerings h2, .related h2 { --type-heading: 34px; }
+  .offerings header p { font-size: 14px; }
+  .offerings ul { gap: 26px 15px; }
+  .productPhoto { border-radius: 11px; }
+  .offerings h3 { --type-card: 17px; }
+  .offerings li span { font-size: 12px; }
+  .story > div { gap: 15px; }
+  .story img { width: 52px; height: 52px; }
+  .story p { font-size: 11px; }
+  .relatedGrid { grid-template-columns: 1fr; gap: 32px; }
+  .relatedGrid h3 { --type-card: 25px; }
+  .waitlistInner { grid-template-columns: 1fr; gap: 30px; }
+  .waitlist h2 { --type-heading: 38px; }
+  .waitlist p[data-type=intro] { font-size: 17px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .productPhoto img, .relatedPhoto img { transition: transform .5s ease; }
+  @media (hover: hover) { .offerings a:hover img, .relatedGrid a:hover img { transform: scale(1.035); } }
+}

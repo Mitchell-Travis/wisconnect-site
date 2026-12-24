@@ -22,7 +22,10 @@ module.exports = {
   images: { unoptimized: true },
   ...(isHostedServer && publicOrigin === siteOrigins.main ? {
     async redirects() {
-      return [{source:'/marketplace/', destination:`${siteOrigins.marketplace}/`, permanent:true}];
+      return [
+        {source:'/marketplace/', destination:`${siteOrigins.marketplace}/`, permanent:true},
+        {source:'/storefronts/:slug/', destination:`${siteOrigins.marketplace}/storefronts/:slug/`, permanent:true, has:[{type:'host',value:new URL(siteOrigins.main).hostname}]},
+      ];
     },
     async rewrites() {
       const has = [{type:'host',value:marketplaceHost}];
