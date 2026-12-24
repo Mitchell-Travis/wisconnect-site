@@ -2,6 +2,7 @@
 !package.json
 !package-lock.json
 !next.config.js
+!site-origins.json
 !next-env.d.ts
 !tsconfig.json
 !postcss.config.mjs
