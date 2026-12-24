@@ -1,7 +1,7 @@
 'use client';
 
 import { contactEmail } from '../contact-email';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { localApiAvailable, localApiUrl, requestSignal } from '../local-api';
 import { useContactSubmission } from '../use-contact-submission';
 import styles from './page.module.css';
@@ -11,6 +11,7 @@ const message = 'Please add me to the WisConnect Marketplace waitlist and email 
 const recipient = contactEmail;
 
 export function MarketplaceWaitlist() {
+  const noteId = useId();
   const [online, setOnline] = useState<boolean | null>(null);
   const [stage, setStage] = useState<'form' | 'sending' | 'draft' | 'received' | 'test'>('form');
   const [name, setName] = useState('');
@@ -44,6 +45,9 @@ export function MarketplaceWaitlist() {
         throw new Error('Missing receipt');
       }
       setStage(data.test_mode ? 'test' : 'received');
+      if (!data.test_mode) {
+        try { localStorage.setItem('wisconnect-marketplace-waitlist-joined', '1'); } catch { /* Storage is optional. */ }
+      }
       setName('');
       setEmail('');
       submission.clear();
@@ -98,8 +102,8 @@ export function MarketplaceWaitlist() {
         pattern={'.+@.+\\.[a-zA-Z]{2,63}'} title="Enter an email address like name@example.com."
         value={email} onChange={event => setEmail(event.target.value)} disabled={busy}/>
     </label>
-    <small id="waitlist-note">{online ? 'By joining, you agree to receive an email when the marketplace opens.' : 'We’ll prepare a request for you to send from your email app.'}</small>
-    <button className={styles.button} aria-describedby="waitlist-note" disabled={online === null || busy} type="submit">
+    <small id={noteId}>{online ? 'By joining, you agree to receive an email when the marketplace opens.' : 'We’ll prepare a request for you to send from your email app.'}</small>
+    <button className={styles.button} aria-describedby={noteId} disabled={online === null || busy} type="submit">
       {busy ? 'Sending…' : online ? 'Join the waitlist' : 'Prepare email request'}
     </button>
     {error && <><p role="alert">{error}</p><button type="button" onClick={() => setStage('draft')}>Use email instead</button></>}

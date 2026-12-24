@@ -24,6 +24,7 @@ export function MarketplaceNavigation() {
       Marketplace <Icon kind="chevronDown" size={17}/>
     </button>
     <div id="marketplace-links" className={styles.links} data-open={expanded} onClick={() => setExpanded(false)}>
+      <a href="#storefronts">Storefronts</a>
       <a href="#preview">Preview</a>
       <a href="#member-subscriber">Member benefits</a>
       <a href="#marketplace-faq">FAQ</a>
