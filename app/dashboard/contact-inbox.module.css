@@ -13,7 +13,7 @@
 .iconButton { display:inline-grid; place-items:center; position:relative; flex-shrink:0; width:34px; height:34px; border:0; border-radius:7px; color:inherit; background:transparent; cursor:pointer; }
 .iconButton:hover { background:var(--workspace-soft); }
 .iconButton:disabled { opacity:.45; cursor:default; }
-.filterDot { position:absolute; width:6px; height:6px; border-radius:50%; background:var(--button-primary); top:5px; right:5px; }
+.filterTrigger { flex-shrink:0; min-height:36px; cursor:pointer; }
 .search { display:flex; align-items:center; gap:8px; background:var(--workspace-soft); border:1px solid var(--workspace-border); border-radius:7px; padding:0 10px; min-height:36px; }
 .search input { min-width:0; width:100%; height:34px; border:0!important; outline:0!important; background:transparent!important; color:inherit; box-shadow:none!important; padding:0!important; font:inherit; font-size:13px; }
 .search input::-webkit-search-cancel-button { -webkit-appearance:none; }
@@ -88,8 +88,8 @@
 .contactDetails dd a { color:inherit; }
 .contactDetails form { border-top:1px solid var(--workspace-border); padding-top:20px; }
 .contactDetails fieldset { display:grid; gap:16px; border:0; margin:20px 0; padding:0; min-width:0; }
-.contactDetails label,.filterFields label { display:grid; gap:7px; font-size:12px; color:var(--workspace-ink); }
-.contactDetails :is(input,select,textarea),.filterFields select { width:100%; min-width:0; min-height:38px; border:1px solid var(--workspace-border); border-radius:6px; color:inherit; font:inherit; font-size:12px; padding:9px 10px; background:var(--workspace-surface); }
+.contactDetails label { display:grid; gap:7px; font-size:12px; color:var(--workspace-ink); }
+.contactDetails :is(input,select,textarea) { width:100%; min-width:0; min-height:38px; border:1px solid var(--workspace-border); border-radius:6px; color:inherit; font:inherit; font-size:12px; padding:9px 10px; background:var(--workspace-surface); }
 .contactDetails input[type="date"] { appearance:none; }
 .contactDetails textarea { resize:vertical; line-height:1.6; }
 .contactDetails small,.saveError small { color:var(--workspace-muted); font-size:10px; line-height:1.6; }
@@ -102,12 +102,18 @@
 .saveError { margin:12px 0; font-size:12px; line-height:1.6; }
 .confirmation { padding:20px; background:var(--workspace-surface); border-bottom:1px solid var(--workspace-border); font-size:13px; line-height:1.6; }
 .confirmation>div { display:flex; flex-wrap:wrap; gap:8px; }
-.filterDialog,.discardDialog { width:min(440px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; border:1px solid var(--workspace-border); border-radius:12px; padding:0; color:var(--workspace-ink); background:var(--workspace-surface); }
-.filterDialog::backdrop,.discardDialog::backdrop { background:#11182766; }
-.filterDialog header { display:flex; justify-content:space-between; align-items:center; padding:20px; border-bottom:1px solid var(--workspace-border); }
-.filterDialog h2,.discardDialog h2 { font-size:18px; margin:0; }
-.filterFields { display:grid; gap:22px; padding:24px; }
-.filterDialog footer { display:flex; justify-content:space-between; gap:16px; padding:16px 24px; color:var(--workspace-ink); background:var(--workspace-soft); border-top:1px solid var(--workspace-border); }
+.filterDrawer { overflow:hidden; }
+.filterDrawer>header,.filterDrawer>div:last-child { flex-shrink:0; background:var(--workspace-surface); }
+.filterDrawer button { font-family:inherit; cursor:pointer; }
+.filterDrawer button:disabled { cursor:default; }
+.filterDrawer>header button { width:36px; height:36px; }
+.filterDrawer>div:last-child button { min-height:44px; font-size:13px; }
+.filterDrawer summary:focus-visible { outline:2px solid var(--workspace-muted); outline-offset:-3px; }
+.filterSummary { display:grid; gap:4px; min-width:0; }
+.filterSummary small { color:var(--workspace-muted); font-size:12px; font-weight:400; }
+.discardDialog { width:min(440px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); margin:auto; overflow:auto; border:1px solid var(--workspace-border); border-radius:12px; padding:0; color:var(--workspace-ink); background:var(--workspace-surface); }
+.discardDialog::backdrop { background:#11182766; }
+.discardDialog h2 { font-size:18px; margin:0; }
 .discardDialog { padding:24px; font-size:13px; line-height:1.7; }
 .discardDialog>div { display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:24px; }
 @container inbox (max-width:1050px) {
@@ -150,8 +156,7 @@
   .readerHeading h2 { font-size:14px; }
   .messageCard { padding:20px; }
   .contactDetails fieldset { grid-template-columns:1fr; }
-  .contactDetails :is(input,select,textarea),.filterFields select,.search input { font-size:16px; }
-  .filterDialog { width:100%; max-width:100%; height:100dvh; max-height:100dvh; margin:0; border-radius:0; }
-  .filterDialog footer { position:sticky; bottom:0; }
+  .contactDetails :is(input,select,textarea),.search input { font-size:16px; }
+  .filterTrigger,.filterDrawer>header button { min-width:44px; min-height:44px; }
   .iconButton { width:40px; height:40px; }
 }
