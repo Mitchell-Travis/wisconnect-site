@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { assetPath } from '../../assets';
-import { PublicSiteShell } from '../../public-site-shell';
+import { MarketplaceShell } from '../../marketplace/marketplace-shell';
 import { publicMetadata } from '../../seo';
-import { MAIN_SITE_ORIGIN, MARKETPLACE_ORIGIN } from '../../site-links';
+import { MARKETPLACE_ORIGIN } from '../../site-links';
 import Icon from '../../site-icon';
 import { marketplaceCollections } from '../../marketplace/marketplace-collections';
 import { storefrontDesign } from '../../marketplace/storefront-design';
@@ -35,7 +35,7 @@ export default async function StorefrontPage({ params }: Props) {
   const related = marketplaceCollections.filter(item => item.id !== slug);
   const design = storefrontDesign[store.id];
 
-  return <MarketplaceInvitation autoInvite={false}><PublicSiteShell mainSiteOrigin={MAIN_SITE_ORIGIN}><StorefrontMotion>
+  return <MarketplaceInvitation autoInvite={false}><MarketplaceShell><StorefrontMotion>
     <div className={styles.storePage} data-store={store.id}>
       <nav className={styles.navigation} aria-label="Storefront navigation">
         <a href={`${MARKETPLACE_ORIGIN}/?category=${store.id}#storefronts`}><Icon kind="arrowLeft" size={19}/>Back to marketplace</a>
@@ -57,5 +57,5 @@ export default async function StorefrontPage({ params }: Props) {
       <section className={styles.related} aria-labelledby="more-storefronts-title"><header data-motion-heading><p className={styles.eyebrow} data-type="label">More from our cooperative</p><h2 id="more-storefronts-title" data-motion-headline>Keep discovering.</h2></header><div className={styles.relatedGrid} data-motion-stagger>{related.map(item => <a key={item.id} href={item.path}><div className={styles.relatedPhoto}><img src={assetPath(item.cover)} alt={item.alt} width="640" height="480" loading="lazy"/></div><span>{item.label}</span><h3>{item.name}<Icon kind="arrow" size={20}/></h3></a>)}</div></section>
       <section id="waitlist" className={styles.waitlist} aria-labelledby="store-waitlist-title"><div className={styles.waitlistInner}><div data-motion-heading><p className={styles.eyebrow} data-type="label">WisConnect Marketplace / Coming soon</p><h2 id="store-waitlist-title" data-motion-headline>Good finds are<br/>just the beginning.</h2><p data-type="intro">Join the waitlist for an email when our shared marketplace opens.</p></div><div data-motion-enter><MarketplaceWaitlist/></div></div></section>
     </div>
-  </StorefrontMotion></PublicSiteShell></MarketplaceInvitation>;
+  </StorefrontMotion></MarketplaceShell></MarketplaceInvitation>;
 }

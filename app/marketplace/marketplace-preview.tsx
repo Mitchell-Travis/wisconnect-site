@@ -1,35 +1,9 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { assetPath } from '../assets';
 import Icon from '../site-icon';
 import styles from './page.module.css';
-
-export function MarketplaceNavigation() {
-  const [expanded, setExpanded] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
-  return <nav aria-label="Marketplace" className={styles.navigation}
-    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false); }}
-    onKeyDown={event => {
-      if (event.key === 'Escape' && expanded) {
-        setExpanded(false);
-        toggle.current?.focus();
-      }
-    }}>
-    <a href="#marketplace" className={styles.brand}>Marketplace</a>
-    <button ref={toggle} type="button" className={styles.menu} aria-expanded={expanded}
-      aria-controls="marketplace-links" onClick={() => setExpanded(!expanded)}>
-      Marketplace <Icon kind="chevronDown" size={17}/>
-    </button>
-    <div id="marketplace-links" className={styles.links} data-open={expanded} onClick={() => setExpanded(false)}>
-      <a href="#storefronts">Storefronts</a>
-      <a href="#preview">Preview</a>
-      <a href="#member-subscriber">Member benefits</a>
-      <a href="#marketplace-faq">FAQ</a>
-    </div>
-    <a className={styles.contact} href="#waitlist">Join the waitlist</a>
-  </nav>;
-}
 
 type Collection = {
   id: string;

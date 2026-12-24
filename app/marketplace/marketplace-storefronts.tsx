@@ -28,7 +28,7 @@ export function MarketplaceStorefronts({ collections }: { collections: Collectio
     if (category && collections.some(item => item.id === category)) setSelected(category);
   }, [collections]);
   const store = collections.find(item => item.id === selected) ?? collections[0];
-  return <section id="storefronts" className={styles.showcase} aria-labelledby="storefronts-title">
+  return <section id="storefronts" data-store={store.id} className={styles.showcase} aria-labelledby="storefronts-title">
     <div className={styles.inner}>
       <header className={styles.heading} data-motion-heading>
         <div><p className={styles.eyebrow} data-type="label">Meet the storefronts</p><h2 id="storefronts-title" data-motion-headline>Small businesses.<br/>A world to discover.</h2></div>

@@ -4,7 +4,8 @@ import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import Link from 'next/link';
 import Icon from './site-icon';
 import {assetPath} from './assets';
-import {MARKETPLACE_ORIGIN} from './site-links';
+import {MAIN_SITE_ORIGIN,MARKETPLACE_ORIGIN} from './site-links';
+import {marketplaceNavigation} from './marketplace/marketplace-navigation';
 import styles from './page.module.css';
 import menuStyles from './site-menu.module.css';
 
@@ -31,7 +32,7 @@ const allNavigationMenus = [
     {title:'Start a conversation',links:[{label:'Membership & partnerships',description:'Find your next step with WisConnect.',href:'#join'},{label:'Contact WisConnect',description:'Bring a question, an idea or a possibility.',href:'/contact'}]}
   ],feature:{image:'bdavis-collaboration-640.webp',title:'Bring what you know.',description:'Your experience, ideas and relationships can help shape what grows.'}}
 ] as const;
-const navigationMenus = [
+const cooperativeNavigation = [
   {...allNavigationMenus[0],groups:[
     {title:'Our purpose',links:[{label:'About WisConnect',description:'Independent businesses. Collective ambition.',href:'/about/'},{label:'Mission & vision',description:'Connecting Black women across Africa and the diaspora.',href:'/about/#mission-vision'}]},
     {title:'Our approach',links:[{label:'The cooperative model',description:'How businesses, members and communities connect.',href:'#cooperative-model'},{label:'Land · Capital · Communities',description:'The belief behind the work.',href:'#about'}]}
@@ -46,8 +47,15 @@ const navigationMenus = [
   ]},
   allNavigationMenus[4]
 ];
-export function SiteHeader({home=false,onMenuChange,mainSiteOrigin=''}:{home?:boolean;onMenuChange?:(open:boolean)=>void;mainSiteOrigin?:string}){
+export function SiteHeader({home=false,onMenuChange,mainSiteOrigin='',marketplace=false}:{home?:boolean;onMenuChange?:(open:boolean)=>void;mainSiteOrigin?:string;marketplace?:boolean}){
+  const navigationMenus = marketplace ? marketplaceNavigation : cooperativeNavigation;
   const resolveHref=(href:string)=>{
+    if(marketplace){
+      if(href==='/')return `${MARKETPLACE_ORIGIN}/`;
+      if(href.startsWith('#'))return `${MARKETPLACE_ORIGIN}/${href}`;
+      if(href.startsWith('/'))return `${MAIN_SITE_ORIGIN}${href}`;
+      return href;
+    }
     if(href==='/marketplace/')return `${MARKETPLACE_ORIGIN}/`;
     const path=href==='#business-directory'?'/businesses/':href==='#members'?'/members/':href.startsWith('#')&&!home?`/${href}`:href;
     return mainSiteOrigin&&path.startsWith('/')?`${mainSiteOrigin}${path}`:path;
@@ -187,6 +195,7 @@ export function SiteHeader({home=false,onMenuChange,mainSiteOrigin=''}:{home?:bo
   function navigateTo(href:string,event:{preventDefault:()=>void}){
     close();
     const destination=resolveHref(href);
+    if(marketplace){event.preventDefault();window.location.assign(destination);return;}
     if(!home||!destination.startsWith('#'))return;
     const target=document.getElementById(destination.slice(1));
     if(!target)return;
@@ -205,15 +214,15 @@ export function SiteHeader({home=false,onMenuChange,mainSiteOrigin=''}:{home?:bo
   useEffect(()=>{onMenuChange?.(menuOpen);},[menuOpen,onMenuChange]);
   return <>
     <a className={styles.skipLink} href="#main-content">Skip to content</a>
-    {home&&<aside className={styles.announcement} aria-label="WisConnect announcement" inert={menuOpen}>
-      <Link className={styles.announcementLink} href={`${MARKETPLACE_ORIGIN}/`} target="_blank" rel="noopener noreferrer">
+    {(home||marketplace)&&<aside className={styles.announcement} aria-label="WisConnect announcement" inert={menuOpen}>
+      <Link className={styles.announcementLink} href={marketplace?`${MAIN_SITE_ORIGIN}/`:`${MARKETPLACE_ORIGIN}/`} target="_blank" rel="noopener noreferrer">
         <span className={styles.announcementTag}>Coming soon</span>
-        <span>Our online marketplace</span>
+        <span>{marketplace?'WisConnect Marketplace · Visit our cooperative':'Our online marketplace'}</span>
         <Icon kind="arrow" size={18}/>
       </Link>
     </aside>}
     {(activeNav!==null||menuOpen)&&<div className={styles.navBackdrop} aria-hidden="true" onPointerDown={close}/>}
-    <header ref={header} className={styles.header} data-scrolled={false} data-hidden={false} data-menu-open={menuOpen} data-submenu-open={activeNav!==null}
+    <header ref={header} data-marketplace-header={marketplace||undefined} className={styles.header} data-scrolled={false} data-hidden={false} data-menu-open={menuOpen} data-submenu-open={activeNav!==null}
       onFocusCapture={event=>{event.currentTarget.dataset.hidden='false';}}
       onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))close()}}
       onKeyDown={event=>{
@@ -221,13 +230,13 @@ export function SiteHeader({home=false,onMenuChange,mainSiteOrigin=''}:{home?:bo
         if(event.key==='Tab'&&menuOpen){const items=Array.from(event.currentTarget.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),summary')).filter(el=>el.getClientRects().length>0&&getComputedStyle(el).visibility==='visible');const first=items[0],last=items.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}
       }}>
       <div className={styles.navShell}>
-        <Link className={styles.brand} href={resolveHref("/")} aria-label="WisConnect home" onNavigate={goHome}><img src={assetPath('wisconnect-logo-approved-320.webp')} alt="" width="320" height="218"/><img className={styles.brandWordmark} src={assetPath('logo-nav.webp')} alt="" width="480" height="160"/></Link>
+        <Link className={styles.brand} href={resolveHref("/")} aria-label={marketplace?"WisConnect Marketplace home":"WisConnect home"} onNavigate={goHome}><img src={assetPath('wisconnect-logo-approved-320.webp')} alt="" width="320" height="218"/><img className={styles.brandWordmark} src={assetPath('logo-nav.webp')} alt="" width="480" height="160"/></Link>
         <button ref={menuButton} className={styles.menuToggle} type="button" onClick={()=>{if(menuOpen)close();else{cancelNavClose();setActiveNav(null);setMenuOpen(true);}}} aria-controls="site-menu" aria-expanded={menuOpen} aria-label={menuOpen?'Close navigation':'Open navigation'}>
           <span className={menuStyles.icon} aria-hidden="true"><span/><span/><span/><span/></span>
         </button>
         {menuOpen&&activeNav!==null&&<button type="button" className={menuStyles.back} onClick={backToNavigation}><Icon kind="arrow"/> <span>Back</span></button>}
         <div id="primary-navigation" className={styles.navPanel} data-open={menuOpen}>
-        <nav className={styles.navigation} aria-label="Primary navigation">
+        <nav className={styles.navigation} aria-label={marketplace?"Marketplace":"Primary navigation"}>
           {navigationMenus.map((menu,index)=><div className={styles.navItem} key={menu.label}
             onPointerEnter={cancelNavClose}
             onPointerLeave={event=>{if(event.pointerType==='mouse'&&window.innerWidth>=960){cancelNavClose();navCloseTimer.current=setTimeout(()=>setActiveNav(null),180);}}}>
@@ -242,11 +251,11 @@ export function SiteHeader({home=false,onMenuChange,mainSiteOrigin=''}:{home?:bo
               <div className={styles.megaMain}><div className={styles.megaColumns}>
                 {menu.groups.map(group=><div key={group.title}><p>{group.title}</p><ul>{group.links.map(link=><li key={link.label}><Link href={resolveHref(link.href)} target={link.href==='/marketplace/'?'_blank':undefined} rel={link.href==='/marketplace/'?'noopener noreferrer':undefined} onNavigate={event=>navigateTo(link.href,event)}><strong>{link.label}</strong><span>{link.description}</span></Link></li>)}</ul></div>)}
               </div></div>
-              <aside className={styles.megaFeature}><p>Inside WisConnect</p><img src={assetPath(menu.feature.image)} alt="" width="640" height="360"/><strong>{menu.feature.title}</strong><p>{menu.feature.description}</p></aside>
+              <aside className={styles.megaFeature}><p>{marketplace?"WisConnect Marketplace":"Inside WisConnect"}</p><img src={assetPath(menu.feature.image)} alt="" width="640" height="360"/><strong>{menu.feature.title}</strong><p>{menu.feature.description}</p></aside>
             </div>
           </div>)}
         </nav>
-        <details ref={languagePicker} className={styles.languagePicker} onToggle={event=>{if(event.currentTarget.open)setActiveNav(null);}}
+        {!marketplace&&<details ref={languagePicker} className={styles.languagePicker} onToggle={event=>{if(event.currentTarget.open)setActiveNav(null);}}
           onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))event.currentTarget.open=false}}
           onKeyDown={event=>{if(event.key==='Escape'&&event.currentTarget.open){event.stopPropagation();event.currentTarget.open=false;event.currentTarget.querySelector('summary')?.focus()}}}>
           <summary aria-label="Choose language" className={styles.languageTrigger}>
@@ -258,25 +267,25 @@ export function SiteHeader({home=false,onMenuChange,mainSiteOrigin=''}:{home?:bo
             <button type="button" lang="fr" disabled>Français <span lang="en">Awaiting translation</span></button>
             <Link className={styles.contentLink} href={resolveHref("#languages")} onNavigate={event=>navigateTo("#languages",event)}>Language availability</Link>
           </div>
-        </details>
+        </details>}
         </div>
         <div id="site-menu" className={menuStyles.panel} data-open={menuOpen} inert={!menuOpen} aria-label="Site menu">
           <div className={menuStyles.scrollArea}>
             <nav className={menuStyles.screen} key={activeNav??'root'} data-level={activeNav===null?'root':'detail'} aria-label={activeNav===null?'Site navigation':`${navigationMenus[activeNav].label} navigation`}>
               {activeNav===null?<>
-                <Link className={menuStyles.row} href={resolveHref("/")} onNavigate={goHome} aria-current={home?'page':undefined}>Home</Link>
+                <Link className={menuStyles.row} href={resolveHref("/")} onNavigate={goHome} aria-current={home?'page':undefined}>{marketplace?'Marketplace home':'Home'}</Link>
                 {navigationMenus.map((menu,index)=><button key={menu.label} id={`drawer-trigger-${index}`} className={menuStyles.row} type="button" style={{'--menu-index':index+1} as CSSProperties} onClick={()=>setActiveNav(index)}>{menu.label}<Icon kind="chevronDown"/></button>)}
-                <Link className={menuStyles.languageLink} href={resolveHref('#languages')} onNavigate={event=>navigateTo('#languages',event)}>Language availability</Link>
+                {marketplace?<Link className={menuStyles.languageLink} href={`${MAIN_SITE_ORIGIN}/`} onNavigate={close}>Visit WisConnect cooperative</Link>:<Link className={menuStyles.languageLink} href={resolveHref('#languages')} onNavigate={event=>navigateTo('#languages',event)}>Language availability</Link>}
               </>:<>
                 <h2 className={menuStyles.title}>{navigationMenus[activeNav].label}</h2>
                 {navigationMenus[activeNav].groups.flatMap(group=>group.links).map((link,index)=><Link className={menuStyles.row} key={link.href} href={resolveHref(link.href)} target={link.href==='/marketplace/'?'_blank':undefined} rel={link.href==='/marketplace/'?'noopener noreferrer':undefined} style={{'--menu-index':index} as CSSProperties} onNavigate={event=>navigateTo(link.href,event)}>{link.label}</Link>)}
               </>}
             </nav>
           </div>
-          <div className={menuStyles.actions}><Link href={resolveHref("/contact")} onNavigate={close}>Contact us</Link><Link href={resolveHref("/join")} onNavigate={close}>Membership <ArrowUpRightIcon/></Link></div>
+          <div className={menuStyles.actions}><Link href={resolveHref("/contact")} onNavigate={close}>Contact us</Link>{marketplace?<a href="#waitlist" onClick={close}>Join the waitlist <ArrowUpRightIcon/></a>:<Link href={resolveHref("/join")} onNavigate={close}>Membership <ArrowUpRightIcon/></Link>}</div>
         </div>
         <Link className={styles.navContact} href={resolveHref("/contact")} onClick={close}>Contact</Link>
-        <Link data-ui="button" className={styles.navJoin} href={resolveHref("/join")} onClick={close}>Membership</Link>
+        {marketplace?<a data-ui="button" className={styles.navJoin} href="#waitlist" onClick={close}>Join the waitlist</a>:<Link data-ui="button" className={styles.navJoin} href={resolveHref("/join")} onClick={close}>Membership</Link>}
       </div>
     </header>
 

@@ -14,6 +14,7 @@ export function MarketplaceInvitation({ children, autoInvite = true }: { childre
   const returnTo = useRef<HTMLElement | null>(null);
   const scrollStyle = useRef('');
   const active = useRef(false);
+  const pendingOpen = useRef(0);
 
   const open = useCallback((trigger?: HTMLElement) => {
     const element = dialog.current;
@@ -43,13 +44,24 @@ export function MarketplaceInvitation({ children, autoInvite = true }: { childre
       if (joined || document.visibilityState !== 'visible' || document.querySelector('dialog[open]') || document.activeElement?.matches('input,textarea,select,button,a,summary')) return;
       open();
     }, 12000) : undefined;
-    return () => { window.clearTimeout(timer); restore(); };
+    return () => { window.clearTimeout(timer); cancelAnimationFrame(pendingOpen.current); restore(); };
   }, [autoInvite, open, restore]);
 
   return <div className={styles.enhanced} onClick={event => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     const trigger = (event.target as HTMLElement).closest<HTMLElement>('a[href="#waitlist"], [data-open-waitlist]');
-    if (trigger) { event.preventDefault(); open(trigger); }
+    if (trigger) {
+      event.preventDefault();
+      const mobileHeader = trigger.closest<HTMLElement>('header[data-menu-open="true"]');
+      if (mobileHeader) {
+        // Let the shared mobile drawer release its scroll lock before opening the dialog.
+        const returnControl = mobileHeader.querySelector<HTMLElement>('button[aria-controls="site-menu"]') ?? trigger;
+        cancelAnimationFrame(pendingOpen.current);
+        pendingOpen.current = requestAnimationFrame(() => {
+          pendingOpen.current = requestAnimationFrame(() => open(returnControl));
+        });
+      } else open(trigger);
+    }
   }}>
     {children}
     <dialog ref={dialog} className={styles.waitlistDialog} aria-labelledby="waitlist-dialog-title" aria-describedby="waitlist-dialog-description" onClose={restore} onCancel={event => { event.preventDefault(); close(); }} onClick={event => {

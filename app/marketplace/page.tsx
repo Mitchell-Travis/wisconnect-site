@@ -1,14 +1,15 @@
 import Link from 'next/link';
 import { assetPath } from '../assets';
-import { PublicSiteShell } from '../public-site-shell';
+import { MarketplaceShell } from './marketplace-shell';
 import { publicMetadata } from '../seo';
 import { MAIN_SITE_ORIGIN, MARKETPLACE_ORIGIN } from '../site-links';
 import Icon from '../site-icon';
-import { MarketplaceNavigation, MarketplacePreview } from './marketplace-preview';
+import { MarketplacePreview } from './marketplace-preview';
 import { MarketplaceWaitlist } from './marketplace-waitlist';
 import { MarketplaceMotion } from './marketplace-motion';
 import { MarketplaceInvitation } from './marketplace-invitation';
 import { MarketplaceStorefronts } from './marketplace-storefronts';
+import { MarketplaceHero } from './marketplace-hero';
 import { marketplaceCollections as collections } from './marketplace-collections';
 import home from '../page.module.css';
 import styles from './page.module.css';
@@ -22,10 +23,9 @@ export const metadata = publicMetadata(
 const inquiry = `${MAIN_SITE_ORIGIN}/contact/?support=marketplace`;
 
 export default function MarketplacePage() {
-  return <MarketplaceInvitation><PublicSiteShell mainSiteOrigin={MAIN_SITE_ORIGIN}>
+  return <MarketplaceInvitation><MarketplaceShell>
     <MarketplaceMotion>
       <img className={home.heroMark} src={assetPath('wisconnect-logo-approved-320.webp')} width="320" height="218" alt=""/>
-      <MarketplaceNavigation/>
 
       <section id="marketplace" className={`${styles.hero} ${home.heroOpening}`} aria-labelledby="marketplace-title">
         <div className={styles.intro}>
@@ -41,18 +41,7 @@ export default function MarketplacePage() {
           </div>
         </div>
 
-        <div className={styles.spotlight}>
-          <a href={`${MARKETPLACE_ORIGIN}/storefronts/ilava/`}>
-            <picture>
-              <source media="(max-width: 640px)" srcSet={assetPath('ig-rahel-studio-1280.webp')}/>
-              <img src={assetPath('ilava-chicago-fashion-week-cover-1400.webp')} alt="" width="1400" height="603" fetchPriority="high"/>
-            </picture>
-            <span className={styles.caption} data-hero-fade>
-              <span><strong>ILAVA</strong>Fashion by Rahel Mwitula-Williams</span>
-              <span className={styles.visit}>View storefront <Icon kind="arrow" size={18}/></span>
-            </span>
-          </a>
-        </div>
+        <MarketplaceHero collections={collections}/>
       </section>
 
       <MarketplaceStorefronts collections={collections}/>
@@ -82,10 +71,10 @@ export default function MarketplacePage() {
             </div>
             <Link className={styles.button} href={inquiry}>Ask about access</Link>
           </div>
-          <div className={styles.memberPhotos} data-reveal-media>
-            <img src={assetPath('bdavis-collaboration-1200.webp')} alt="Women collaborating on a design project at BDavis Designs" loading="lazy" width="1200" height="900"/>
-            <img src={assetPath('momentum-cafe-960.webp')} alt="People meeting at Momentum Coffee" loading="lazy" width="960" height="960"/>
-          </div>
+          <figure className={styles.memberEvent}><div className={styles.memberPhotos} data-reveal-media>
+            <img src={assetPath('wci-community-roundtable-1600.webp')} alt="Participants exchanging ideas around a table at the Wisdom Connection Initiative Community Design Event" loading="lazy" width="1600" height="1067"/>
+            <img src={assetPath('wci-community-planning-1600.webp')} alt="Participants reviewing plans and sharing ideas at the Wisdom Connection Initiative Community Design Event" loading="lazy" width="1600" height="1067"/>
+          </div><figcaption>From the Wisdom Connection Initiative Community Design Event.</figcaption></figure>
         </div>
       </section>
 
@@ -122,5 +111,5 @@ export default function MarketplacePage() {
         </div>
       </section>
     </MarketplaceMotion>
-  </PublicSiteShell></MarketplaceInvitation>;
+  </MarketplaceShell></MarketplaceInvitation>;
 }
