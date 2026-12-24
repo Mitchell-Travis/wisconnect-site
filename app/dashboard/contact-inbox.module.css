@@ -45,9 +45,9 @@
 .emptyList { padding-top:54px; color:var(--workspace-muted); }
 .emptyList h2 { font-size:14px; color:var(--workspace-ink); }
 .emptyList svg { margin:auto; }
-.readingPane { min-width:0; min-height:0; overflow:hidden; background:var(--workspace-soft); }
+.readingPane { min-width:0; min-height:0; overflow:hidden; background:var(--workspace-surface); }
 .welcome { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px; }
-.welcomeIcon { width:76px; height:76px; border:1px solid var(--workspace-border); background:var(--workspace-surface); border-radius:24px; display:grid; place-items:center; margin-bottom:24px; }
+.welcomeIcon { width:76px; height:76px; border:1px solid var(--workspace-border); background:color-mix(in srgb,var(--workspace-surface) 97%,var(--button-primary)); border-radius:24px; display:grid; place-items:center; margin-bottom:24px; }
 .welcome h2 { font-family:var(--workspace-display),sans-serif; font-size:clamp(22px,2.3vw,30px); line-height:1.25; letter-spacing:-.025em; font-weight:550; margin:0 0 12px; }
 .welcome p { font-size:14px; line-height:1.7; color:var(--workspace-muted); max-width:350px; margin:0; }
 .welcome>div { display:flex; justify-content:center; flex-wrap:wrap; gap:16px; margin-top:32px; }
@@ -63,7 +63,7 @@
 .conversation { min-width:0; padding:28px 26px; }
 .received { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px; margin:0 0 24px; font-size:10px; color:var(--workspace-muted); }
 .received time { width:100%; text-align:center; }
-.messageCard { border:1px solid var(--workspace-border); background:var(--workspace-surface); padding:24px; border-radius:0 12px 12px 12px; }
+.messageCard { border:1px solid color-mix(in srgb,var(--workspace-border) 70%,var(--workspace-surface)); background:color-mix(in srgb,var(--workspace-surface) 98%,var(--button-primary)); padding:24px; border-radius:12px; box-shadow:0 2px 8px rgb(0 0 0 / 2%); }
 .messageCard h3 { margin:0 0 16px; font-size:16px; font-weight:600; }
 .messageCard>p { white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; line-height:1.8; margin:0; }
 .messageCard footer { display:block; margin:24px 0 0; padding:16px 0 0; border-top:1px solid var(--workspace-border); font-size:11px; color:var(--workspace-muted); background:transparent; }
