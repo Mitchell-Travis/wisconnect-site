@@ -75,6 +75,7 @@
 .home[data-home-system][data-home-edition] :global(.footer-brand p:first-of-type),
 .home[data-home-system][data-home-edition] :global(.footer-grid > div:not(:first-child) strong) { color: var(--purple); }
 .home[data-home-system][data-home-edition] :global(.footer-grid a:hover),
+.home[data-home-system][data-home-edition] :global(.footer-grid > div:not(:first-child) a:hover),
 .home[data-home-system][data-home-edition] :global(.footer-bottom a:hover) { color: var(--plum); }
 .home[data-home-system][data-home-edition] :global(.footer-bottom),
 .home[data-home-system][data-home-edition] :global(.footer-brand) { border-color: rgb(86 53 120 / 18%); }

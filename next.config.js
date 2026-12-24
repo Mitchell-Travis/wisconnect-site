@@ -5,6 +5,8 @@ const isDevelopment = process.env.NODE_ENV === 'development';
 const basePath = isGitHubPages ? '/wisconnect-site' : '';
 const publicOrigin = isHostedServer ? process.env.NEXT_PUBLIC_APP_ORIGIN || '' : '';
 const onlineServices = process.env.WISCONNECT_ONLINE_SERVICES || 'enabled';
+const siteOrigins = require('./site-origins.json');
+const marketplaceHost = new URL(siteOrigins.marketplace).hostname;
 if (!['enabled', 'forms', 'disabled'].includes(onlineServices)) throw new Error('WISCONNECT_ONLINE_SERVICES must be enabled, forms or disabled.');
 if (publicOrigin && (!/^https:\/\/[a-z0-9.-]+$/.test(publicOrigin) || new URL(publicOrigin).origin !== publicOrigin)) {
   throw new Error('NEXT_PUBLIC_APP_ORIGIN must be an exact HTTPS origin.');
@@ -18,6 +20,19 @@ module.exports = {
   assetPrefix: basePath ? `${basePath}/` : '',
   env: { NEXT_PUBLIC_BASE_PATH: basePath, NEXT_PUBLIC_APP_ORIGIN: publicOrigin, NEXT_PUBLIC_ONLINE_SERVICES: onlineServices },
   images: { unoptimized: true },
+  ...(isHostedServer && publicOrigin === siteOrigins.main ? {
+    async redirects() {
+      return [{source:'/marketplace/', destination:`${siteOrigins.marketplace}/`, permanent:true}];
+    },
+    async rewrites() {
+      const has = [{type:'host',value:marketplaceHost}];
+      return {beforeFiles:[
+        {source:'/',destination:'/marketplace/',has},
+        {source:'/robots.txt',destination:'/marketplace-robots.txt',has},
+        {source:'/sitemap.xml',destination:'/marketplace-sitemap.xml',has},
+      ]};
+    },
+  } : {}),
   ...(
     isDevelopment
       ? {

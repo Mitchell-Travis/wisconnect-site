@@ -58,7 +58,7 @@ const beliefPillars = [
 ] as const;
 const pillarIds = beliefPillars.map(pillar=>pillar.label.toLowerCase());
 const cooperativeCards = [
-  {id:'capital',label:'Capital',step:'02',heading:'Give good ideas',accent:'room to grow.',description:beliefPillars[1].description,detail:beliefPillars[1].title,image:'account-join-conversation-1200.webp',alt:'Illustrative photograph of women sharing ideas around a table'},
+  {id:'capital',label:'Capital',step:'02',heading:'Give good ideas',accent:'room to grow.',description:beliefPillars[1].description,detail:beliefPillars[1].title,image:'wci-community-design-discussion-1600.webp',alt:'Participants sharing ideas at the Wisdom Connection Initiative Community Design Event'},
   {id:'communities',label:'Communities',step:'03',heading:'A place to take root.',accent:'Room to grow.',description:beliefPillars[2].description,detail:beliefPillars[2].title,image:'momentum-cafe-960.webp',alt:'People gathering at Momentum Coffee'}
 ] as const;
 // Sector list supplied by Elizabeth Carter on September 26, 2026 (Chicago).

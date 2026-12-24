@@ -1,6 +1,11 @@
 // The LAN origin is baked into an explicitly requested mobile-preview build only.
+import { MAIN_SITE_ORIGIN, MARKETPLACE_ORIGIN } from './site-links';
 const mobileOrigin = process.env.NEXT_PUBLIC_LAN_ORIGIN || '';
 const hostedOrigin = process.env.NEXT_PUBLIC_APP_ORIGIN || '';
+
+function marketplaceApiAvailable() {
+  return hostedOrigin === MAIN_SITE_ORIGIN && typeof window !== 'undefined' && window.location.origin === MARKETPLACE_ORIGIN;
+}
 
 export function hostedApiAvailable() {
   return process.env.NEXT_PUBLIC_ONLINE_SERVICES !== 'disabled' && typeof window !== 'undefined' && Boolean(hostedOrigin) && window.location.origin === hostedOrigin;
@@ -8,16 +13,16 @@ export function hostedApiAvailable() {
 
 export function localApiAvailable() {
   return process.env.NEXT_PUBLIC_ONLINE_SERVICES !== 'disabled' && typeof window !== 'undefined' && !process.env.NEXT_PUBLIC_BASE_PATH &&
-    (hostedApiAvailable() || window.location.origin === 'http://localhost:3000' || Boolean(mobileOrigin && window.location.origin === mobileOrigin));
+    (hostedApiAvailable() || marketplaceApiAvailable() || window.location.origin === 'http://localhost:3000' || Boolean(mobileOrigin && window.location.origin === mobileOrigin));
 }
 
 export function fullApiAvailable() {
-  return process.env.NEXT_PUBLIC_ONLINE_SERVICES !== 'forms' && localApiAvailable();
+  return process.env.NEXT_PUBLIC_ONLINE_SERVICES !== 'forms' && localApiAvailable() && !marketplaceApiAvailable();
 }
 
 export function localApiUrl(path: string) {
   if (!localApiAvailable()) throw new Error('Online services are unavailable at this address.');
-  if (hostedApiAvailable()) return path.startsWith('/auth/') ? path : `/_api${path}`;
+  if (hostedApiAvailable() || marketplaceApiAvailable()) return path.startsWith('/auth/') ? path : `/_api${path}`;
   if (window.location.origin !== 'http://localhost:3000') return path;
   // Keep browser requests same-origin; Next proxies them to the loopback API.
   // Auth stays at /auth so its HttpOnly cookie keeps the correct path.

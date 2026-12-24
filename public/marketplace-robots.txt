@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /auth/
+Disallow: /_api/
+Sitemap: https://marketplace.wisconnect.coop/sitemap.xml

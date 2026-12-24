@@ -1,4 +1,8 @@
 import { isIP } from 'node:net';
+import { createRequire } from 'node:module';
+
+const siteOrigins = createRequire(import.meta.url)('../site-origins.json');
+const marketplaceHost = new URL(siteOrigins.marketplace).host;
 
 const FORM_PATHS = new Set([
   '/contact', '/introductions', '/newsletter/subscribe', '/newsletter/confirm', '/newsletter/unsubscribe',
@@ -55,7 +59,13 @@ export function createGateway(config, handlePage) {
       return handlePage(req, res);
     }
     if (!config) return fail(res, 503, 'Online services are not configured.');
-    if (req.headers.host !== config.host) return fail(res, 403, 'Untrusted request host.');
+    // The marketplace shares only the public contact submission endpoint.
+    // Authentication and every other API route stay on the main site.
+    const marketplaceForm = config.origin === siteOrigins.main && req.headers.host === marketplaceHost;
+    if (req.headers.host !== config.host && !marketplaceForm) return fail(res, 403, 'Untrusted request host.');
+    if (marketplaceForm && (req.method !== 'POST' || !/^\/_api\/contact\/?$/.test(rawPath))) {
+      return fail(res, 403, 'This endpoint is unavailable on the marketplace.');
+    }
     // Railway's HTTPS edge supplies X-Real-IP. Do not forward arbitrary visitor
     // proxy, gateway, forwarding, Host or authentication headers to FastAPI.
     const clientIp = req.headers['x-real-ip'];
@@ -64,7 +74,8 @@ export function createGateway(config, handlePage) {
       return fail(res, 405, 'Method not allowed.');
     }
     const write = !['GET', 'HEAD'].includes(req.method);
-    if (write && (req.headers.origin !== config.origin || req.headers['x-wisconnect-request'] !== '1')) {
+    const requestOrigin = marketplaceForm ? siteOrigins.marketplace : config.origin;
+    if (write && (req.headers.origin !== requestOrigin || req.headers['x-wisconnect-request'] !== '1')) {
       return fail(res, 403, 'Untrusted request origin.');
     }
     // Reject ambiguous encoded paths and normalization/traversal before URL parsing.
@@ -97,8 +108,12 @@ export function createGateway(config, handlePage) {
         'x-wisconnect-client-ip': clientIp,
       });
       for (const key of ['cookie', 'content-type', 'origin', 'x-wisconnect-request', 'user-agent']) {
+        if (marketplaceForm && key === 'cookie') continue;
         if (typeof req.headers[key] === 'string') headers.set(key, req.headers[key]);
       }
+      // The private API has one gateway origin. Normalize only this validated,
+      // public form request after checking the exact marketplace host/origin.
+      if (marketplaceForm) headers.set('origin', config.origin);
       const query = (req.url || '').includes('?') ? (req.url || '').slice((req.url || '').indexOf('?')) : '';
       const upstream = await fetch(new URL(path + query, config.upstream), {
         method: req.method, headers, body: write ? Buffer.concat(chunks) : undefined,
@@ -112,7 +127,7 @@ export function createGateway(config, handlePage) {
         if (upstream.headers.has(key)) res.setHeader(key, upstream.headers.get(key));
       }
       const cookies = upstream.headers.getSetCookie();
-      if (cookies.length) res.setHeader('set-cookie', cookies);
+      if (cookies.length && !marketplaceForm) res.setHeader('set-cookie', cookies);
       res.writeHead(upstream.status);
       res.end(body);
     } catch {

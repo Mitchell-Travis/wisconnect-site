@@ -3,9 +3,9 @@ import { assetPath } from '../assets';
 import { businesses } from '../businesses';
 import { businessInfo } from '../businesses/business-info';
 import { storefronts } from '../business-storefronts';
-import { BusinessProfileLink } from '../business-return';
 import { PublicSiteShell } from '../public-site-shell';
 import { publicMetadata } from '../seo';
+import { MAIN_SITE_ORIGIN, MARKETPLACE_ORIGIN } from '../site-links';
 import Icon from '../site-icon';
 import { MarketplaceNavigation, MarketplacePreview } from './marketplace-preview';
 import { MarketplaceWaitlist } from './marketplace-waitlist';
@@ -14,12 +14,12 @@ import home from '../page.module.css';
 import styles from './page.module.css';
 
 export const metadata = publicMetadata(
-  '/marketplace/',
+  `${MARKETPLACE_ORIGIN}/`,
   'Online Marketplace Preview | WisConnect',
   'Preview the WisConnect cooperative marketplace. Discover fashion, coffee, catering and design from Black women entrepreneurs and explore planned Member-Subscriber benefits.',
 );
 
-const inquiry = '/contact/?support=marketplace';
+const inquiry = `${MAIN_SITE_ORIGIN}/contact/?support=marketplace`;
 const categories = [
   { id: 'ilava', label: 'Fashion', featured: 'store-cape.webp' },
   { id: 'momentum', label: 'Coffee', featured: 'ig-momentum-latte-640.webp' },
@@ -39,11 +39,11 @@ const collections = categories.flatMap(({ id, label, featured }) => {
     href: new URL(item.path, business.website).href,
     action: item.action ?? store.action,
   }] : []);
-  return [{ id, label, featured, name: business.name, portrait, path, items }];
+  return [{ id, label, featured, name: business.name, portrait, path: `${MAIN_SITE_ORIGIN}${path}`, items }];
 });
 
 export default function MarketplacePage() {
-  return <PublicSiteShell>
+  return <PublicSiteShell mainSiteOrigin={MAIN_SITE_ORIGIN}>
     <MarketplaceMotion>
       <img className={home.heroMark} src={assetPath('wisconnect-logo-approved-320.webp')} width="320" height="218" alt=""/>
       <MarketplaceNavigation/>
@@ -63,7 +63,7 @@ export default function MarketplacePage() {
         </div>
 
         <div className={styles.spotlight}>
-          <BusinessProfileLink id="ilava">
+          <a href={`${MAIN_SITE_ORIGIN}/businesses/ilava/`}>
             <picture>
               <source media="(max-width: 640px)" srcSet={assetPath('ig-rahel-studio-1280.webp')}/>
               <img src={assetPath('ilava-chicago-fashion-week-cover-1400.webp')} alt="" width="1400" height="603" fetchPriority="high"/>
@@ -72,7 +72,7 @@ export default function MarketplacePage() {
               <span><strong>ILAVA</strong>Fashion by Rahel Mwitula-Williams</span>
               <span className={styles.visit}>View storefront <Icon kind="arrow" size={18}/></span>
             </span>
-          </BusinessProfileLink>
+          </a>
         </div>
       </section>
 
@@ -80,7 +80,7 @@ export default function MarketplacePage() {
         <h2 data-motion-headline id="preview-title">Explore what our members offer</h2>
         <p data-motion-enter data-type="intro" className={styles.lead}>Browse a selection from our cooperative. Each item opens on the business’s own site while we build the marketplace.</p>
         <MarketplacePreview collections={collections}/>
-        <Link data-motion-enter className={styles.textLink} href="/businesses/">Explore all businesses <Icon kind="arrow" size={18}/></Link>
+        <Link data-motion-enter className={styles.textLink} href={`${MAIN_SITE_ORIGIN}/businesses/`}>Explore all businesses <Icon kind="arrow" size={18}/></Link>
       </section>
 
       <section id="member-subscriber" className={styles.membership} aria-labelledby="member-title">
@@ -121,7 +121,7 @@ export default function MarketplacePage() {
           </details>
           <details>
             <summary>How can I introduce my business?</summary>
-            <p><Link href="/join/">Explore Member-Owner participation</Link> if you’re interested in shared ownership, or <Link href="/contact/">contact our team</Link> to tell us about your business.</p>
+            <p><Link href={`${MAIN_SITE_ORIGIN}/join/`}>Explore Member-Owner participation</Link> if you’re interested in shared ownership, or <Link href={`${MAIN_SITE_ORIGIN}/contact/`}>contact our team</Link> to tell us about your business.</p>
           </details>
           <details>
             <summary>How much will a subscription cost?</summary>

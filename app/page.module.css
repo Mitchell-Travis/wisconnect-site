@@ -646,6 +646,9 @@
 .page :global(.site-footer) a { display: inline-flex; align-items: center; min-height: 44px; }
 .page :global(.site-footer) a:focus-visible { outline-color: var(--gold); }
 .page :global(.site-footer) .footerPillars {
+  color: #563578;
+  font-size: 16px;
+  font-weight: 500;
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-underline-offset: 4px;

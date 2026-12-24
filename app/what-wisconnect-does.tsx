@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { assetPath } from './assets';
 import styles from './what-wisconnect-does.module.css';
 import { supportAreas as areas } from './support-areas';
+import { MARKETPLACE_ORIGIN } from './site-links';
 
 gsap.registerPlugin(useGSAP);
 
@@ -21,7 +22,7 @@ function SupportVisual({ index }: { index: number }) {
       alt="" width="1374" height="1145" loading="lazy" decoding="async"
     />;
   return areaId === 'marketplace'
-    ? <Link href={areas[index].href} className={styles.composition} aria-label="Preview the marketplace">{image}</Link>
+    ? <Link href={areas[index].href} target="_blank" rel="noopener noreferrer" className={styles.composition} aria-label="Preview the marketplace">{image}</Link>
     : <div className={styles.composition}>{image}</div>;
 }
 
@@ -118,7 +119,7 @@ export function WhatWisConnectDoes() {
               <div data-support-copy={index}>
               <p data-type="body" className={styles.description}>{area.description}</p>
               {area.points.length>0&&<ul>{area.points.map(point=><li key={point}>{point}</li>)}</ul>}
-              <div data-support-entrance><div data-support-lift><Link data-ui="link" className={styles.detailLink} href={area.href}>{area.action} <Icon kind="arrow" size={18}/></Link></div></div>
+              <div data-support-entrance><div data-support-lift><Link data-ui="link" className={styles.detailLink} href={area.href} target={area.href.startsWith(MARKETPLACE_ORIGIN) ? "_blank" : undefined} rel={area.href.startsWith(MARKETPLACE_ORIGIN) ? "noopener noreferrer" : undefined}>{area.action} <Icon kind="arrow" size={18}/></Link></div></div>
               </div>
               </div></div>
             </div>

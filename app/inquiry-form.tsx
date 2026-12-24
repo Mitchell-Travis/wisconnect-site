@@ -3,6 +3,7 @@
 import { contactEmail } from './contact-email';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { MARKETPLACE_ORIGIN } from './site-links';
 import { assetPath } from './assets';
 import { BusinessBackLink } from './business-return';
 import Icon from './site-icon';
@@ -22,7 +23,7 @@ function MembershipGuide() {
       <p>Members share ownership and make decisions together. Membership agreements define rights, responsibilities and financial terms.</p>
     </div>
     <div><strong>Member-Subscribers</strong>
-      <p>Workshops, coaching and a global trade network are planned. Subscriptions aren’t open yet. <Link href="/marketplace/">See planned benefits</Link></p>
+      <p>Workshops, coaching and a global trade network are planned. Subscriptions aren’t open yet. <Link href={`${MARKETPLACE_ORIGIN}/`} target="_blank" rel="noopener noreferrer">See planned benefits</Link></p>
     </div>
     <p>Terms are still being finalized. <Link href="/contact/">Ask about eligibility and fees</Link>.</p>
   </div>;

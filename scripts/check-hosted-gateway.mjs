@@ -28,6 +28,9 @@ forms.listen(0, '127.0.0.1');
 await once(forms, 'listening');
 const gateway = createServer(createGateway(config, (_req, res) => {res.writeHead(200); res.end('page');}));
 const publicOnly = createServer(createGateway(gatewayConfig({ NEXT_PUBLIC_APP_ORIGIN: origin, WISCONNECT_ONLINE_SERVICES: 'disabled' }), (_req, res) => {res.writeHead(200); res.end('page');}));
+const marketplace = createServer(createGateway(gatewayConfig({...environment, NEXT_PUBLIC_APP_ORIGIN:'https://wisconnect.coop'}), (_req,res)=>res.end('page')));
+marketplace.listen(0,'127.0.0.1');
+await once(marketplace,'listening');
 gateway.listen(0, '127.0.0.1');
 await once(gateway, 'listening');
 publicOnly.listen(0, '127.0.0.1');
@@ -44,6 +47,27 @@ function send(path, {method = 'GET', body = '', headers = {}, port = gateway.add
   });
 }
 try {
+  const marketHeaders={host:'marketplace.wisconnect.coop',origin:'https://marketplace.wisconnect.coop',cookie:'session=must-not-forward'};
+  const marketPort=marketplace.address().port;
+  const marketResult=await send('/_api/contact',{port:marketPort,method:'POST',headers:marketHeaders,body:'{"topic":"Marketplace waitlist"}'});
+  assert.equal(marketResult.status,200);
+  assert.equal(received.at(-1).url,'/contact');
+  assert.equal(received.at(-1).headers.origin,'https://wisconnect.coop');
+  assert.equal(received.at(-1).headers.cookie,undefined);
+  assert.equal(marketResult.headers['set-cookie'],undefined);
+  const marketCount=received.length;
+  for(const path of ['/auth/login','/auth/me','/_api/auth/login','/_api/businesses','/_api/introductions','/_api/contact/extra']) {
+    assert.equal((await send(path,{port:marketPort,method:'POST',headers:marketHeaders})).status,403);
+  }
+  assert.equal((await send('/_api/contact',{port:marketPort,headers:marketHeaders})).status,403);
+  for(const badOrigin of ['https://attacker.test','https://wisconnect.coop','']) {
+    assert.equal((await send('/_api/contact',{port:marketPort,method:'POST',headers:{...marketHeaders,origin:badOrigin}})).status,403);
+  }
+  assert.equal((await send('/_api/contact',{port:marketPort,method:'POST',headers:{...marketHeaders,'x-wisconnect-request':''}})).status,403);
+  assert.equal((await send('/_api/contact',{method:'POST',headers:marketHeaders})).status,403,'Staging cannot enable the production marketplace.');
+  assert.equal(received.length,marketCount);
+  received.length=0;
+  console.log('PASS: marketplace accepts only its public contact POST, validates its origin, and never forwards session cookies.');
   const before = received.length;
   for (const path of ['/auth/login', '/_api/contact', '/_api/introductions', '/_api/newsletter/subscribe']) {
     assert.equal((await send(path, {method: 'POST', body: '{}', port: publicOnly.address().port})).status, 503);
@@ -96,6 +120,8 @@ try {
   console.log('PASS: forms-only mode forwards only the five public POST endpoints.');
   console.log('PASS: gateway origin/host/IP boundaries, secret isolation, body bounds, cookies, routing and redirects.');
 } finally {
+  marketplace.closeAllConnections();
+  await new Promise(resolve=>marketplace.close(resolve));
   forms.closeAllConnections();
   await new Promise(resolve => forms.close(resolve));
   gateway.closeAllConnections(); upstream.closeAllConnections(); publicOnly.closeAllConnections();

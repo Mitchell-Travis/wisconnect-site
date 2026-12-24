@@ -10,7 +10,7 @@ export const SEARCH_ENABLED = process.env.NEXT_PUBLIC_APP_ORIGIN === SITE_ORIGIN
 export const SHARE_IMAGE = `${SITE_ORIGIN}/assets/wisconnect-community-logo.jpg`;
 
 export function publicMetadata(path: string, title: string, description: string): Metadata {
-  const url = `${SITE_ORIGIN}${path}`;
+  const url = new URL(path, SITE_ORIGIN).href;
   return {
     title, description,
     alternates: { canonical: url },
