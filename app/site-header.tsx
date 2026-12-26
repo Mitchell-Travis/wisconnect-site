@@ -39,7 +39,7 @@ const cooperativeNavigation = [
   ]},
   {...allNavigationMenus[1],groups:[
     {title:'Meet the network',links:[{label:'Meet our members',description:'The women and experience behind WisConnect.',href:'#members'},{label:'Business directory',description:'Meet the enterprises, their people and their locations.',href:'#business-directory'}]},
-    {title:'Enterprise',links:[{label:'Chicago business sectors',description:'Eight sectors at the heart of the Chicago vision.',href:'#businesses'}]}
+    {title:'Enterprise',links:[{label:'Chicago business sectors',description:'Eight sectors at the Chicago location.',href:'#businesses'}]}
   ]},
   {...allNavigationMenus[2],groups:[
     {title:'Places & connections',links:[{label:'Our wider connections',description:'The network and its developing relationships.',href:'#impact'}]},

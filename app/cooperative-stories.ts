@@ -15,6 +15,8 @@ export type CooperativeStory={
   imageHeight:number;
   alt:string;
   position:string;
+  imageFit?:'cover'|'contain';
+  imageBackground?:string;
   imageLabel:string;
   imageCredit:string;
   imageSource?:string;
@@ -87,10 +89,11 @@ export const recoStory:CooperativeStory={
   title:'Renewable Energy Cooperative (RECO)',place:'Chicago',location:'Roseland, Chicago',
   status:'WisConnect subsidiary',focus:'Renewable energy · Community ownership',
   summary:'Renewable energy, community ownership, and opportunity in Roseland, Chicago.',
-  image:'Solar Panel Roof.avif',smallImage:null,imageWidth:1937,imageHeight:662,
-  alt:'Solar panels installed on the pitched roof of a building',position:'right center',
-  imageLabel:'Solar-panel roof',
-  imageCredit:'Solar-panel roof image supplied by WisConnect.',
+  image:'reco-shinette-work.webp',smallImage:null,imageWidth:513,imageHeight:748,
+  alt:'A woman wearing a hard hat and safety vest working beside a solar panel',position:'center',
+  imageFit:'contain',imageBackground:'#ece7df',
+  imageLabel:'RECO · Solar work',
+  imageCredit:'Photograph supplied by Elizabeth Carter, WisConnect, December 2026.',
   logo:{image:'Wisconnect-RECO.png',alt:'Renewable Energy Cooperative (RECO) logo'},
   // Expand the article only when approved descriptive copy arrives.
   paragraphs:['Renewable Energy Cooperative (RECO) is a WisConnect subsidiary. Its focus connects renewable energy, community ownership, and opportunity in Roseland, Chicago.'],

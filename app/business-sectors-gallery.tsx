@@ -106,7 +106,7 @@ export function BusinessSectors({items}:{items:SectorCard[]}) {
     <div ref={stage} className={styles.stage}>
       <div className={styles.heading} data-motion-heading>
         <div><p data-type="eyebrow" className={styles.eyebrow}>Business sectors · Chicago</p><h2 id="enterprises-title" data-motion-headline>Different businesses.<br/>Common ground.</h2></div>
-        <div className={styles.intro}><p data-section-description>Eight sectors in the Chicago vision, from coffee and shared kitchens to child care and design.</p><Link href="/businesses/" className={styles.browse}>Explore all businesses <Icon kind="arrow" size={18}/></Link></div>
+        <div className={styles.intro}><p data-section-description>Eight sectors at the Chicago location, from coffee and shared kitchens to child care and design.</p><Link href="/businesses/" className={styles.browse}>Explore all businesses <Icon kind="arrow" size={18}/></Link></div>
       </div>
       <ul ref={track} id="enterprise-cards" className={styles.track} tabIndex={0} aria-label="Chicago business sectors" onScroll={update}
         onKeyDown={event=>{if(event.target!==event.currentTarget)return;if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();move(event.key==='ArrowRight'?1:-1);}if(event.key==='Home'||event.key==='End'){event.preventDefault();goTo(event.key==='Home'?0:event.currentTarget.scrollWidth);}}}

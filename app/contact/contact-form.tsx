@@ -39,7 +39,8 @@ export default function ContactForm() {
     const params = new URLSearchParams(location.search);
     const requestedSector = params.get('sector');
     const matchedSector = sectors.find(item => item === requestedSector);
-    const matchedSupport = supportAreas.find(item => item.id === params.get('support'));
+    const requestedSupport = params.get('support');
+    const matchedSupport = supportAreas.find(item => item.id === (requestedSupport === 'connections' ? 'marketplace' : requestedSupport));
     const business = businesses.find(item => item.name === params.get('business'));
     if (business) {
       setBusinessName(business.name);

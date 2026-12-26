@@ -301,8 +301,7 @@ export default function Home(){
         </div>
         <figure className={styles.beliefVisual}>
           <picture>
-            <source type="image/avif" srcSet={`${assetPath('roseland-theatre-640.avif')} 640w, ${assetPath('roseland-theatre-1240.avif')} 1240w`} sizes="(max-width: 760px) 90vw, 45vw"/>
-            <img src={assetPath('roseland-theatre-1240.webp')} srcSet={`${assetPath('roseland-theatre-640.webp')} 640w, ${assetPath('roseland-theatre-1240.webp')} 1240w`} sizes="(max-width: 760px) 90vw, 45vw" width="1240" height="620" loading="lazy" decoding="async" alt="Roseland Theatre, the proposed Wisdom Connection site in Chicago"/>
+            <img src={assetPath('wci-roseland-building-1600.webp')} srcSet={`${assetPath('wci-roseland-building-640.webp')} 640w, ${assetPath('wci-roseland-building-1600.webp')} 1600w`} sizes="(max-width: 760px) 90vw, 45vw" width="1600" height="2133" loading="lazy" decoding="async" alt="Historic red-brick building in Roseland, photographed for the Wisdom Connection Initiative" style={{objectPosition:'center top'}}/>
           </picture>
         </figure>
       </div>
